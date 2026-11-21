@@ -1,0 +1,102 @@
+# GovAI
+
+GovAI is a Bengali-first government-service directory starter with a separate React frontend, a FastAPI Core API, a private FastAPI AI API, and MongoDB.
+
+## Project layout
+
+- `frontend/` — React and Vite user interface.
+- `core-backend/` — public catalogue API, MongoDB access, and the private AI-service client.
+- `ai-backend/` — internal, token-protected Gemini/OpenAI adapter and service-source retriever. It is not published to the host network.
+- `docker-compose.yml` — local MongoDB and application services.
+
+## Run locally with Docker
+
+1. Copy `.env.example` to `.env` and replace the local-only MongoDB password and AI service token. Keep `REGISTRATION_ENABLED=false`; no registration encryption key is needed for the current release.
+2. Configure one or both AI providers in `.env`: `GEMINI_API_KEY` (generation model `GEMINI_MODEL`, embedding model `GEMINI_EMBEDDING_MODEL`) and/or `OPENAI_API_KEY` (model `OPENAI_MODEL`). Chat tries Gemini first and falls back to OpenAI when Gemini is unavailable or rejects the request; if Gemini is not configured, OpenAI is used directly. Keep keys in this ignored file—never put them in React/Vite variables, commit them, or send them in chat. Provider API billing and quotas apply independently.
+3. Do not use example/local credentials outside local development.
+4. From the project root, run:
+
+   ```powershell
+   docker compose up --build
+   ```
+
+5. Open `http://localhost:5173`. The Core API documentation is at `http://localhost:8000/docs`.
+6. Stop the services with `Ctrl+C`; run `docker compose down` to stop and remove the containers. MongoDB data remains in its named volume.
+
+The UI connects to the Core API and shows a clear empty state until verified services have been added to the `services` collection. Every public record must have `is_published: true`; draft records stay hidden.
+
+The Compose MongoDB root account and host port are for local development only. Production must use a dedicated least-privilege database account, managed secrets, and private networking.
+
+## Local frontend development
+
+```powershell
+Set-Location frontend
+npm install
+npm run dev
+```
+
+Set `VITE_API_BASE_URL` in `frontend/.env.local` if the Core API is not at `http://localhost:8000`.
+
+## Local backend development
+
+Use Python 3.11 or newer. MongoDB/Docker is optional for local chat and service search. The Core API includes a built-in starter catalogue of major official portals; additional published catalogue entries can come from MongoDB when it is available. If a search term is not in the starter catalogue, the API points users to the national service directories instead of returning an empty list. Registration storage and the readiness check still require MongoDB. In separate PowerShell terminals:
+
+```powershell
+Set-Location core-backend
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements-dev.txt
+$env:CORE_MONGO_URI = "mongodb://localhost:27017"
+uvicorn app.main:app --reload --port 8000
+```
+
+```powershell
+Set-Location ai-backend
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements-dev.txt
+$env:AI_SERVICE_TOKEN = "set-a-local-random-token"
+$env:AI_GEMINI_API_KEY = "set-a-local-gemini-api-key"
+$env:AI_OPENAI_API_KEY = "set-a-local-openai-api-key"
+uvicorn app.main:app --reload --port 8001
+```
+
+For the Core API to call the AI API, set the same `AI_SERVICE_TOKEN` in both terminals and set `CORE_AI_BACKEND_URL=http://localhost:8001` for the Core API.
+
+## API and data notes
+
+- `GET /health/live` checks that an API process is running.
+- `GET /health/ready` checks service readiness; the Core API also pings MongoDB.
+- `GET /api/v1/services?q=...&category=...&limit=...&offset=...` returns published catalogue entries.
+- `POST /api/v1/chat` forwards a question to the private AI API. The AI backend uses configured providers in order (Gemini, then OpenAI), falling back when a provider fails; it returns an explicit `503` if neither provider is configured or available.
+- `POST /internal/v1/chat` is an internal endpoint. It requires the shared bearer token and accepts only public-source excerpts supplied by the Core API.
+- The Core API retrieves up to 40 matching published service records. The AI backend ranks excerpts with Gemini embeddings when available and falls back to lexical retrieval if embeddings are unavailable. It sends up to five ranked excerpts to the selected provider. Gemini Google Search grounding or OpenAI web search can find current pages and return cited HTTPS links, which the UI displays as web sources/service portals; users should verify that a result is the official portal before applying. When no matching verified record exists, chat can offer a clearly labeled general roadmap for Bangladeshi services and public-sector recruitment, but exact current requirements, fees, eligibility, deadlines, vacancies, and application status must be checked against official notices and cited sources. This is not a curated search index of every government website; comprehensive coverage requires verified source content and ingestion workflows. Do not include NID numbers, passwords, or private documents in prompts. Review each provider's current API data-use and retention terms before using real user data.
+- The assistant can also answer general non-political questions. Current news and updates are limited to Bangladesh, and political discussion about other countries is out of scope. When asked for latest Bangladesh news, configured providers use live web search at answer time and include publication dates and citations when available. The AI backend refuses clearly recognized foreign-politics and foreign-current-update requests before calling a provider; the model instructions apply the same scope to other phrasings. For Bangladesh political history, it is instructed to distinguish documented facts, legal findings, allegations, and interpretations, and to cite reliable sources. Chat renders Markdown formatting as styled headings, emphasis, links, and lists.
+
+GovAI's product goal is to help people discover Bangladeshi government and private services, understand application steps, and apply through the portal when a supported application flow has been integrated. The landing page keeps chat and service discovery available without an account. Visitors can explore service categories, ask questions, read how the platform works, and follow published source links. The chat can explain GovAI's purpose without service records, but current service requirements and procedures must be grounded in verified service records. Registration is not a primary entry point: currently listed services continue through their external official sites, and direct in-portal application is not yet implemented.
+
+`POST /api/v1/registrations` is disabled by default (`REGISTRATION_ENABLED=false`) and returns `503` until an in-platform application flow is supported. Do not enable it as a standalone sign-up. When an application is integrated, registration should be requested only after the user chooses to start that supported application. At that point the endpoint can accept explicit consent, encrypt details with Fernet, and store a pending record in MongoDB's `pending_registrations` collection. The default pending TTL is 24 hours (`REGISTRATION_PENDING_TTL_HOURS`, configurable from 1 to 24); MongoDB TTL deletion is asynchronous, so this is an expiry policy, not an exact deletion deadline. The phone lookup value is HMAC-derived. If enabled, a missing or invalid encryption key makes submission fail with `503`. Keep the key stable and private; losing or changing it prevents decrypting existing pending records.
+
+The old `/verification` URL redirects to the homepage; NID upload, selfie/camera verification, payment, and SMS/OTP are not connected. Before enabling registration as part of a real application flow, implement rate limiting, production secrets, least-privilege MongoDB credentials, TLS, a reviewed privacy/retention policy, and backup/deletion controls.
+
+The initial release intentionally has no NID/biometric collection or application submission. Configure Gemini only after reviewing its privacy and data-retention terms. AI answers must be grounded in verified official-source material; service records and ingestion workflows still need to be added before enabling public answers.
+
+## Checks
+
+```powershell
+Set-Location frontend
+npm run lint
+npm run build
+```
+
+```powershell
+Set-Location core-backend
+python -m pip install -r requirements-dev.txt
+python -m pytest
+```
+
+```powershell
+Set-Location ai-backend
+python -m pip install -r requirements-dev.txt
+python -m pytest
+```

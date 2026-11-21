@@ -1,0 +1,74 @@
+services:
+  mongodb:
+    image: mongo:8
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: govai_local
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:?Set MONGO_ROOT_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+    healthcheck:
+      test: ["CMD-SHELL", "mongosh --quiet --eval 'db.adminCommand(\"ping\").ok'"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  ai-backend:
+    build:
+      context: ./ai-backend
+    restart: unless-stopped
+    environment:
+      AI_SERVICE_TOKEN: ${AI_SERVICE_TOKEN:?Set AI_SERVICE_TOKEN in .env}
+      AI_GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      AI_GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.6-flash}
+      AI_GEMINI_EMBEDDING_MODEL: ${GEMINI_EMBEDDING_MODEL:-gemini-embedding-001}
+      AI_OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      AI_OPENAI_MODEL: ${OPENAI_MODEL:-gpt-6-astra}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health/live', timeout=2)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  core-backend:
+    build:
+      context: ./core-backend
+    restart: unless-stopped
+    environment:
+      CORE_MONGO_URI: mongodb://govai_local:${MONGO_ROOT_PASSWORD:?Set MONGO_ROOT_PASSWORD in .env}@mongodb:27017/govai?authSource=admin
+      CORE_MONGO_DATABASE: govai
+      CORE_REGISTRATION_ENABLED: ${REGISTRATION_ENABLED:-false}
+      CORE_REGISTRATION_ENCRYPTION_KEY: ${REGISTRATION_ENCRYPTION_KEY:-}
+      CORE_REGISTRATION_PENDING_TTL_HOURS: ${REGISTRATION_PENDING_TTL_HOURS:-24}
+      CORE_ALLOWED_ORIGINS: ${CORE_ALLOWED_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173}
+      CORE_AI_BACKEND_URL: http://ai-backend:8001
+      CORE_AI_SERVICE_TOKEN: ${AI_SERVICE_TOKEN:?Set AI_SERVICE_TOKEN in .env}
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      ai-backend:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready', timeout=2)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:8000}
+    restart: unless-stopped
+    depends_on:
+      core-backend:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:5173:80"
+
+volumes:
+  mongodb_data:
