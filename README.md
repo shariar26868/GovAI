@@ -29,31 +29,31 @@ The Compose MongoDB root account and host port are for local development only. P
 
 ## Deploy to a VPS with free HTTPS (Let's Encrypt)
 
-This adds an Nginx reverse proxy in front of the stack and issues a free TLS certificate with Certbot. Everything used here—Docker, Nginx, Certbot/Let's Encrypt—is free.
+Docker runs the app bound to `127.0.0.1` only; the VPS's own host-level Nginx and Certbot (both free, and typically already installed if the box serves other sites) terminate TLS and proxy the public domain to it. Everything used here—Docker, Nginx, Certbot/Let's Encrypt—is free.
 
-1. On the VPS, install Docker and the Compose plugin, then clone this repo.
-2. Point your domain's DNS A record at the VPS's public IP and wait for it to propagate.
-3. Copy `.env.example` to `.env` and fill in real values directly on the server (never commit `.env` or send secrets through git/chat). Also set:
-   - `DOMAIN=yourdomain.com`
-   - `LETSENCRYPT_EMAIL=you@example.com`
-   - `VITE_API_BASE_URL=https://yourdomain.com`
-   - `CORE_ALLOWED_ORIGINS=https://yourdomain.com`
-4. Start the stack plus the proxy (HTTP only at first, since there's no certificate yet):
+1. On the VPS, install Docker, the Compose plugin, Nginx, and Certbot if not already present (`apt install docker.io docker-compose-plugin nginx certbot python3-certbot-nginx`), then clone this repo, e.g. into `/var/www/govai`.
+2. Point a domain or subdomain's DNS A record at the VPS's public IP (or, with no domain, use a free wildcard DNS like `yourapp.<VPS-IP>.sslip.io`, which always resolves to that IP with no DNS setup).
+3. Copy `.env.example` to `.env` and fill in real values directly on the server (never commit `.env` or send secrets through git/chat). Set `VITE_API_BASE_URL` and `CORE_ALLOWED_ORIGINS` to `https://<your-domain>`. If the default ports (27017, 8000, 5173) are already used by another app on the same server, change `MONGO_HOST_PORT` / `CORE_BACKEND_HOST_PORT` / `FRONTEND_HOST_PORT`.
+4. Build and start the stack:
 
    ```bash
-   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+   docker compose up -d --build
    ```
 
-5. Issue the certificate and switch Nginx over to HTTPS:
+5. Copy `deploy/nginx-vhost.conf.template` to `/etc/nginx/sites-available/govai`, replacing `DOMAIN` and the two port placeholders with your actual values, then enable it:
 
    ```bash
-   chmod +x deploy/init-ssl.sh
-   ./deploy/init-ssl.sh
+   ln -s /etc/nginx/sites-available/govai /etc/nginx/sites-enabled/govai
+   nginx -t && systemctl reload nginx
    ```
 
-6. Visit `https://yourdomain.com`. The `certbot` service renews the certificate automatically in the background every 12 hours (Let's Encrypt certificates are valid 90 days).
+6. Issue the certificate (Certbot edits the vhost in place to add the HTTPS block and auto-renews every 60 days):
 
-`docker-compose.prod.yml` only adds the `nginx` and `certbot` services; `mongodb`, `core-backend`, and `ai-backend` keep their `127.0.0.1`-only bindings and are reached by Nginx over the internal Docker network, not the public internet.
+   ```bash
+   certbot --nginx -d <your-domain>
+   ```
+
+7. Visit `https://<your-domain>`.
 
 ## Local frontend development
 
