@@ -27,6 +27,34 @@ The UI connects to the Core API and shows a clear empty state until verified ser
 
 The Compose MongoDB root account and host port are for local development only. Production must use a dedicated least-privilege database account, managed secrets, and private networking.
 
+## Deploy to a VPS with free HTTPS (Let's Encrypt)
+
+This adds an Nginx reverse proxy in front of the stack and issues a free TLS certificate with Certbot. Everything used here—Docker, Nginx, Certbot/Let's Encrypt—is free.
+
+1. On the VPS, install Docker and the Compose plugin, then clone this repo.
+2. Point your domain's DNS A record at the VPS's public IP and wait for it to propagate.
+3. Copy `.env.example` to `.env` and fill in real values directly on the server (never commit `.env` or send secrets through git/chat). Also set:
+   - `DOMAIN=yourdomain.com`
+   - `LETSENCRYPT_EMAIL=you@example.com`
+   - `VITE_API_BASE_URL=https://yourdomain.com`
+   - `CORE_ALLOWED_ORIGINS=https://yourdomain.com`
+4. Start the stack plus the proxy (HTTP only at first, since there's no certificate yet):
+
+   ```bash
+   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+   ```
+
+5. Issue the certificate and switch Nginx over to HTTPS:
+
+   ```bash
+   chmod +x deploy/init-ssl.sh
+   ./deploy/init-ssl.sh
+   ```
+
+6. Visit `https://yourdomain.com`. The `certbot` service renews the certificate automatically in the background every 12 hours (Let's Encrypt certificates are valid 90 days).
+
+`docker-compose.prod.yml` only adds the `nginx` and `certbot` services; `mongodb`, `core-backend`, and `ai-backend` keep their `127.0.0.1`-only bindings and are reached by Nginx over the internal Docker network, not the public internet.
+
 ## Local frontend development
 
 ```powershell
