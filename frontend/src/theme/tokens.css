@@ -1,0 +1,54 @@
+/*
+ * Design tokens — names and defaults follow docs/WHITE-LABEL-TEMPLATE-PLAN.md §4 Phase 1
+ * ("1b default" column). The landing page is the first consumer; the other pages still
+ * use literal colors in App.css until the rest of Phase 1a lands.
+ * Only the three accent tokens are meant to be overridden per deployment (site.config.json).
+ */
+:root {
+  --color-page: #ffffff;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f6f5f2;
+  --color-ink: #101a15;
+  --color-ink-muted: #56625c;
+  --color-ink-inverse: #ffffff;
+  --color-accent: #006a4e;
+  --color-accent-strong: #004d38;
+  --color-accent-soft: #e6f0ec;
+  --color-border: #e3e5e2;
+  --color-border-strong: #7b857f;
+  --color-focus: var(--color-accent);
+  --color-danger: #b3261e;
+  --color-flag-green: #006a4e;
+  --color-flag-red: #f42a41;
+
+  --shadow-sm: 0 1px 2px rgb(16 26 21 / 6%), 0 4px 14px rgb(16 26 21 / 6%);
+  --shadow-md: 0 10px 40px rgb(16 26 21 / 10%);
+  --shadow-overlay: 0 20px 60px rgb(16 26 21 / 22%);
+
+  --font-sans: "Noto Sans Bengali Variable", "Noto Sans Bengali", "Nirmala UI", system-ui, sans-serif;
+  --font-display: "Noto Serif Bengali Variable", "Noto Serif Bengali", var(--font-sans);
+  --weight-body: 400;
+  --weight-ui: 600;
+  --weight-heading: 650;
+  --tracking-display: 0;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+
+  --text-scale: 1;
+}
+
+/* Text size from the accessibility menu; affects everything sized in rem. */
+html {
+  font-size: calc(100% * var(--text-scale));
+}
+
+/* High contrast from the accessibility menu. */
+html.high-contrast {
+  --color-ink-muted: #26302b;
+  --color-border: #7b857f;
+  --color-surface-muted: #ffffff;
+  --color-accent: #004d38;
+}

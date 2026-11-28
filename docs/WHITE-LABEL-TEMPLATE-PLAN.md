@@ -385,6 +385,22 @@ Phase 1 is four reviewable steps, in this order. Splitting the mechanical refact
 (1a) from the visual change (1b) is the point: 1a is reviewed by "does it still look
 the same", 1b by "does it match §1.5", and mixing them makes both unreviewable.
 
+**Status (2026-11-28):** the landing page (`/`) went first, as a vertical slice rather
+than in step order. Done for the landing only:
+- `src/theme/tokens.css` with the 1b defaults below; the old unused `index.css` variables are gone.
+- The self-hosted Noto Sans/Serif Bengali fonts.
+- `frontend/site.config.json` (identity block) read through `src/config/site.js`.
+- The official strip, seal slot, accessibility menu and Bangla calendar as shared components.
+- Removal of the previous landing's CSS from `App.css`.
+
+Not done yet:
+- 1a for Explore/Chat/Guide (their colors are still literals, and they use the old lockup).
+- The `vite.config.js` contrast check and `transformIndexHtml` metadata injection.
+- The favicon.
+- Swapping the placeholder seal for the official file.
+
+UI-NOTES.md has the details.
+
 **1a. Tokens with today's look.** Create `frontend/src/theme/tokens.css`, imported
 first in `main.jsx` (before `index.css`). Replace the five unused variables in
 `index.css:10-14` with the tokens below (nothing reads the old names, so there is

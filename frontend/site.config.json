@@ -1,0 +1,22 @@
+{
+  "identity": {
+    "name": "GovAI",
+    "tagline": "বাংলাদেশ সরকারের সেবা সহায়ক",
+    "assistantLabel": "সরকারি সেবা সহায়ক",
+    "heroEyebrow": "নাগরিক সেবার তথ্য, এক ঠিকানায়",
+    "logo": null,
+    "emblem": {
+      "src": "/emblem/gov-seal-placeholder.svg",
+      "alt": "গণপ্রজাতন্ত্রী বাংলাদেশ সরকারের প্রতীক"
+    },
+    "officialBanner": { "text": "গণপ্রজাতন্ত্রী বাংলাদেশ সরকারের দাপ্তরিক ওয়েবসাইট" },
+    "operator": "[সংশ্লিষ্ট মন্ত্রণালয় / বিভাগের নাম]",
+    "lastUpdated": "2026-11-28",
+    "locale": "bn-BD",
+    "meta": {
+      "title": "GovAI — সরকারি সেবার সহজ ঠিকানা",
+      "description": "বাংলাদেশের সরকারি সেবা খুঁজুন, প্রয়োজনীয় তথ্য জানুন, আর পরবর্তী পদক্ষেপ বুঝে নিন।"
+    },
+    "theme": { "accent": "#006a4e", "accentStrong": "#004d38", "accentSoft": "#e6f0ec" }
+  }
+}

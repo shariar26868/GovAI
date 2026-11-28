@@ -11,6 +11,19 @@ export default function Icon({ name, size = 20 }) {
     check: <><path d="m5 12 4 4L19 6" /></>,
     globe: <><circle cx="12" cy="12" r="10" /><path d="M2 12h20m-10-10a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10Z" /></>,
     external: <><path d="M15 3h6v6m-11 5L21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></>,
+    lock: <><rect height="10" rx="2" width="14" x="5" y="11" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></>,
+    phone: <path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2Z" />,
+    info: <><circle cx="12" cy="12" r="9" /><path d="M12 8h.01M11 12h1v5h1" /></>,
+    flame: <path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4 1-6 1-9Z" />,
+    mic: <><rect height="11" rx="3" width="6" x="9" y="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></>,
+    device: <><rect height="20" rx="2.5" width="10" x="7" y="2" /><path d="M11 18h2" /></>,
+    accessibility: <><circle cx="12" cy="4.5" fill="currentColor" r="1.8" /><path d="M5 8.5c2.3.8 4.6 1.2 7 1.2s4.7-.4 7-1.2M12 9.7V15m0 0-3 6m3-6 3 6" /></>,
+    pause: <path d="M8 5v14M16 5v14" strokeWidth="3" />,
+    play: <path d="M7 5v14l12-7Z" fill="currentColor" />,
+    idcard: <><rect height="14" rx="2" width="18" x="3" y="5" /><circle cx="9" cy="12" r="2.5" /><path d="M14 10h4M14 14h3" /></>,
+    document: <><path d="M7 3h7l5 5v13H7z" /><path d="M14 3v5h5M10 13h6M10 17h4" /></>,
+    home: <><path d="M3 20h18M5 20V9l7-5 7 5v11" /><path d="M10 20v-6h4v6" /></>,
+    car: <><path d="M5 16l1.5-5a2 2 0 0 1 2-1.5h7a2 2 0 0 1 2 1.5L19 16" /><rect height="4" rx="1" width="18" x="3" y="16" /></>,
   }
 
   return (

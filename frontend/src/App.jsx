@@ -3,6 +3,7 @@ import { BrowserRouter, Link, Navigate, Route, Routes, useLocation, useNavigate 
 import ReactMarkdown from 'react-markdown'
 import { getServices, sendQuestion } from './services/api'
 import Icon from './Icon'
+import LandingPage from './LandingPage'
 import './App.css'
 
 const BangladeshGuide = lazy(() => import('./BangladeshGuide'))
@@ -19,11 +20,6 @@ const exploreTopics = [
   { icon: 'globe', title: 'সুযোগ ও বৃত্তি', description: 'বৃত্তি, চাকরি ও বিভিন্ন সুযোগ', query: 'বৃত্তি' },
   { icon: 'search', title: 'তথ্য ও নিয়ম', description: 'নীতিমালা, বিজ্ঞপ্তি ও জনতথ্য', query: 'সরকারি তথ্য' },
   { icon: 'shield', title: 'বাংলাদেশ পরিচিতি', description: 'দেশ, প্রতিষ্ঠান ও নাগরিক জীবন', query: 'বাংলাদেশ' },
-]
-const landingFeatures = [
-  { icon: 'globe', title: 'নিজের ভাষায় প্রশ্ন করুন', description: 'বাংলা বা ইংরেজিতে আপনার প্রয়োজন লিখুন, কথোপকথন চালিয়ে যান স্বাভাবিকভাবে।' },
-  { icon: 'check', title: 'সহজ করে বুঝুন', description: 'জটিল সরকারি প্রক্রিয়া ও পরবর্তী ধাপ সহজ ভাষায় জানুন।' },
-  { icon: 'shield', title: 'সূত্র মিলিয়ে দেখুন', description: 'উত্তরের সঙ্গে পাওয়া সরকারি ওয়েব সূত্র দেখে গুরুত্বপূর্ণ তথ্য যাচাই করুন।' },
 ]
 const EMPTY_MESSAGES = []
 
@@ -93,125 +89,6 @@ function AppRoutes() {
       />
       <Route element={<Navigate replace to="/" />} path="*" />
     </Routes>
-  )
-}
-
-function LandingPage() {
-  const navigate = useNavigate()
-  const [question, setQuestion] = useState('')
-
-  function openChat(prompt = '') {
-    navigate('/chat', { state: { initialPrompt: prompt } })
-  }
-
-  function submitQuestion(event) {
-    event.preventDefault()
-    openChat(question.trim())
-  }
-
-  return (
-    <div className="landing-page">
-      <header className="landing-header">
-        <Link aria-label="GovAI — হোম" className="brand" to="/">
-          <span className="brand-mark"><Icon name="landmark" size={23} /></span>
-          <span className="brand-copy"><strong>GovAI</strong><small>বাংলাদেশ সরকারের সেবা সহকারী</small></span>
-        </Link>
-        <nav aria-label="প্রধান নেভিগেশন" className="landing-nav">
-          <Link to="/explore">Explore</Link>
-          <button className="landing-chat-link" onClick={() => openChat()} type="button">
-            GovAI-কে প্রশ্ন করুন <Icon name="chevron" size={15} />
-          </button>
-        </nav>
-      </header>
-
-      <main>
-        <section aria-labelledby="welcome-title" className="landing-hero">
-          <div className="hero-art" aria-hidden="true">
-            <div className="art-sun" />
-            <div className="art-hill hill-back" />
-            <div className="art-hill hill-front" />
-            <div className="art-building">
-              <div className="building-roof"><span /></div>
-              <div className="building-columns"><i /><i /><i /><i /><i /></div>
-              <div className="building-base" />
-            </div>
-            <span className="art-flag"><i /></span>
-          </div>
-          <div className="landing-hero-copy">
-            <div className="official-note"><span className="note-dot" />বাংলাদেশের সরকারি সেবার তথ্য</div>
-            <h1 id="welcome-title">হ্যালো, বাংলাদেশ</h1>
-            <p>সরকারি সেবা সম্পর্কে জানতে চান? GovAI-কে জিজ্ঞেস করুন।</p>
-            <form aria-label="GovAI-কে প্রশ্ন করুন" className="landing-question" onSubmit={submitQuestion}>
-              <label className="visually-hidden" htmlFor="landing-question">আপনার প্রশ্ন</label>
-              <textarea
-                id="landing-question"
-                maxLength={4000}
-                onChange={(event) => setQuestion(event.target.value)}
-                onKeyDown={(event) => {
-                  if (event.key === 'Enter' && !event.shiftKey) {
-                    event.preventDefault()
-                    event.currentTarget.form?.requestSubmit()
-                  }
-                }}
-                placeholder="যেমন: আমার সন্তানের পাসপোর্ট করতে কী লাগবে?"
-                rows={1}
-                value={question}
-              />
-              <button aria-label="চ্যাট শুরু করুন" className="send-button" disabled={!question.trim()} type="submit">
-                <Icon name="send" size={19} />
-              </button>
-            </form>
-            <span className="landing-privacy"><Icon name="shield" size={13} />সাধারণ প্রশ্নে ব্যক্তিগত তথ্য দেবেন না।</span>
-            <button className="landing-primary-button" onClick={() => openChat()} type="button">
-              চ্যাট শুরু করুন <Icon name="chevron" size={16} />
-            </button>
-          </div>
-        </section>
-
-        <section aria-labelledby="about-title" className="landing-about">
-          <div className="section-heading">
-            <div><span>GovAI সম্পর্কে</span><h2 id="about-title">সরকারি তথ্য বুঝুন, আত্মবিশ্বাসের সঙ্গে এগোন</h2></div>
-            <p>বাংলাদেশের নাগরিক সেবা ও জনতথ্য সহজে খুঁজে পেতে GovAI তৈরি।</p>
-          </div>
-          <div className="landing-feature-grid">
-            {landingFeatures.map((feature) => (
-              <article className="landing-feature-card" key={feature.title}>
-                <span className="topic-icon"><Icon name={feature.icon} size={19} /></span>
-                <h3>{feature.title}</h3>
-                <p>{feature.description}</p>
-              </article>
-            ))}
-          </div>
-          <div className="landing-explore-cta">
-            <div><strong>কোনো নির্দিষ্ট সেবা খুঁজছেন?</strong><span>Explore-এ গিয়ে সরকারি সেবা ও বিষয়ভিত্তিক তথ্য দেখুন।</span></div>
-            <Link className="landing-primary-button" to="/explore">Explore দেখুন <Icon name="chevron" size={16} /></Link>
-          </div>
-        </section>
-
-        <section aria-labelledby="landing-travel-title" className="landing-travel">
-          <div className="landing-travel-copy">
-            <span className="section-eyebrow">Explore Bangladesh</span>
-            <h2 id="landing-travel-title">দেশকে নতুন করে ঘুরে দেখুন</h2>
-            <p>সৈকত, পাহাড়, বন, হাওর আর ঐতিহাসিক স্থানের একটি বাছাই করা গাইড—মানচিত্রে জায়গা খুঁজুন, যাতায়াতের ধারণা নিন।</p>
-            <Link className="landing-travel-button" to="/explore/bangladesh">
-              ভ্রমণ গাইড দেখুন <Icon name="chevron" size={15} />
-            </Link>
-          </div>
-          <div aria-label="ভ্রমণ গাইডে থাকা কয়েকটি জায়গা" className="landing-travel-places">
-            <span><strong>কক্সবাজার</strong><small>সমুদ্র ও উপকূল</small></span>
-            <span><strong>সাজেক</strong><small>পাহাড় ও উপত্যকা</small></span>
-            <span><strong>সুন্দরবন</strong><small>ম্যানগ্রোভ বন</small></span>
-            <span><strong>পাহাড়পুর</strong><small>ঐতিহ্য ও প্রত্নতত্ত্ব</small></span>
-          </div>
-        </section>
-      </main>
-
-      <footer className="site-footer landing-footer">
-        <Link aria-label="GovAI — হোমে ফিরুন" className="footer-brand" to="/"><Icon name="landmark" size={17} />GovAI</Link>
-        <span>বাংলাদেশের মানুষের জন্য সরকারি সেবার সহজ ঠিকানা</span>
-        <Link to="/explore">Explore</Link>
-      </footer>
-    </div>
   )
 }
 
