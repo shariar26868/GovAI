@@ -1,10 +1,10 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
-import A11yMenu from './components/A11yMenu'
 import Alpona from './components/Alpona'
 import BangladeshMap from './components/BangladeshMap'
 import GovSeal from './components/GovSeal'
 import OfficialStrip from './components/OfficialStrip'
+import SiteHeader from './components/SiteHeader'
 import { identity } from './config/site'
 import { hotlines } from './content/landing'
 import { categoryIcon, exampleSearches, serviceCategories, serviceTopics } from './content/services'
@@ -229,22 +229,7 @@ export default function ExplorePage() {
       <a className="ep-skip-link" href={`#${searchId}`}>সেবা খোঁজার ঘরে যান</a>
       <OfficialStrip />
 
-      <header className="ep-header">
-        <div className="ep-wrap ep-header-row">
-          <Link aria-label={`${identity.name} — হোম`} className="ep-brand" to="/">
-            <GovSeal className="ep-brand-seal" size={46} />
-            <span className="ep-brand-text"><strong>{identity.name}</strong><small>{identity.tagline}</small></span>
-          </Link>
-          <nav aria-label="প্রধান নেভিগেশন" className="ep-nav">
-            <Link aria-current="page" className="ep-nav-link" to="/explore"><Icon name="search" size={16} />সেবা খুঁজুন</Link>
-            <Link className="ep-nav-link" to="/explore/bangladesh"><Icon name="globe" size={16} />বাংলাদেশ পরিচিতি</Link>
-          </nav>
-          <div className="ep-header-actions">
-            <Link className="ep-pill" to="/chat"><Icon name="chat" size={16} />প্রশ্ন করুন</Link>
-            <A11yMenu inline />
-          </div>
-        </div>
-      </header>
+      <SiteHeader current="explore" />
 
       <main>
         <section aria-labelledby="ep-title" className="ep-hero">

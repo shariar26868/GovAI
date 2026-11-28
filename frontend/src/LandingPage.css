@@ -116,88 +116,9 @@
 .lp-hero-map .map-pulse {
   display: none;
 }
-
-.lp-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.lp-brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  color: inherit;
-  text-decoration: none;
-}
-
-.lp-brand-divider {
-  width: 1px;
-  height: 38px;
-  background: var(--color-border-strong);
-  opacity: .5;
-}
-
-.lp-brand strong {
-  display: block;
-  font-family: var(--font-display);
-  font-size: 1.5rem;
-  font-weight: var(--weight-heading);
-  line-height: 1.1;
-}
-
-.lp-brand small {
-  display: block;
-  color: var(--color-ink-muted);
-  font-size: 0.8125rem;
-  line-height: 1.3;
-}
-
-.lp-nav {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.lp-nav-link {
-  padding: 8px 14px;
-  border-radius: var(--radius-pill);
-  color: var(--color-ink);
-  font-weight: 500;
-  text-decoration: none;
-}
-
-.lp-nav-link:hover {
-  background: var(--color-surface);
-}
-
-.lp-pill-button {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  padding: 0 22px;
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: var(--color-accent);
-  color: var(--color-ink-inverse);
-  font-weight: var(--weight-ui);
-  cursor: pointer;
-  transition: background .2s, transform .2s;
-}
-
-.lp-pill-button:hover {
-  background: var(--color-accent-strong);
-}
-
-.lp-pill-button:active {
-  transform: scale(.97);
-}
-
 .lp-hero-copy {
   position: relative;
-  padding: clamp(48px, 9vw, 100px) 0 44px;
+  padding: clamp(36px, 7vw, 76px) 0 44px; /* the site header now sits above the card, not inside it */
   text-align: center;
 }
 
@@ -1261,6 +1182,12 @@
   font-size: 1.0625rem;
 }
 
+/* The whole pill shows the focus ring (form:focus-within above), so the input must not draw
+   the page's own square ring inside it — `.landing :focus-visible` outranks `outline: 0`. */
+.lp-dock input:focus-visible {
+  outline: none;
+}
+
 .lp-dock .lp-send {
   width: 44px;
   height: 44px;
@@ -1354,25 +1281,6 @@ html.no-motion .landing .lp-map .map-link {
     height: 520px;
     opacity: .55;
   }
-
-  .lp-brand small,
-  .lp-nav-link {
-    display: none;
-  }
-
-  .lp-brand-seal {
-    width: 48px;
-    height: 48px;
-  }
-
-  .lp-brand-divider {
-    height: 30px;
-  }
-
-  .lp-pill-button {
-    padding: 0 18px;
-  }
-
   .lp-ask {
     margin-bottom: -30px;
     padding: 8px 8px 8px 18px;

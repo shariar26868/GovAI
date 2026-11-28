@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import A11yMenu from './components/A11yMenu'
 import Alpona from './components/Alpona'
 import BangladeshMap from './components/BangladeshMap'
 import GovSeal from './components/GovSeal'
 import { ShaheedMinarArt, ShaplaPondArt, SmritiSoudhoArt } from './components/HeritageArt'
 import HeroScene from './components/HeroScene'
 import OfficialStrip from './components/OfficialStrip'
+import SiteHeader from './components/SiteHeader'
 import { ShaplaDefs } from './components/Shapla'
 import { identity } from './config/site'
 import {
@@ -125,6 +125,9 @@ export default function LandingPage() {
   const [inputFocused, setInputFocused] = useState(false)
   const [dockVisible, setDockVisible] = useState(false)
   const [dockQuestion, setDockQuestion] = useState('')
+  // While someone is typing in the bar it stays put, even if scrolling (or a phone keyboard
+  // resizing the page) brings the hero's ask box back into view.
+  const [dockFocused, setDockFocused] = useState(false)
   const [services, setServices] = useState([])
   const [servicesState, setServicesState] = useState('loading')
   const askFormRef = useRef(null)
@@ -164,6 +167,8 @@ export default function LandingPage() {
     return () => observer.disconnect()
   }, [])
 
+  const dockShown = dockVisible || dockFocused || Boolean(dockQuestion.trim())
+
   function openChat(prompt = '') {
     navigate('/chat', { state: { initialPrompt: prompt } })
   }
@@ -183,6 +188,7 @@ export default function LandingPage() {
       <a className="lp-skip-link" href="#lp-main">মূল বিষয়ে যান</a>
       <ShaplaDefs />
       <OfficialStrip />
+      <SiteHeader />
 
       <section aria-labelledby="lp-hero-title" className="lp-hero">
         <div aria-hidden="true" className="lp-kantha" />
@@ -190,20 +196,6 @@ export default function LandingPage() {
         <BangladeshMap className="lp-hero-map" decorative />
 
         <div className="lp-wrap">
-          <header className="lp-header">
-            <Link aria-label={`${identity.name} — হোম`} className="lp-brand" to="/">
-              <GovSeal className="lp-brand-seal" size={58} />
-              <span aria-hidden="true" className="lp-brand-divider" />
-              <span><strong>{identity.name}</strong><small>{identity.tagline}</small></span>
-            </Link>
-            <nav aria-label="প্রধান নেভিগেশন" className="lp-nav">
-              <Link className="lp-nav-link" to="/explore">সেবা খুঁজুন</Link>
-              <button className="lp-pill-button" onClick={() => openChat()} type="button">
-                প্রশ্ন করুন <Icon name="chevron" size={15} />
-              </button>
-            </nav>
-          </header>
-
           <div className="lp-hero-copy">
             <p className="lp-eyebrow"><span className="lp-eyebrow-dot" />{identity.heroEyebrow}</p>
             <h1 id="lp-hero-title"><span className="lp-word">হ্যালো,</span> <span className="lp-word">বাংলাদেশ</span></h1>
@@ -480,11 +472,13 @@ export default function LandingPage() {
         </div>
       </footer>
 
-      <A11yMenu />
-
-      <div aria-hidden={!dockVisible} className={`lp-dock ${dockVisible ? 'is-shown' : ''}`} inert={!dockVisible}>
+      <div aria-hidden={!dockShown} className={`lp-dock ${dockShown ? 'is-shown' : ''}`} inert={!dockShown}>
         <form
           aria-label="প্রশ্ন করুন"
+          onBlur={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget)) setDockFocused(false)
+          }}
+          onFocus={() => setDockFocused(true)}
           onSubmit={(event) => {
             event.preventDefault()
             if (dockQuestion.trim()) openChat(dockQuestion.trim())

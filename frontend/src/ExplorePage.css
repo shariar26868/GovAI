@@ -1,8 +1,8 @@
 /*
  * Service directory (/explore) — built on the tokens in src/theme/tokens.css, like the
  * landing and chat. Design brief: docs/WHITE-LABEL-TEMPLATE-PLAN.md §1.5. Root: .explore,
- * every other class prefixed `ep-`. The official strip, seal and accessibility menu are
- * styled in src/components/shared.css.
+ * every other class prefixed `ep-`. The site header, official strip, seal and accessibility
+ * menu are styled in src/components/shared.css.
  */
 
 .explore {
@@ -48,120 +48,6 @@
 .ep-skip-link:focus {
   top: 12px;
 }
-
-/* ---------- Header ---------- */
-
-.ep-header {
-  position: relative;
-  z-index: 20;
-  border-bottom: 1px solid var(--color-border);
-  background: var(--color-surface);
-}
-
-.ep-header-row {
-  display: flex;
-  min-height: 72px;
-  align-items: center;
-  gap: 24px;
-  padding: 8px 0;
-}
-
-.ep-brand {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  gap: 12px;
-  padding: 4px 6px 4px 0;
-  border-radius: var(--radius-md);
-  color: inherit;
-}
-
-.ep-brand-text {
-  min-width: 0;
-  padding-left: 12px;
-  border-left: 1px solid var(--color-border);
-}
-
-.ep-brand strong {
-  display: block;
-  font-family: var(--font-display);
-  font-size: 1.375rem;
-  font-weight: var(--weight-heading);
-  line-height: 1.15;
-}
-
-.ep-brand small {
-  display: block;
-  color: var(--color-ink-muted);
-  font-size: 0.8125rem;
-  line-height: 1.35;
-  white-space: nowrap;
-}
-
-.ep-nav {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  margin-left: auto;
-}
-
-.ep-nav-link {
-  display: inline-flex;
-  min-height: 40px;
-  align-items: center;
-  gap: 8px;
-  padding: 0 14px;
-  border-radius: var(--radius-pill);
-  color: var(--color-ink);
-  font-size: 0.9375rem;
-  font-weight: 500;
-  transition: background .2s, color .2s;
-}
-
-.ep-nav-link svg {
-  color: var(--color-ink-muted);
-}
-
-.ep-nav-link:hover {
-  background: var(--color-surface-muted);
-}
-
-.ep-nav-link[aria-current="page"] {
-  background: var(--color-accent-soft);
-  color: var(--color-accent);
-  font-weight: var(--weight-ui);
-}
-
-.ep-nav-link[aria-current="page"] svg {
-  color: var(--color-accent);
-}
-
-.ep-header-actions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding-left: 16px;
-  border-left: 1px solid var(--color-border);
-}
-
-.ep-pill {
-  display: inline-flex;
-  min-height: 42px;
-  align-items: center;
-  gap: 8px;
-  padding: 0 20px;
-  border-radius: var(--radius-pill);
-  background: var(--color-accent);
-  color: var(--color-ink-inverse);
-  font-weight: var(--weight-ui);
-  white-space: nowrap;
-  transition: background .2s;
-}
-
-.ep-pill:hover {
-  background: var(--color-accent-strong);
-}
-
 /* ---------- Hero: search on the left, how-to card on the right ---------- */
 
 .ep-hero {
@@ -1292,25 +1178,13 @@ html.no-motion .explore *::after {
   }
 }
 
-/* Below 1000px the how-to card leaves the hero; the header drops its nav icons. */
+/* Below 1000px the how-to card leaves the hero. */
 @media (max-width: 999px) {
   .ep-hero-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 
   .ep-steps {
-    display: none;
-  }
-
-  .ep-header-row {
-    gap: 12px;
-  }
-
-  .ep-nav-link svg {
-    display: none;
-  }
-
-  .ep-brand small {
     display: none;
   }
 }
@@ -1375,30 +1249,6 @@ html.no-motion .explore *::after {
 }
 
 @media (max-width: 640px) {
-  .ep-header-row {
-    min-height: 64px;
-  }
-
-  .ep-nav {
-    display: none;
-  }
-
-  .ep-header-actions {
-    margin-left: auto;
-    padding-left: 0;
-    border-left: 0;
-  }
-
-  .ep-brand-seal {
-    width: 40px;
-    height: 40px;
-  }
-
-  .ep-pill {
-    min-height: 40px;
-    padding: 0 16px;
-  }
-
   .ep-hero {
     padding: 18px 0 30px;
   }

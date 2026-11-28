@@ -399,7 +399,10 @@ than in step order, and the chat (`/chat`), Explore (`/explore`) and the travel 
 - Every page has its own `.jsx`/`.css` with the seal lockup, official strip and
   accessibility menu. `App.css` is gone: the landing, chat and Explore rules left it with
   their rebuilds, and the guide's rebuild (2026-11-29) removed the rest, including the
-  old dead layer. The global focus ring in `index.css` now uses `--color-focus`. Explore's topic cards are now data (`serviceTopics` in
+  old dead layer. The global focus ring in `index.css` now uses `--color-focus`.
+- A shared `SiteHeader` component (seal lockup + nav + ask pill + accessibility menu) used
+  by the landing, Explore and the guide, which covers most of 1c's `SiteHeader`/`BrandLockup`
+  step; the chat keeps its sidebar, and there is no shared footer yet. Explore's topic cards are now data (`serviceTopics` in
   `src/content/services.js`), each a group of the backend's real service categories, and
   "বাংলাদেশ পরিচিতি" is an explicit link to the guide instead of a title-string special case.
 

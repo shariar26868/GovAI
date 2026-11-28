@@ -1,9 +1,9 @@
 /*
  * Travel guide (/explore/bangladesh) — built on the tokens in src/theme/tokens.css, like the
  * landing, chat and Explore. Design brief: docs/WHITE-LABEL-TEMPLATE-PLAN.md §1.5. Root:
- * .guide, every other class prefixed `gd-`. The header, hero and footer follow
- * ExplorePage.css. The official strip, seal and accessibility menu are styled in
- * src/components/shared.css. Leaflet's own classes are restyled at the end; the pin classes
+ * .guide, every other class prefixed `gd-`. The hero and footer follow
+ * ExplorePage.css. The site header, official strip, seal and accessibility menu are styled
+ * in src/components/shared.css. Leaflet's own classes are restyled at the end; the pin classes
  * (gd-pin*) and popup classes (gd-popup*) are injected by Leaflet as HTML strings, so they
  * never appear in JSX — they are not dead CSS.
  */
@@ -54,120 +54,6 @@
 .gd-skip-link:focus {
   top: 12px;
 }
-
-/* ---------- Header (as on Explore) ---------- */
-
-.gd-header {
-  position: relative;
-  z-index: 20;
-  border-bottom: 1px solid var(--color-border);
-  background: var(--color-surface);
-}
-
-.gd-header-row {
-  display: flex;
-  min-height: 72px;
-  align-items: center;
-  gap: 24px;
-  padding: 8px 0;
-}
-
-.gd-brand {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  gap: 12px;
-  padding: 4px 6px 4px 0;
-  border-radius: var(--radius-md);
-  color: inherit;
-}
-
-.gd-brand-text {
-  min-width: 0;
-  padding-left: 12px;
-  border-left: 1px solid var(--color-border);
-}
-
-.gd-brand strong {
-  display: block;
-  font-family: var(--font-display);
-  font-size: 1.375rem;
-  font-weight: var(--weight-heading);
-  line-height: 1.15;
-}
-
-.gd-brand small {
-  display: block;
-  color: var(--color-ink-muted);
-  font-size: 0.8125rem;
-  line-height: 1.35;
-  white-space: nowrap;
-}
-
-.gd-nav {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  margin-left: auto;
-}
-
-.gd-nav-link {
-  display: inline-flex;
-  min-height: 40px;
-  align-items: center;
-  gap: 8px;
-  padding: 0 14px;
-  border-radius: var(--radius-pill);
-  color: var(--color-ink);
-  font-size: 0.9375rem;
-  font-weight: 500;
-  transition: background .2s, color .2s;
-}
-
-.gd-nav-link svg {
-  color: var(--color-ink-muted);
-}
-
-.gd-nav-link:hover {
-  background: var(--color-surface-muted);
-}
-
-.gd-nav-link[aria-current="page"] {
-  background: var(--color-accent-soft);
-  color: var(--color-accent);
-  font-weight: var(--weight-ui);
-}
-
-.gd-nav-link[aria-current="page"] svg {
-  color: var(--color-accent);
-}
-
-.gd-header-actions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding-left: 16px;
-  border-left: 1px solid var(--color-border);
-}
-
-.gd-pill {
-  display: inline-flex;
-  min-height: 42px;
-  align-items: center;
-  gap: 8px;
-  padding: 0 20px;
-  border-radius: var(--radius-pill);
-  background: var(--color-accent);
-  color: var(--color-ink-inverse);
-  font-weight: var(--weight-ui);
-  white-space: nowrap;
-  transition: background .2s;
-}
-
-.gd-pill:hover {
-  background: var(--color-accent-strong);
-}
-
 /* ---------- Hero: search and divisions on the left, seasons card on the right ---------- */
 
 .gd-hero {
@@ -1301,7 +1187,7 @@ html.no-motion .guide *::after {
   }
 }
 
-/* Below 1000px the seasons card moves under the search as a slim row; the header drops its nav icons. */
+/* Below 1000px the seasons card moves under the search as a slim row. */
 @media (max-width: 999px) {
   .gd-hero-grid {
     grid-template-columns: minmax(0, 1fr);
@@ -1328,18 +1214,6 @@ html.no-motion .guide *::after {
     grid-column: 1 / -1;
     margin-top: 4px;
     padding-top: 10px;
-  }
-
-  .gd-header-row {
-    gap: 12px;
-  }
-
-  .gd-nav-link svg {
-    display: none;
-  }
-
-  .gd-brand small {
-    display: none;
   }
 }
 
@@ -1410,30 +1284,6 @@ html.no-motion .guide *::after {
 }
 
 @media (max-width: 640px) {
-  .gd-header-row {
-    min-height: 64px;
-  }
-
-  .gd-nav {
-    display: none;
-  }
-
-  .gd-header-actions {
-    margin-left: auto;
-    padding-left: 0;
-    border-left: 0;
-  }
-
-  .gd-brand-seal {
-    width: 40px;
-    height: 40px;
-  }
-
-  .gd-pill {
-    min-height: 40px;
-    padding: 0 16px;
-  }
-
   .gd-hero {
     padding: 18px 0 30px;
   }

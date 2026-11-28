@@ -2,10 +2,10 @@ import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } fro
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
-import A11yMenu from './components/A11yMenu'
 import BangladeshMap from './components/BangladeshMap'
 import GovSeal from './components/GovSeal'
 import OfficialStrip from './components/OfficialStrip'
+import SiteHeader from './components/SiteHeader'
 import { identity } from './config/site'
 import { MAP_CENTER, MAP_ZOOM, placeDivisions, placeFamilies, placeFamily, sourceInfo } from './content/places'
 import { BANGLADESH_PLACES, TOURISM_SOURCE } from './data/bangladeshPlaces'
@@ -394,22 +394,7 @@ export default function BangladeshGuide() {
       <a className="gd-skip-link" href="#gd-places">স্থানের তালিকায় যান</a>
       <OfficialStrip />
 
-      <header className="gd-header">
-        <div className="gd-wrap gd-header-row">
-          <Link aria-label={`${identity.name} — হোম`} className="gd-brand" to="/">
-            <GovSeal className="gd-brand-seal" size={46} />
-            <span className="gd-brand-text"><strong>{identity.name}</strong><small>{identity.tagline}</small></span>
-          </Link>
-          <nav aria-label="প্রধান নেভিগেশন" className="gd-nav">
-            <Link className="gd-nav-link" to="/explore"><Icon name="search" size={16} />সেবা খুঁজুন</Link>
-            <Link aria-current="page" className="gd-nav-link" to="/explore/bangladesh"><Icon name="globe" size={16} />বাংলাদেশ পরিচিতি</Link>
-          </nav>
-          <div className="gd-header-actions">
-            <Link className="gd-pill" to="/chat"><Icon name="chat" size={16} />প্রশ্ন করুন</Link>
-            <A11yMenu inline />
-          </div>
-        </div>
-      </header>
+      <SiteHeader current="guide" />
 
       <main>
         <section aria-labelledby="gd-title" className="gd-hero">
