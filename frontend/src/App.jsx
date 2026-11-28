@@ -4,7 +4,6 @@ import ChatPage from './ChatPage'
 import ExplorePage from './ExplorePage'
 import { createConversationId } from './lib/conversations'
 import LandingPage from './LandingPage'
-import './App.css'
 
 const BangladeshGuide = lazy(() => import('./BangladeshGuide'))
 
@@ -40,7 +39,7 @@ function AppRoutes() {
       <Route element={<ExplorePage />} path="/explore" />
       <Route
         element={(
-          <Suspense fallback={<div className="guide-loading">ভ্রমণ গাইড লোড হচ্ছে…</div>}>
+          <Suspense fallback={<div className="route-loading" role="status">ভ্রমণ গাইড লোড হচ্ছে…</div>}>
             <BangladeshGuide />
           </Suspense>
         )}

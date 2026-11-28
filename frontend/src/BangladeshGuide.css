@@ -1,0 +1,1468 @@
+/*
+ * Travel guide (/explore/bangladesh) — built on the tokens in src/theme/tokens.css, like the
+ * landing, chat and Explore. Design brief: docs/WHITE-LABEL-TEMPLATE-PLAN.md §1.5. Root:
+ * .guide, every other class prefixed `gd-`. The header, hero and footer follow
+ * ExplorePage.css. The official strip, seal and accessibility menu are styled in
+ * src/components/shared.css. Leaflet's own classes are restyled at the end; the pin classes
+ * (gd-pin*) and popup classes (gd-popup*) are injected by Leaflet as HTML strings, so they
+ * never appear in JSX — they are not dead CSS.
+ */
+
+.guide {
+  min-height: 100vh;
+  overflow-x: clip;
+  background: var(--color-page);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  font-weight: var(--weight-body);
+  line-height: 1.65;
+
+  /* Height shared by the map and the list beside it. */
+  --gd-panel: clamp(500px, calc(100vh - 150px), 720px);
+}
+
+.guide :focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+.guide h1,
+.guide h2,
+.guide h3 {
+  margin: 0;
+  font-weight: var(--weight-heading);
+  letter-spacing: var(--tracking-display);
+}
+
+.gd-wrap {
+  width: min(1200px, calc(100% - 32px));
+  margin-inline: auto;
+}
+
+.gd-skip-link {
+  position: absolute;
+  top: -60px;
+  left: 16px;
+  z-index: 80;
+  padding: 10px 16px;
+  border-radius: var(--radius-md);
+  background: var(--color-ink);
+  color: var(--color-ink-inverse);
+}
+
+.gd-skip-link:focus {
+  top: 12px;
+}
+
+/* ---------- Header (as on Explore) ---------- */
+
+.gd-header {
+  position: relative;
+  z-index: 20;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.gd-header-row {
+  display: flex;
+  min-height: 72px;
+  align-items: center;
+  gap: 24px;
+  padding: 8px 0;
+}
+
+.gd-brand {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 6px 4px 0;
+  border-radius: var(--radius-md);
+  color: inherit;
+}
+
+.gd-brand-text {
+  min-width: 0;
+  padding-left: 12px;
+  border-left: 1px solid var(--color-border);
+}
+
+.gd-brand strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-weight: var(--weight-heading);
+  line-height: 1.15;
+}
+
+.gd-brand small {
+  display: block;
+  color: var(--color-ink-muted);
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.gd-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.gd-nav-link {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
+  color: var(--color-ink);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  transition: background .2s, color .2s;
+}
+
+.gd-nav-link svg {
+  color: var(--color-ink-muted);
+}
+
+.gd-nav-link:hover {
+  background: var(--color-surface-muted);
+}
+
+.gd-nav-link[aria-current="page"] {
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+  font-weight: var(--weight-ui);
+}
+
+.gd-nav-link[aria-current="page"] svg {
+  color: var(--color-accent);
+}
+
+.gd-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-left: 16px;
+  border-left: 1px solid var(--color-border);
+}
+
+.gd-pill {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 20px;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  color: var(--color-ink-inverse);
+  font-weight: var(--weight-ui);
+  white-space: nowrap;
+  transition: background .2s;
+}
+
+.gd-pill:hover {
+  background: var(--color-accent-strong);
+}
+
+/* ---------- Hero: search and divisions on the left, seasons card on the right ---------- */
+
+.gd-hero {
+  position: relative;
+  padding: 28px 0 40px;
+  border-bottom: 1px solid var(--color-border);
+  background:
+    radial-gradient(circle at 100% 0, rgb(0 106 78 / 7%), transparent 42%),
+    var(--color-surface-muted);
+}
+
+/* Nakshi-kantha running stitch along the bottom edge, as on the landing and Explore. */
+.gd-hero::after {
+  position: absolute;
+  right: 0;
+  bottom: -7px;
+  left: 0;
+  height: 14px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='14'%3E%3Cpath d='M2 7h12M34 7h12' stroke='%23006a4e' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M24 2l5 5-5 5-5-5z' fill='%23f6f5f2' stroke='%23006a4e' stroke-width='1.5'/%3E%3Ccircle cx='24' cy='7' r='1.6' fill='%23f42a41'/%3E%3C/svg%3E") repeat-x center / 48px 14px;
+  content: "";
+  opacity: .5;
+  pointer-events: none;
+}
+
+.gd-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  align-items: center;
+  gap: 40px;
+}
+
+.gd-hero-main {
+  min-width: 0;
+}
+
+.gd-crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 18px;
+  color: var(--color-ink-muted);
+  font-size: 0.875rem;
+}
+
+.gd-crumbs a {
+  color: var(--color-ink-muted);
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 3px;
+}
+
+.gd-crumbs a:hover {
+  color: var(--color-ink);
+  text-decoration-color: currentColor;
+}
+
+.gd-crumbs [aria-current] {
+  color: var(--color-ink);
+  font-weight: 500;
+}
+
+.gd-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  padding: 3px 12px;
+  border: 1px solid rgb(0 106 78 / 18%);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-accent);
+  font-size: 0.8125rem;
+  font-weight: var(--weight-ui);
+}
+
+.gd-eyebrow-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-flag-red);
+}
+
+.gd-hero h1 {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4vw, 2.75rem);
+  line-height: 1.3;
+}
+
+.gd-lead {
+  max-width: 40rem;
+  margin: 8px 0 0;
+  color: var(--color-ink-muted);
+  font-size: 1.0625rem;
+}
+
+.gd-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 22px;
+  padding: 6px 6px 6px 20px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-md);
+}
+
+.gd-search:focus-within {
+  border-color: var(--color-accent);
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.gd-search > svg {
+  flex: none;
+  color: var(--color-accent);
+}
+
+.gd-search input {
+  min-width: 0;
+  flex: 1;
+  padding: 12px 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-ink);
+  font-size: 1.0625rem;
+}
+
+.gd-search input:focus-visible {
+  outline: none;
+}
+
+.gd-search input::placeholder {
+  color: var(--color-ink-muted);
+  opacity: 1;
+}
+
+/* The custom clear button replaces the browser's own. */
+.gd-search input::-webkit-search-cancel-button {
+  appearance: none;
+}
+
+.gd-clear {
+  display: grid;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-ink-muted);
+  cursor: pointer;
+}
+
+.gd-clear:hover {
+  background: var(--color-surface-muted);
+  color: var(--color-ink);
+}
+
+.gd-search-button {
+  flex: none;
+  min-height: 48px;
+  padding: 0 28px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  color: var(--color-ink-inverse);
+  font-size: 1rem;
+  font-weight: var(--weight-ui);
+  cursor: pointer;
+  transition: background .2s;
+}
+
+.gd-search-button:hover {
+  background: var(--color-accent-strong);
+}
+
+/* ---------- Filter chips (divisions in the hero, families above the results) ---------- */
+
+.gd-chip-group {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.gd-divisions {
+  margin-top: 18px;
+}
+
+.gd-chip-label {
+  flex: none;
+  color: var(--color-ink-muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.gd-chip-group ul {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gd-chip {
+  position: relative; /* contains the visually hidden count label, so a scrolling row clips it */
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  gap: 6px;
+  padding: 0 6px 0 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-size: 0.9375rem;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color .2s, color .2s, background .2s;
+}
+
+.gd-chip:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.gd-chip svg {
+  flex: none;
+  color: var(--color-accent);
+}
+
+.gd-count {
+  display: inline-grid;
+  min-width: 26px;
+  height: 24px;
+  place-items: center;
+  padding: 0 7px;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-muted);
+  color: var(--color-ink-muted);
+  font-size: 0.8125rem;
+  font-weight: var(--weight-ui);
+}
+
+.gd-chip-empty {
+  border-style: dashed;
+  color: var(--color-ink-muted);
+}
+
+.gd-chip[aria-pressed="true"] {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-ink-inverse);
+  font-weight: var(--weight-ui);
+}
+
+.gd-chip[aria-pressed="true"] svg {
+  color: var(--color-ink-inverse);
+}
+
+.gd-chip[aria-pressed="true"] .gd-count {
+  background: var(--color-surface);
+  color: var(--color-accent);
+}
+
+/* ---------- Seasons card ---------- */
+
+.gd-season-card {
+  padding: 20px 20px 18px;
+  border: 1px solid var(--color-border);
+  border-radius: 20px;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.gd-season-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.gd-season-map {
+  flex: none;
+  width: 58px;
+  aspect-ratio: 285 / 392;
+}
+
+.gd-season-map .map-outline {
+  fill: var(--color-accent-soft);
+  stroke: rgb(0 106 78 / 45%);
+  stroke-dasharray: 3 3;
+  stroke-width: 1.2;
+  vector-effect: non-scaling-stroke;
+}
+
+.gd-season-map .map-dot {
+  fill: var(--color-flag-red);
+  opacity: .7;
+}
+
+.gd-season-map .map-pulse {
+  display: none;
+}
+
+.gd-season-card h2 {
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  line-height: 1.45;
+}
+
+.gd-season-top p {
+  margin: 2px 0 0;
+  color: var(--color-ink-muted);
+  font-size: 0.875rem;
+}
+
+.gd-season-top b {
+  color: var(--color-accent);
+  font-weight: var(--weight-ui);
+}
+
+.gd-seasons {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gd-seasons li {
+  position: relative;
+  padding: 8px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.gd-seasons strong {
+  display: block;
+  font-size: 0.9375rem;
+  font-weight: var(--weight-ui);
+  line-height: 1.4;
+}
+
+.gd-seasons small {
+  display: block;
+  color: var(--color-ink-muted);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+.gd-seasons li[aria-current] {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+}
+
+.gd-seasons li[aria-current] strong {
+  color: var(--color-accent);
+}
+
+.gd-season-now {
+  position: absolute;
+  top: -9px;
+  right: 8px;
+  padding: 0 7px;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  color: var(--color-ink-inverse);
+  font-size: 0.6875rem;
+  font-weight: var(--weight-ui);
+  line-height: 1.6;
+}
+
+.gd-season-note {
+  margin: 14px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-ink-muted);
+  font-size: 0.8125rem;
+  line-height: 1.55;
+}
+
+/* ---------- Results: families, heading, map + list ---------- */
+
+.gd-browse {
+  padding: 36px 0 8px;
+}
+
+.gd-families {
+  margin-bottom: 22px;
+}
+
+.gd-family-chip {
+  padding-left: 12px;
+}
+
+/* The chosen family's own types (the old page's ধরন list), as a second, quieter row. */
+.gd-kinds {
+  margin: -10px 0 22px;
+  padding: 10px 14px;
+  border-left: 3px solid var(--color-accent);
+  border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
+  background: var(--color-surface-muted);
+}
+
+.gd-kinds .gd-chip-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-ink);
+}
+
+.gd-kinds .gd-chip-label svg {
+  color: var(--color-accent);
+}
+
+.gd-chip-small {
+  min-height: 32px;
+  padding-left: 12px;
+  font-size: 0.875rem;
+}
+
+.gd-chip-small .gd-count {
+  min-width: 24px;
+  height: 22px;
+  font-size: 0.75rem;
+}
+
+.gd-results-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 16px;
+}
+
+.gd-results-head h2 {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 3vw, 1.875rem);
+  line-height: 1.35;
+}
+
+.gd-results-head h2:focus {
+  outline: none;
+}
+
+.gd-results-head p {
+  margin: 2px 0 0;
+  color: var(--color-ink-muted);
+  font-size: 0.9375rem;
+}
+
+.gd-text-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 4px;
+  border: 0;
+  background: none;
+  color: var(--color-accent);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.gd-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 420px;
+  align-items: start;
+  gap: 20px;
+}
+
+/* The map stays beside the list; the list scrolls inside its own panel of the same height. */
+.gd-map-col {
+  position: sticky;
+  top: 16px;
+  min-width: 0;
+}
+
+.gd-map-frame {
+  position: relative;
+  z-index: 0;
+  isolation: isolate; /* keeps Leaflet's pane z-indexes (up to 1000) inside the frame */
+  overflow: hidden;
+  height: var(--gd-panel);
+  border: 1px solid var(--color-border);
+  border-radius: 18px;
+  background: var(--color-surface-muted);
+}
+
+.gd-map {
+  width: 100%;
+  height: 100%;
+}
+
+.gd-map-empty {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 500;
+  width: min(320px, calc(100% - 32px));
+  padding: 14px 18px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-md);
+  color: var(--color-ink);
+  font-size: 0.9375rem;
+  text-align: center;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.gd-map-credit {
+  margin: 8px 2px 0;
+  color: var(--color-ink-muted);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.gd-map-hint {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 14px 0 0;
+  padding: 12px 14px;
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  color: var(--color-ink-muted);
+  font-size: 0.9375rem;
+}
+
+.gd-map-hint svg {
+  flex: none;
+  color: var(--color-accent);
+}
+
+.gd-list-col {
+  min-width: 0;
+}
+
+.gd-list {
+  position: relative;
+  display: grid;
+  max-height: var(--gd-panel);
+  gap: 8px;
+  margin: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 2px 6px 2px 2px;
+  list-style: none;
+  scrollbar-width: thin;
+}
+
+.gd-item {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  transition: border-color .2s, box-shadow .2s;
+}
+
+.gd-item:hover {
+  border-color: rgb(0 106 78 / 45%);
+}
+
+.gd-item-selected {
+  border-color: var(--color-accent);
+  box-shadow: inset 0 0 0 1px var(--color-accent), var(--shadow-sm);
+}
+
+.gd-item-button {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: transparent;
+  color: var(--color-ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.gd-item-button:focus-visible {
+  outline-offset: -3px; /* the list scrolls, so a ring outside the button would be clipped */
+}
+
+.gd-item-selected .gd-item-button {
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  background: var(--color-accent-soft);
+}
+
+.gd-family-icon {
+  display: grid;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+}
+
+.gd-item-selected .gd-family-icon {
+  background: var(--color-accent);
+  color: var(--color-ink-inverse);
+}
+
+.gd-item-text {
+  min-width: 0;
+  flex: 1;
+}
+
+.gd-item-text strong {
+  display: block;
+  font-size: 1rem;
+  font-weight: var(--weight-ui);
+  line-height: 1.45;
+}
+
+.gd-item-text small {
+  display: block;
+  color: var(--color-ink-muted);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.gd-item-chevron {
+  display: grid;
+  flex: none;
+  color: var(--color-ink-muted);
+  transition: transform .2s;
+}
+
+.gd-item-button[aria-expanded="true"] .gd-item-chevron {
+  color: var(--color-accent);
+  transform: rotate(90deg);
+}
+
+/* ---------- Place detail ---------- */
+
+.gd-detail {
+  padding: 14px 16px 16px;
+  border-top: 1px solid rgb(0 106 78 / 20%);
+}
+
+.gd-detail-standalone {
+  margin-top: 14px;
+  padding: 18px;
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.gd-detail-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.gd-detail-head h3 {
+  font-size: 1.1875rem;
+  line-height: 1.4;
+}
+
+.gd-detail-family {
+  margin: 0;
+  color: var(--color-accent);
+  font-size: 0.8125rem;
+  font-weight: var(--weight-ui);
+}
+
+.gd-detail-where {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--color-ink-muted);
+  font-size: 0.875rem;
+}
+
+.gd-detail-where svg {
+  flex: none;
+  color: var(--color-accent);
+}
+
+.gd-detail-text {
+  margin: 8px 0 12px;
+  font-size: 0.9375rem;
+  line-height: 1.7;
+}
+
+.gd-route {
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-muted);
+}
+
+.gd-route p {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.65;
+}
+
+.gd-route .gd-route-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 2px;
+  color: var(--color-accent);
+  font-size: 0.875rem;
+  font-weight: var(--weight-ui);
+}
+
+.gd-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 10px 0 0;
+  color: var(--color-ink-muted);
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+.gd-note svg {
+  flex: none;
+  margin-top: 3px;
+  color: var(--color-accent);
+}
+
+.gd-note b {
+  color: var(--color-ink);
+  font-weight: var(--weight-ui);
+}
+
+.gd-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.gd-button {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  gap: 7px;
+  padding: 0 14px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-size: 0.875rem;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color .2s, color .2s, background .2s;
+}
+
+.gd-button svg {
+  flex: none;
+}
+
+.gd-button:hover {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+}
+
+.gd-button-primary {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-ink-inverse);
+  font-weight: var(--weight-ui);
+}
+
+.gd-button-primary:hover {
+  border-color: var(--color-accent-strong);
+  background: var(--color-accent-strong);
+  color: var(--color-ink-inverse);
+}
+
+.gd-source {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin: 14px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-ink-muted);
+  font-size: 0.8125rem;
+}
+
+.gd-source a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--color-accent);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.gd-gov-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 0 7px;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+  font-size: 0.75rem;
+  font-weight: var(--weight-ui);
+  white-space: nowrap;
+}
+
+/* ---------- Empty state, disclaimer ---------- */
+
+.gd-empty {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 18px 20px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-muted);
+}
+
+.gd-empty > svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--color-accent);
+}
+
+.gd-empty p {
+  margin: 0;
+  color: var(--color-ink-muted);
+}
+
+.gd-empty .gd-empty-title {
+  margin-bottom: 2px;
+  color: var(--color-ink);
+  font-weight: var(--weight-ui);
+}
+
+.gd-empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.gd-disclaimer {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 24px;
+  padding: 14px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-muted);
+  color: var(--color-ink-muted);
+  font-size: 0.875rem;
+  line-height: 1.65;
+}
+
+.gd-disclaimer > svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--color-ink-muted);
+}
+
+.gd-disclaimer p {
+  margin: 0;
+}
+
+.gd-disclaimer a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--color-accent);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---------- Phone view toggle ---------- */
+
+.gd-view-toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin-bottom: 14px;
+  padding: 4px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-muted);
+}
+
+.gd-view-toggle button {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-ink);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.gd-view-toggle button[aria-pressed="true"] {
+  background: var(--color-accent);
+  color: var(--color-ink-inverse);
+  font-weight: var(--weight-ui);
+}
+
+/* ---------- Footer (as on Explore) ---------- */
+
+.gd-footer {
+  margin-top: 48px;
+  padding: 28px 0 40px;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface-muted);
+}
+
+.gd-footer-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 32px;
+}
+
+.gd-operator {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.gd-operator p {
+  margin: 0;
+  font-size: 0.9375rem;
+}
+
+.gd-operator small {
+  display: block;
+  color: var(--color-ink-muted);
+  font-size: 0.8125rem;
+}
+
+.gd-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+}
+
+.gd-footer-links a {
+  color: var(--color-accent);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.gd-updated {
+  margin-top: 16px;
+  margin-bottom: 0;
+  color: var(--color-ink-muted);
+  font-size: 0.875rem;
+}
+
+/* ---------- Leaflet on the tokens ---------- */
+
+.guide .leaflet-container {
+  background: var(--color-surface-muted);
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+}
+
+/* The frame clips anything outside it, so the map's focus ring sits inside. */
+.guide .leaflet-container:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: -3px;
+}
+
+.guide .leaflet-bar {
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+
+.guide .leaflet-bar a {
+  width: 34px;
+  height: 34px;
+  color: var(--color-ink);
+  font-size: 1.25rem;
+  line-height: 34px;
+}
+
+.guide .leaflet-bar a:first-child {
+  border-top-left-radius: var(--radius-md);
+  border-top-right-radius: var(--radius-md);
+}
+
+.guide .leaflet-bar a:last-child {
+  border-bottom-left-radius: var(--radius-md);
+  border-bottom-right-radius: var(--radius-md);
+}
+
+.guide .leaflet-bar a:hover {
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+}
+
+.guide .leaflet-control-attribution {
+  padding: 1px 6px;
+  background: rgb(255 255 255 / 92%);
+  color: var(--color-ink);
+  font-size: 0.6875rem;
+}
+
+.guide .leaflet-control-attribution a {
+  color: var(--color-accent);
+}
+
+.gd-pin-wrap {
+  background: none;
+  border: 0;
+}
+
+.gd-pin {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 2.5px solid #fff;
+  border-radius: 50%;
+  background: var(--color-accent);
+  box-shadow: 0 1px 4px rgb(16 26 21 / 45%);
+  cursor: pointer;
+  transition: transform .15s;
+}
+
+.gd-pin:hover {
+  transform: scale(1.2);
+}
+
+.gd-pin-selected {
+  border-width: 3px;
+  background: var(--color-flag-red);
+  box-shadow: 0 0 0 4px rgb(244 42 65 / 25%), 0 2px 8px rgb(16 26 21 / 45%);
+}
+
+.guide .gd-popup .leaflet-popup-content-wrapper {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+}
+
+.guide .gd-popup .leaflet-popup-content {
+  display: grid;
+  gap: 1px;
+  margin: 10px 14px;
+  color: var(--color-ink);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.gd-popup-name {
+  font-size: 0.9375rem;
+  font-weight: var(--weight-ui);
+}
+
+.gd-popup-meta {
+  color: var(--color-ink-muted);
+}
+
+.gd-popup-family {
+  color: var(--color-accent);
+  font-weight: 500;
+}
+
+/* ---------- Motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .guide *,
+  .guide *::before,
+  .guide *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+html.no-motion .guide *,
+html.no-motion .guide *::before,
+html.no-motion .guide *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* ---------- Responsive ---------- */
+
+/* Below 1100px: a narrower list beside the map (tablets and small laptops). */
+@media (max-width: 1099px) {
+  .guide {
+    --gd-panel: clamp(460px, calc(100vh - 190px), 640px);
+  }
+
+  .gd-layout {
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 16px;
+  }
+
+  .gd-actions .gd-button {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+}
+
+/* Below 1000px the seasons card moves under the search as a slim row; the header drops its nav icons. */
+@media (max-width: 999px) {
+  .gd-hero-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  .gd-season-card {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 8px 20px;
+    padding: 16px 18px;
+  }
+
+  .gd-season-top {
+    margin: 0;
+  }
+
+  .gd-seasons {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .gd-season-note {
+    grid-column: 1 / -1;
+    margin-top: 4px;
+    padding-top: 10px;
+  }
+
+  .gd-header-row {
+    gap: 12px;
+  }
+
+  .gd-nav-link svg {
+    display: none;
+  }
+
+  .gd-brand small {
+    display: none;
+  }
+}
+
+/* Between phone and desktop the chips scroll sideways instead of wrapping onto many lines. */
+@media (max-width: 899px) {
+  .gd-chip-group {
+    display: block;
+  }
+
+  .gd-chip-label {
+    display: block;
+    margin-bottom: 6px;
+  }
+
+  .gd-chip-group ul {
+    flex-wrap: nowrap;
+    margin-inline: -16px;
+    overflow-x: auto;
+    padding: 2px 16px 8px;
+    scroll-padding-inline: 16px;
+    scrollbar-width: thin;
+  }
+
+  .gd-chip-group li {
+    flex: none;
+  }
+
+  /* Inside its tinted panel the sub-row scrolls within the panel, not edge to edge. */
+  .gd-kinds ul {
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+
+  .gd-season-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Phones: one column, and the মানচিত্র / তালিকা toggle shows one of the two. */
+@media (max-width: 699px) {
+  .gd-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .gd-map-col {
+    position: static;
+  }
+
+  .gd-map-frame {
+    height: max(320px, 62vh);
+  }
+
+  .gd-show-list .gd-map-col,
+  .gd-show-map .gd-list-col {
+    display: none;
+  }
+
+  /* The list is part of the page here: no second scroll area inside it. */
+  .gd-list {
+    max-height: none;
+    overflow: visible;
+    padding: 0;
+  }
+
+  .gd-season-card {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .gd-header-row {
+    min-height: 64px;
+  }
+
+  .gd-nav {
+    display: none;
+  }
+
+  .gd-header-actions {
+    margin-left: auto;
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .gd-brand-seal {
+    width: 40px;
+    height: 40px;
+  }
+
+  .gd-pill {
+    min-height: 40px;
+    padding: 0 16px;
+  }
+
+  .gd-hero {
+    padding: 18px 0 30px;
+  }
+
+  .gd-crumbs {
+    margin-bottom: 12px;
+  }
+
+  .gd-lead {
+    font-size: 1rem;
+  }
+
+  .gd-search {
+    padding-left: 14px;
+  }
+
+  .gd-search > svg {
+    display: none;
+  }
+
+  .gd-search-button {
+    padding: 0 16px;
+  }
+
+  .gd-browse {
+    padding-top: 28px;
+  }
+
+  .gd-actions .gd-button {
+    flex: 1 1 100%;
+  }
+}

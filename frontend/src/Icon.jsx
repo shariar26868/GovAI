@@ -34,6 +34,18 @@ export default function Icon({ name, size = 20 }) {
     book: <><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2Z" /><path d="M4 21V5M8 7h7" /></>,
     briefcase: <><rect height="13" rx="2" width="18" x="3" y="7" /><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18" /></>,
     train: <><rect height="14" rx="3" width="12" x="6" y="3" /><path d="M6 11h12M9 21l1.5-4M15 21l-1.5-4" /><circle cx="9.5" cy="14" fill="currentColor" r=".6" /><circle cx="14.5" cy="14" fill="currentColor" r=".6" /></>,
+    wave: <><path d="M2 9c2.5-2 4.5-2 7 0s4.5 2 7 0 4.5-2 6 0" /><path d="M2 15c2.5-2 4.5-2 7 0s4.5 2 7 0 4.5-2 6 0" /></>,
+    mountain: <><path d="m2 20 7-12 4 6 2-3 7 9Z" /><path d="m7.5 10.5 1.5 1.5 1.5-1.5" /></>,
+    tree: <><path d="M12 3 6 11h3l-4 6h14l-4-6h3Z" /><path d="M12 17v4" /></>,
+    boat: <><path d="M3 15h18l-3 4H6Z" /><path d="M12 15V4l6 9h-6" /><path d="M2 21c2 1 4 1 6 0s4-1 6 0 4 1 6 0" /></>,
+    fort: <><path d="M3 21V8h3v2h2V8h3v2h2V8h3v2h2V8h3v13Z" /><path d="M10 21v-4a2 2 0 0 1 4 0v4" /></>,
+    museum: <><path d="M3 9 12 4l9 5H3Z" /><path d="M5 9v9m4.7-9v9m4.6-9v9M19 9v9M3 21h18M4 18h16" /></>,
+    dome: <><path d="M6 13a6 6 0 0 1 12 0" /><path d="M12 7V4M4 13h16v8H4ZM10 21v-4a2 2 0 0 1 4 0v4" /></>,
+    memorial: <><path d="M12 2 8 20h8Z" /><path d="M4 22h16M12 9v6" /></>,
+    map: <><path d="m9 4-6 2v14l6-2 6 2 6-2V4l-6 2Z" /><path d="M9 4v14m6-12v14" /></>,
+    list: <path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" />,
+    pin: <><path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21Z" /><circle cx="12" cy="9.5" r="2.5" /></>,
+    route: <><circle cx="6" cy="19" r="2.5" /><circle cx="18" cy="5" r="2.5" /><path d="M8.5 19H15a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h6.5" /></>,
   }
 
   return (

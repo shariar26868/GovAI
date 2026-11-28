@@ -287,8 +287,9 @@ Bangladeshi deployment:
 - Everything in the §2 table above (brand strings, logo, metadata, palette, hero art,
   places page and its entry points, suggested questions/topic cards, service list,
   AI assistant name and product purpose, disclaimers).
-- Map defaults in the guide: center `[23.685, 90.3563]`, zoom 7, hardcoded twice
-  (BangladeshGuide.jsx:66, 107). Fine for a national portal; a city-corporation or
+- Map defaults in the guide: center `[23.685, 90.3563]`, zoom 7. Since the 2026-11-29
+  guide rebuild they are one pair of constants (`MAP_CENTER`, `MAP_ZOOM`) in
+  `frontend/src/content/places.js`. Fine for a national portal; a city-corporation or
   district site would want its own center/zoom. Belongs with the places content in
   Phase 2, not in Phase 1.
 - Official-source policy: which domains count as "official" (see the §2 row). A
@@ -299,8 +300,8 @@ Bangladeshi deployment:
 - Administrative geography: `division` / `district` / `area` fields
   (registrations.py:27-29), the 8-division list and district maps in
   VerificationPage.jsx:73 and 141 (division lists) and 146-186 (district/area maps), and the `division`/`district` fields on every
-  place in bangladeshPlaces.js (used by the guide's "সব বিভাগ" filter,
-  BangladeshGuide.jsx:8, 44).
+  place in bangladeshPlaces.js (used by the guide's division chips; the division order
+  is `placeDivisions` in `content/places.js`).
 - A required `full_name_bangla` field next to `full_name_english` (registrations.py:23-24).
 - The foreign-politics/foreign-news boundary on the AI, including the country list
   in `_FOREIGN_POLITICAL_MARKERS`, which is written from Bangladesh's point of view
@@ -331,8 +332,10 @@ Bangladesh, they become Phase 3 work; until then, leave them.
   user in Dhaka (UTC+6) a birth date of "today" is rejected between 00:00 and 06:00
   local. Trivial now, but it's the kind of bug the first date-heavy feature will
   multiply.
-- Numerals: ASCII digits are used inside Bengali text (BangladeshGuide.jsx:196), and
-  nothing calls `toLocaleString`/`Intl`. There is no locale decision yet — see §6.
+- Numerals: all four pages now format counts and dates in Bengali (`bnDigits`,
+  `formatBnDate` in `src/lib/bnDate.js`, the latter through `Intl` with `bn-BD`); the
+  guide was the last one using ASCII digits inside Bengali text, until its 2026-11-29
+  rebuild. A non-Bengali deployment would still need a locale decision — see §6.
 
 ## 3. What "template-ization" actually requires
 
@@ -371,8 +374,9 @@ Keys are namespaced by axis (`identity`, `content`, `scope`) so Phase 1 can ship
   mounted at core main.py:64. Either delete all of it, or park all of it with a note
   in UI-NOTES saying why. Deleting only the JSX leaves a live (if disabled) API with
   no client; the reverse leaves dead UI. Don't theme dead code either way.
-- Delete the ~1,050 dead-CSS lines in `App.css` identified in UI-NOTES.md, rule by
-  rule (they are interleaved with live rules across lines 1-1444, not one block, and
+- (Done 2026-11-29: `App.css` was deleted with the guide rebuild, taking its dead layer
+  with it; this bullet is kept for the record.) Delete the ~1,050 dead-CSS lines in
+  `App.css` identified in UI-NOTES.md, rule by rule (they are interleaved with live rules across lines 1-1444, not one block, and
   some selector lists mix dead and live classes). Fewer lines to convert to tokens
   next. Check the four pages at 375/768/1280px before and after — this step should
   produce no visual change.
@@ -385,21 +389,21 @@ Phase 1 is four reviewable steps, in this order. Splitting the mechanical refact
 (1a) from the visual change (1b) is the point: 1a is reviewed by "does it still look
 the same", 1b by "does it match §1.5", and mixing them makes both unreviewable.
 
-**Status (2026-11-28):** the landing page (`/`) went first, as a vertical slice rather
-than in step order, and the chat (`/chat`) and Explore (`/explore`) pages followed the same way.
-Done for those three pages:
+**Status (2026-11-29):** the landing page (`/`) went first, as a vertical slice rather
+than in step order, and the chat (`/chat`), Explore (`/explore`) and the travel guide
+(`/explore/bangladesh`) followed the same way. Done for all four pages:
 - `src/theme/tokens.css` with the 1b defaults below; the old unused `index.css` variables are gone.
 - The self-hosted Noto Sans/Serif Bengali fonts.
 - `frontend/site.config.json` (identity block) read through `src/config/site.js`.
 - The official strip, seal slot, accessibility menu and Bangla calendar as shared components.
-- Removal of the previous landing's CSS and of the chat and Explore rules from `App.css`;
-  both pages now have their own `.jsx`/`.css` with the seal lockup, official strip and
-  accessibility menu. Explore's topic cards are now data (`serviceTopics` in
+- Every page has its own `.jsx`/`.css` with the seal lockup, official strip and
+  accessibility menu. `App.css` is gone: the landing, chat and Explore rules left it with
+  their rebuilds, and the guide's rebuild (2026-11-29) removed the rest, including the
+  old dead layer. The global focus ring in `index.css` now uses `--color-focus`. Explore's topic cards are now data (`serviceTopics` in
   `src/content/services.js`), each a group of the backend's real service categories, and
   "বাংলাদেশ পরিচিতি" is an explicit link to the guide instead of a title-string special case.
 
 Not done yet:
-- 1a for the Guide (its colors are still literals, and it uses the old lockup).
 - The `vite.config.js` contrast check and `transformIndexHtml` metadata injection.
 - The favicon.
 - Swapping the placeholder seal for the official file.
@@ -538,15 +542,18 @@ config.
   entries it falls through to the fallback rows. Ship each deployment's topics and
   services together for that reason.
 - Same treatment for `bangladeshPlaces.js`: either (a) make the "explore/culture"
-  page generic over a places-data file a deployment provides (with its own map
-  center/zoom and source label instead of the `unesco.org` check), or (b) make the
+  page generic over a places-data file a deployment provides, or (b) make the
   whole page optional/pluggable for deployments that aren't about tourism at all
   (e.g., a single-ministry portal has no use for a 66KB places dataset). Either way,
   hide the landing teaser, Explore's guide card and the route when the page is off (the
   old title-string special case on Explore's topic card is gone since the 2026-11-28
   Explore rebuild; the guide is now an explicit link). Decide
   (a) vs (b) with the first real second-deployment use case in hand, not
-  speculatively.
+  speculatively. The 2026-11-29 guide rebuild already split the page from its content:
+  `frontend/src/content/places.js` holds the map center/zoom, the division order, the
+  place families (which map the data's free-text `type` strings to eight filter groups)
+  and the source labels (derived from the URL's host, no more `unesco.org` substring
+  check). For (a), a deployment would supply that file and its places data together.
 
 ### Phase 3 — Parameterize the site-specific part of AI scope/policy
 - Split the system prompt (ai routes.py:413-465) into a fixed national part (scope
