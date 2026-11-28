@@ -51,15 +51,32 @@ function useVisualViewportHeight() {
   return height
 }
 
+// Gemini's web-search grounding sends every source through a Google redirect, and the
+// real site is only in the title (e.g. "epassport.gov.bd").
+const REDIRECT_HOSTS = new Set(['vertexaisearch.cloud.google.com'])
+const DOMAIN_PATTERN = /^([a-z0-9-]+\.)+[a-z]{2,}$/
+
+const bareHost = (value) => value.toLowerCase().replace(/^www\./, '')
+
 function describeSource(source) {
   try {
     const url = new URL(source.url)
     if (url.protocol !== 'https:' && url.protocol !== 'http:') return null
-    const host = url.hostname.replace(/^www\./, '')
+    const rawTitle = source.title?.trim() ?? ''
+    let host = bareHost(url.hostname)
+    // Same page, same card. Redirect links say nothing about the page, so one card per site.
+    let key = url.href
+    if (REDIRECT_HOSTS.has(host)) {
+      const titleHost = bareHost(rawTitle)
+      host = DOMAIN_PATTERN.test(titleHost) ? titleHost : ''
+      if (host) key = host
+    }
     return {
+      key,
       href: url.href,
       host,
-      title: source.title?.trim() || host,
+      // A title that only repeats the domain is not shown twice.
+      title: rawTitle && bareHost(rawTitle) !== host ? rawTitle : '',
       govBd: host === 'gov.bd' || host.endsWith('.gov.bd'),
     }
   } catch {
@@ -98,31 +115,40 @@ const markdownComponents = {
 function SourceList({ sources }) {
   const seen = new Set()
   const items = sources.map(describeSource).filter((item) => {
-    if (!item || seen.has(item.href)) return false
-    seen.add(item.href)
+    if (!item || seen.has(item.key)) return false
+    seen.add(item.key)
     return true
   })
   if (!items.length) return null
-  const hasOther = items.some((item) => !item.govBd)
+  // Government sites first; otherwise the order the answer cited them in.
+  items.sort((a, b) => Number(b.govBd) - Number(a.govBd))
+  const govCount = items.filter((item) => item.govBd).length
+  const hasOther = govCount < items.length
 
   return (
     <section aria-label="উত্তরের সূত্র" className="cp-sources">
       <p className="cp-sources-head">
-        <Icon name="globe" size={15} />
-        ওয়েব সূত্র ও সেবা পোর্টাল <span>· {bnDigits(items.length)}টি</span>
+        সূত্র <span>· {bnDigits(items.length)}টি{govCount > 0 && `, এর মধ্যে ${bnDigits(govCount)}টি সরকারি`}</span>
       </p>
       <ul>
         {items.map((item) => (
-          <li key={item.href}>
-            <a className="cp-source" href={item.href} rel="noreferrer" target="_blank">
-              <span className="cp-source-title">{item.title}</span>
-              <span className="cp-source-meta">
-                <span className="cp-source-host" dir="ltr">{item.host}</span>
-                {item.govBd && (
-                  <span className="cp-source-gov"><Icon name="check" size={12} />সরকারি ঠিকানা</span>
-                )}
-                <Icon name="external" size={13} />
+          <li key={item.key}>
+            <a className={item.govBd ? 'cp-source is-gov' : 'cp-source'} href={item.href} rel="noreferrer" target="_blank">
+              <span aria-hidden="true" className="cp-source-icon">
+                <Icon name={item.govBd ? 'landmark' : 'globe'} size={16} />
               </span>
+              <span className="cp-source-body">
+                <span className="cp-source-title" dir="auto">{item.title || item.host || 'ওয়েব সূত্র'}</span>
+                <span className="cp-source-meta">
+                  {item.title && item.host && <span className="cp-source-host" dir="ltr">{item.host}</span>}
+                  {item.govBd ? (
+                    <span className="cp-source-gov"><Icon name="check" size={12} />সরকারি ঠিকানা</span>
+                  ) : (
+                    !(item.title && item.host) && <span>ওয়েব সূত্র</span>
+                  )}
+                </span>
+              </span>
+              <span aria-hidden="true" className="cp-source-open"><Icon name="external" size={14} /></span>
               <span className="visually-hidden"> (নতুন ট্যাবে খোলে)</span>
             </a>
           </li>
@@ -130,7 +156,8 @@ function SourceList({ sources }) {
       </ul>
       {hasOther && (
         <p className="cp-sources-note">
-          সব সূত্র সরকারি ওয়েবসাইট নয়। “সরকারি ঠিকানা” চিহ্ন দেওয়া লিংকগুলো .gov.bd ঠিকানার।
+          <Icon name="info" size={13} />
+          সব সূত্র সরকারি ওয়েবসাইট নয়। “সরকারি ঠিকানা” চিহ্ন দেওয়া লিংকগুলো .gov.bd ঠিকানার; অন্যগুলোর তথ্য সরকারি ওয়েবসাইটে মিলিয়ে নিন।
         </p>
       )}
     </section>
@@ -177,7 +204,6 @@ export default function ChatPage({
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const textareaRef = useRef(null)
   const scrollRef = useRef(null)
-  const endRef = useRef(null)
   const lastAnswerRef = useRef(null)
   const toggleRef = useRef(null)
   const drawerCloseRef = useRef(null)
@@ -208,14 +234,20 @@ export default function ChatPage({
 
   // Keep the reader where the new content starts: the top of a new answer, or the
   // bottom of the list after a question, the thinking state or an error.
+  // Only the message list scrolls. scrollIntoView would also scroll every ancestor,
+  // including the fixed-height page frame, and push the strip and top bar off screen.
   useEffect(() => {
+    const list = scrollRef.current
+    if (!list) return
     const behavior = motionOff ? 'auto' : 'smooth'
-    if (!sending && lastMessage?.role === 'assistant') {
-      lastAnswerRef.current?.scrollIntoView({ behavior, block: 'start' })
+    const answer = lastAnswerRef.current
+    if (!sending && lastMessage?.role === 'assistant' && answer) {
+      const offset = answer.getBoundingClientRect().top - list.getBoundingClientRect().top
+      list.scrollTo({ top: Math.max(0, list.scrollTop + offset - 16), behavior })
     } else if (lastMessage) {
-      endRef.current?.scrollIntoView({ behavior, block: 'end' })
+      list.scrollTo({ top: list.scrollHeight, behavior })
     } else {
-      scrollRef.current?.scrollTo({ top: 0 })
+      list.scrollTo({ top: 0 })
     }
   }, [lastMessage, sending, visibleFailure, motionOff])
 
@@ -556,7 +588,6 @@ export default function ChatPage({
                     </div>
                   </div>
                 )}
-                <div ref={endRef} />
               </div>
             )}
           </div>

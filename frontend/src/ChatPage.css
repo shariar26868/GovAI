@@ -10,7 +10,10 @@
   flex-direction: column;
   height: 100vh;
   height: var(--cp-height, 100dvh);
+  /* clip, not hidden: a hidden box can still be scrolled by script or focus, which
+     slid the strip and top bar off screen. */
   overflow: hidden;
+  overflow: clip;
   background: var(--color-page);
   color: var(--color-ink);
   font-family: var(--font-sans);
@@ -447,6 +450,9 @@
 }
 
 .cp-scroll {
+  /* Positioned so absolutely positioned descendants (.visually-hidden spans in the
+     answers) stay inside the scrolling list instead of overflowing .cp-shell. */
+  position: relative;
   min-height: 0;
   flex: 1;
   overflow-y: auto;
@@ -741,28 +747,29 @@
   border-top: 1px solid var(--color-border);
 }
 
-/* Sources: scannable cards with the domain; .gov.bd domains are marked as such. */
+/* Sources: one card per page (one per site for redirect links), government sites first.
+   .gov.bd sites get a green landmark tile and the "সরকারি ঠিকানা" badge. */
 .cp-sources {
-  margin-top: 18px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-border);
 }
 
 .cp-sources-head {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin: 0 0 8px;
-  color: var(--color-ink-muted);
-  font-size: 0.8125rem;
+  margin: 0 0 10px;
+  color: var(--color-ink);
+  font-size: 0.875rem;
   font-weight: var(--weight-ui);
 }
 
 .cp-sources-head span {
+  color: var(--color-ink-muted);
   font-weight: var(--weight-body);
 }
 
 .cp-sources ul {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
   gap: 8px;
   margin: 0;
   padding: 0;
@@ -770,16 +777,17 @@
 }
 
 .cp-source {
-  display: grid;
+  display: flex;
   height: 100%;
-  align-content: space-between;
-  gap: 4px;
-  padding: 9px 12px;
+  min-height: 60px;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px 9px 9px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-surface);
   color: var(--color-ink);
-  transition: border-color .2s, box-shadow .2s;
+  transition: border-color .2s, box-shadow .2s, background .2s;
 }
 
 .cp-source:hover {
@@ -787,12 +795,40 @@
   box-shadow: var(--shadow-sm);
 }
 
+.cp-source.is-gov {
+  border-color: color-mix(in srgb, var(--color-accent) 30%, var(--color-border));
+}
+
+.cp-source-icon {
+  display: grid;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-muted);
+  color: var(--color-ink-muted);
+}
+
+.cp-source.is-gov .cp-source-icon {
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+}
+
+.cp-source-body {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  gap: 1px;
+}
+
 .cp-source-title {
   display: -webkit-box;
   overflow: hidden;
   font-size: 0.875rem;
   font-weight: var(--weight-ui);
-  line-height: 1.45;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
@@ -802,21 +838,18 @@
   min-width: 0;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 6px;
+  gap: 2px 8px;
   color: var(--color-ink-muted);
   font-size: 0.75rem;
+  line-height: 1.5;
 }
 
 .cp-source-host {
   min-width: 0;
+  max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.cp-source-meta > svg {
-  flex: none;
-  margin-left: auto;
 }
 
 .cp-source-gov {
@@ -832,10 +865,31 @@
   white-space: nowrap;
 }
 
+.cp-source-open {
+  display: grid;
+  flex: none;
+  align-self: flex-start;
+  margin-top: 2px;
+  color: var(--color-ink-muted);
+}
+
+.cp-source:hover .cp-source-open {
+  color: var(--color-accent);
+}
+
 .cp-sources-note {
-  margin: 8px 0 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 10px 0 0;
   color: var(--color-ink-muted);
   font-size: 0.75rem;
+  line-height: 1.55;
+}
+
+.cp-sources-note svg {
+  flex: none;
+  margin-top: 2px;
 }
 
 .cp-disclaimer {
