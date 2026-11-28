@@ -812,7 +812,16 @@
   color: var(--color-accent);
 }
 
-/* Loading placeholders. */
+/* Loading placeholders. They fade in only after 300 ms, so a quick answer (usually ~100 ms)
+   goes straight to the cards without a grey flash; the grid still holds the space. */
+.ep-skeleton-grid {
+  animation: ep-skeleton-in .2s .3s both;
+}
+
+@keyframes ep-skeleton-in {
+  from { opacity: 0; }
+}
+
 .ep-skeleton {
   gap: 12px;
   min-height: 196px;

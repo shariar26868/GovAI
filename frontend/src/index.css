@@ -58,10 +58,16 @@ input:focus-visible {
   border: 0;
 }
 
-/* Shown while a lazily loaded page (the travel guide) downloads, before its own CSS arrives. */
+/* Shown while a lazily loaded page (the travel guide) downloads, before its own CSS arrives;
+   the official strip and site header stay above it (GuideLoading in App.jsx). */
+.route-loading-page {
+  min-height: 100vh;
+  background: var(--color-surface-muted);
+}
+
 .route-loading {
   display: grid;
-  min-height: 100vh;
+  min-height: 60vh;
   place-items: center;
   background: var(--color-surface-muted);
   color: var(--color-ink-muted);

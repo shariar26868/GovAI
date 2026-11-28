@@ -63,7 +63,7 @@ function ServiceCard({ service, onAsk }) {
 
 function SkeletonGrid() {
   return (
-    <div aria-hidden="true" className="ep-grid">
+    <div aria-hidden="true" className="ep-grid ep-skeleton-grid">
       {[0, 1, 2, 3, 4, 5].map((key) => (
         <div className="ep-service ep-skeleton" key={key}>
           <i className="ep-skeleton-line ep-skeleton-short" />

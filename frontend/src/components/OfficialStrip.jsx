@@ -1,4 +1,4 @@
-import { useId, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { identity } from '../config/site'
 import { formatBanglaDate, formatBnDate } from '../lib/bnDate'
 import Icon from '../Icon'
@@ -7,15 +7,23 @@ import './shared.css'
 // Green official-site strip, as on bangladesh.gov.bd: flag, disclosure text, today's date
 // in Bengali and the Bangla calendar date. Hidden when identity.officialBanner is null.
 // `compact` is a slimmer, full-width line for app-like pages such as the chat.
+// Every page renders its own strip, so without this the red rule would replay its grow-in on
+// each navigation, which reads as the page still loading. It plays on the first page only.
+let introPlayed = false
+
 export default function OfficialStrip({ compact = false }) {
   const [open, setOpen] = useState(false)
   const [now] = useState(() => new Date())
+  const [intro] = useState(!introPlayed)
+  useEffect(() => {
+    introPlayed = true
+  }, [])
   const detailsId = useId()
   const banner = identity.officialBanner
   if (!banner) return null
 
   return (
-    <div className={`official-strip ${compact ? 'official-strip-compact' : ''}`}>
+    <div className={`official-strip${compact ? ' official-strip-compact' : ''}${intro ? ' official-strip-intro' : ''}`}>
       <div className="official-strip-row">
         <div className="official-strip-left">
           <svg aria-hidden="true" className="official-strip-flag" viewBox="0 0 10 6">
