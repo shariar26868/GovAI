@@ -1,19 +1,14 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { BrowserRouter, Link, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
-import ReactMarkdown from 'react-markdown'
-import { getServices, sendQuestion } from './services/api'
+import ChatPage from './ChatPage'
+import { createConversationId } from './lib/conversations'
+import { getServices } from './services/api'
 import Icon from './Icon'
 import LandingPage from './LandingPage'
 import './App.css'
 
 const BangladeshGuide = lazy(() => import('./BangladeshGuide'))
 
-const suggestedQuestions = [
-  'বাংলাদেশের সর্বশেষ খবর কী?',
-  'নতুন পাসপোর্ট করতে কী কী লাগে?',
-  'জন্ম নিবন্ধনের তথ্য কীভাবে সংশোধন করব?',
-  'শিক্ষাবৃত্তির জন্য কোথায় আবেদন করব?',
-]
 const exploreTopics = [
   { icon: 'landmark', title: 'সরকারি সেবা', description: 'নাগরিক সেবা ও সরকারি সহায়তা', query: 'সরকারি সেবা' },
   { icon: 'check', title: 'আবেদন ও প্রক্রিয়া', description: 'আবেদনের ধাপ ও প্রয়োজনীয় তথ্য', query: 'আবেদন' },
@@ -21,7 +16,6 @@ const exploreTopics = [
   { icon: 'search', title: 'তথ্য ও নিয়ম', description: 'নীতিমালা, বিজ্ঞপ্তি ও জনতথ্য', query: 'সরকারি তথ্য' },
   { icon: 'shield', title: 'বাংলাদেশ পরিচিতি', description: 'দেশ, প্রতিষ্ঠান ও নাগরিক জীবন', query: 'বাংলাদেশ' },
 ]
-const EMPTY_MESSAGES = []
 
 function getOfficialUrl(value) {
   try {
@@ -30,10 +24,6 @@ function getOfficialUrl(value) {
   } catch {
     return null
   }
-}
-
-function createConversationId() {
-  return globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`
 }
 
 function AppRoutes() {
@@ -213,256 +203,6 @@ function ExplorePage() {
           <button className="text-button" onClick={() => openChat('বাংলাদেশে সরকারি সেবা সম্পর্কে কীভাবে নির্ভরযোগ্য তথ্য পাব?')} type="button">
             GovAI-কে জিজ্ঞেস করুন <Icon name="chevron" size={15} />
           </button>
-        </section>
-      </main>
-    </div>
-  )
-}
-
-function ChatPage({
-  activeConversationId,
-  conversations,
-  createConversation,
-  onSelectConversation,
-  onStartConversation,
-  updateConversation,
-}) {
-  const navigate = useNavigate()
-  const location = useLocation()
-  const [draft, setDraft] = useState('')
-  const [sending, setSending] = useState(false)
-  const [chatError, setChatError] = useState('')
-  const [sidebarOpen, setSidebarOpen] = useState(false)
-  const messagesEndRef = useRef(null)
-  const handledLocationRef = useRef(null)
-  const sendPromptRef = useRef(null)
-  const activeConversation = conversations.find((conversation) => conversation.id === activeConversationId)
-  const messages = activeConversation?.messages ?? EMPTY_MESSAGES
-  const initialPrompt = location.state?.initialPrompt
-
-  useEffect(() => {
-    if (messages.length) messagesEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })
-  }, [messages, sending])
-
-  async function sendPrompt(value, forceNewConversation = false) {
-    const question = value.trim()
-    if (!question || sending) return
-
-    setDraft('')
-    setChatError('')
-    setSending(true)
-
-    const selectedConversation = forceNewConversation ? null : activeConversation
-    const selectedMessages = selectedConversation?.messages ?? EMPTY_MESSAGES
-    const conversationId = selectedConversation?.id ?? createConversationId()
-    const history = selectedMessages
-      .filter((message) => message.role === 'user' || message.role === 'assistant')
-      .slice(-12)
-      .map(({ role, content }) => ({ role, content }))
-    const title = selectedMessages.length === 0
-      ? question.length > 34 ? `${question.slice(0, 34)}…` : question
-      : selectedConversation?.title ?? 'নতুন কথোপকথন'
-    const userMessage = { role: 'user', content: question }
-
-    if (selectedConversation) {
-      updateConversation(conversationId, (conversation) => ({
-        ...conversation,
-        title,
-        messages: [...conversation.messages, userMessage],
-      }))
-    } else {
-      onSelectConversation(conversationId)
-      createConversation(conversationId, title, userMessage)
-    }
-
-    try {
-      const result = await sendQuestion(question, history)
-      updateConversation(conversationId, (conversation) => ({
-        ...conversation,
-        messages: [...conversation.messages, {
-          role: 'assistant',
-          content: result.answer,
-          sources: result.sources ?? [],
-          disclaimer: result.disclaimer,
-        }],
-      }))
-    } catch (error) {
-      setChatError(error.message)
-    } finally {
-      setSending(false)
-    }
-  }
-
-  useEffect(() => {
-    sendPromptRef.current = sendPrompt
-  })
-
-  useEffect(() => {
-    if (initialPrompt && handledLocationRef.current !== location.key) {
-      handledLocationRef.current = location.key
-      navigate('/chat', { replace: true, state: null })
-      sendPromptRef.current(initialPrompt, true)
-    }
-  }, [initialPrompt, location.key, navigate])
-
-  function submitQuestion(event) {
-    event.preventDefault()
-    sendPrompt(draft)
-  }
-
-  function startNewChat() {
-    onStartConversation()
-    setChatError('')
-    setDraft('')
-    setSidebarOpen(false)
-  }
-
-  return (
-    <div className="chat-workspace">
-      <aside className={`chat-sidebar ${sidebarOpen ? 'chat-sidebar-open' : ''}`}>
-        <Link aria-label="GovAI হোম" className="brand workspace-brand" onClick={() => setSidebarOpen(false)} to="/">
-          <span className="brand-mark"><Icon name="landmark" size={22} /></span>
-          <span className="brand-copy"><strong>GovAI</strong><small>বাংলাদেশ সরকারের সেবা সহকারী</small></span>
-        </Link>
-        <button className="new-chat-button" onClick={startNewChat} type="button">
-          <span aria-hidden="true">+</span> নতুন চ্যাট
-        </button>
-        <span className="sidebar-label">ওয়ার্কস্পেস</span>
-        <nav aria-label="ওয়ার্কস্পেস" className="workspace-nav">
-          <button className="workspace-nav-item active" onClick={startNewChat} type="button">
-            <Icon name="check" size={17} /> নতুন চ্যাট
-          </button>
-          <Link className="workspace-nav-item" onClick={() => setSidebarOpen(false)} to="/explore">
-            <Icon name="search" size={17} /> Explore
-          </Link>
-          <button className="workspace-nav-item workspace-nav-disabled" disabled type="button">
-            <Icon name="check" size={17} /> আবেদন <span>শিগগিরই</span>
-          </button>
-          <button className="workspace-nav-item workspace-nav-disabled" disabled type="button">
-            <Icon name="globe" size={17} /> নথি <span>শিগগিরই</span>
-          </button>
-          <button className="workspace-nav-item workspace-nav-disabled" disabled type="button">
-            <Icon name="bell" size={17} /> বিজ্ঞপ্তি <span>শিগগিরই</span>
-          </button>
-        </nav>
-
-        <div className="recent-conversations">
-          <span className="sidebar-label">সাম্প্রতিক</span>
-          {conversations.length > 0 ? conversations.slice(0, 12).map((conversation) => (
-            <button
-              className={`recent-chat ${conversation.id === activeConversationId ? 'recent-chat-active' : ''}`}
-              key={conversation.id}
-              onClick={() => {
-                onSelectConversation(conversation.id)
-                setChatError('')
-                setSidebarOpen(false)
-              }}
-              type="button"
-            >
-              {conversation.title}
-            </button>
-          )) : <p className="recent-empty">আপনার কথোপকথন এখানে দেখা যাবে।</p>}
-        </div>
-
-        <div className="sidebar-bottom">
-          <Link className="help-card" onClick={() => setSidebarOpen(false)} to="/explore">
-            <Icon name="globe" size={18} />
-            <span><strong>সাহায্য দরকার?</strong><small>সরকারি সেবা খুঁজুন</small></span>
-          </Link>
-          <div className="guest-account"><span>অ</span><div><strong>অতিথি ব্যবহারকারী</strong><small>সাধারণ প্রশ্নের জন্য</small></div></div>
-        </div>
-      </aside>
-
-      {sidebarOpen && <button aria-label="সাইডবার বন্ধ করুন" className="sidebar-backdrop" onClick={() => setSidebarOpen(false)} type="button" />}
-
-      <main className="chat-main">
-        <header className="chat-topbar">
-          <button aria-label="মেনু খুলুন" className="sidebar-toggle" onClick={() => setSidebarOpen(true)} type="button">
-            <Icon name="menu" size={20} />
-          </button>
-          <div className="chat-breadcrumb"><Link to="/">GovAI</Link><Icon name="chevron" size={14} /><strong>{activeConversation?.title ?? 'নতুন চ্যাট'}</strong></div>
-          <span className="guest-mode">অতিথি মোড</span>
-          <Link className="back-home-link" to="/">হোম</Link>
-        </header>
-
-        <section aria-label="GovAI কথোপকথন" className="chat-content">
-          {messages.length === 0 ? (
-            <div className="chat-welcome">
-              <div className="official-note"><span className="note-dot" />বাংলাদেশের সেবা, আরও সহজে</div>
-              <h1>হ্যালো, বাংলাদেশ<span>.</span></h1>
-              <p>আজ কী বিষয়ে সাহায্য দরকার?</p>
-            </div>
-          ) : (
-            <div aria-live="polite" className="chat-messages">
-              {messages.map((message, index) => (
-                <article className={`message message-${message.role}`} key={`${activeConversationId}-${index}`}>
-                  {message.role === 'assistant' && (
-                    <div className="assistant-label">
-                      <span className="brand-mark"><Icon name="landmark" size={16} /></span>
-                      GovAI <span>সরকারি সেবা সহকারী</span>
-                    </div>
-                  )}
-                  <div className="message-content">
-                    <ReactMarkdown
-                      components={{
-                        a: ({ href, children }) => (
-                          <a href={href} rel="noreferrer" target="_blank">{children}</a>
-                        ),
-                      }}
-                    >
-                      {message.content}
-                    </ReactMarkdown>
-                  </div>
-                  {message.sources?.length > 0 && (
-                    <div className="source-list">
-                      <strong><Icon name="check" size={14} />ওয়েব সূত্র ও সেবা পোর্টাল</strong>
-                      {message.sources.map((source) => (
-                        <a href={source.url} key={source.url} rel="noreferrer" target="_blank">
-                          {source.title} <Icon name="external" size={13} />
-                        </a>
-                      ))}
-                    </div>
-                  )}
-                  {message.disclaimer && <p className="answer-disclaimer">{message.disclaimer}</p>}
-                </article>
-              ))}
-              {sending && <div aria-label="উত্তর তৈরি হচ্ছে" className="thinking" role="status"><span /><span /><span /> সরকারি তথ্য খোঁজা হচ্ছে</div>}
-              <div ref={messagesEndRef} />
-            </div>
-          )}
-
-          <div className={`chat-composer-wrap ${messages.length ? 'chat-composer-docked' : ''}`}>
-            {chatError && <p className="chat-inline-error" role="alert">{chatError}</p>}
-            <form aria-label="GovAI-কে প্রশ্ন করুন" className="chat-composer workspace-composer" onSubmit={submitQuestion}>
-              <label className="visually-hidden" htmlFor="workspace-question">আপনার প্রশ্ন</label>
-              <textarea
-                autoComplete="off"
-                id="workspace-question"
-                maxLength={4000}
-                onChange={(event) => setDraft(event.target.value)}
-                onKeyDown={(event) => {
-                  if (event.key === 'Enter' && !event.shiftKey) {
-                    event.preventDefault()
-                    event.currentTarget.form?.requestSubmit()
-                  }
-                }}
-                placeholder="GovAI-কে প্রশ্ন করুন…"
-                rows={1}
-                value={draft}
-              />
-              <button aria-label="প্রশ্ন পাঠান" className="send-button" disabled={!draft.trim() || sending} type="submit">
-                <Icon name="send" size={18} />
-              </button>
-            </form>
-            <div className="workspace-composer-note"><Icon name="shield" size={13} />GovAI ভুল করতে পারে। গুরুত্বপূর্ণ তথ্য সরকারি সূত্রে যাচাই করুন।</div>
-            {messages.length === 0 && (
-              <div className="workspace-suggestions">
-                {suggestedQuestions.map((question) => (
-                  <button key={question} onClick={() => sendPrompt(question)} type="button">{question}</button>
-                ))}
-              </div>
-            )}
-          </div>
         </section>
       </main>
     </div>

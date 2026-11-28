@@ -1,16 +1,19 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import Icon from '../Icon'
+import './shared.css'
 
 const root = () => document.documentElement
 
 // Floating accessibility menu, as on bangladesh.gov.bd: text size, high contrast,
 // and an "animations off" switch. Settings live on <html> (classes and --text-scale),
-// so they apply to everything sized in rem or driven by tokens.
-export default function A11yMenu() {
+// so they apply to everything sized in rem or driven by tokens. Initial state is read back
+// from <html>, so the choices carry over when another page's menu takes over.
+// `inline` puts the button in a page's top bar instead of floating at the right edge.
+export default function A11yMenu({ inline = false }) {
   const [open, setOpen] = useState(false)
-  const [step, setStep] = useState(0)
-  const [contrast, setContrast] = useState(false)
-  const [motionOff, setMotionOff] = useState(false)
+  const [step, setStep] = useState(() => Math.round((Number.parseFloat(root().style.getPropertyValue('--text-scale')) - 1) * 10) || 0)
+  const [contrast, setContrast] = useState(() => root().classList.contains('high-contrast'))
+  const [motionOff, setMotionOff] = useState(() => root().classList.contains('no-motion'))
   const panelId = useId()
   const wrapRef = useRef(null)
 
@@ -42,7 +45,7 @@ export default function A11yMenu() {
   }, [open])
 
   return (
-    <div className="a11y" ref={wrapRef}>
+    <div className={`a11y ${inline ? 'a11y-inline' : ''}`} ref={wrapRef}>
       <button
         aria-controls={panelId}
         aria-expanded={open}

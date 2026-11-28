@@ -1,8 +1,8 @@
 /*
  * Landing page (/) — built on the tokens in src/theme/tokens.css.
  * Design brief: docs/WHITE-LABEL-TEMPLATE-PLAN.md §1.5. Every class is prefixed `lp-`
- * (plus the shared .official-strip, .gov-seal and .a11y components) so nothing here
- * leaks into the other pages, which still use App.css.
+ * so nothing here leaks into the other pages. The shared official strip, seal and
+ * accessibility menu are styled in src/components/shared.css.
  */
 
 .landing {
@@ -53,142 +53,6 @@
 
 .lp-skip-link:focus {
   top: 12px;
-}
-
-/* ---------- Official strip (shared component) ---------- */
-
-.official-strip {
-  background: var(--color-flag-green);
-  color: #fff;
-  font-family: var(--font-sans);
-  font-size: 0.8125rem;
-}
-
-.official-strip::after {
-  display: block;
-  height: 3px;
-  background: var(--color-flag-red);
-  content: "";
-  transform-origin: left;
-  animation: lp-strip-in 1.2s .2s cubic-bezier(.2, .7, .2, 1) both;
-}
-
-.official-strip-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px 16px;
-  width: min(1200px, calc(100% - 32px));
-  min-height: 38px;
-  margin-inline: auto;
-  padding: 4px 0;
-}
-
-.official-strip-left {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 10px;
-}
-
-.official-strip-flag {
-  width: 20px;
-  height: 12px;
-  border-radius: 2px;
-  outline: 1px solid rgb(255 255 255 / 60%);
-}
-
-.official-strip button {
-  padding: 2px 4px;
-  border: 0;
-  background: none;
-  color: inherit;
-  cursor: pointer;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.official-strip button:focus-visible {
-  outline: 2px solid #fff;
-}
-
-.official-strip-caret {
-  display: inline-block;
-  transition: transform .2s;
-}
-
-.official-strip-caret.open {
-  transform: rotate(180deg);
-}
-
-.official-strip-date {
-  margin: 0;
-  opacity: .92;
-}
-
-.official-strip-details {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 16px 32px;
-  padding: 16px max(16px, calc((100% - 1200px) / 2)) 18px;
-  background: #f2f7f4;
-  color: var(--color-ink);
-}
-
-.official-strip-details[hidden] {
-  display: none;
-}
-
-.official-strip-item {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  font-size: 0.875rem;
-}
-
-.official-strip-item p {
-  margin: 0;
-  color: var(--color-ink-muted);
-}
-
-.official-strip-item strong {
-  display: block;
-  color: var(--color-ink);
-  font-weight: var(--weight-ui);
-}
-
-.official-strip-icon {
-  display: grid;
-  flex: none;
-  width: 36px;
-  height: 36px;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--color-accent-soft);
-  color: var(--color-accent);
-}
-
-@keyframes lp-strip-in {
-  from { transform: scaleX(0); }
-}
-
-/* ---------- Seal (shared component) ---------- */
-
-.gov-seal {
-  display: block;
-  flex: none;
-  border-radius: 50%;
-  box-shadow: 0 2px 8px rgb(16 26 21 / 12%);
-}
-
-.gov-seal-fallback {
-  display: grid;
-  flex: none;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--color-accent-soft);
-  color: var(--color-accent);
 }
 
 /* ---------- Hero ---------- */
@@ -1354,77 +1218,6 @@
   font-size: 0.875rem;
 }
 
-/* ---------- Accessibility menu (shared component) ---------- */
-
-.a11y {
-  position: fixed;
-  top: 50%;
-  right: 14px;
-  z-index: 40;
-  font-family: var(--font-sans);
-  transform: translateY(-50%);
-}
-
-.a11y-toggle {
-  display: grid;
-  width: 50px;
-  height: 50px;
-  place-items: center;
-  border: 0;
-  border-radius: 50%;
-  background: var(--color-accent);
-  box-shadow: var(--shadow-md);
-  color: var(--color-ink-inverse);
-  cursor: pointer;
-}
-
-.a11y-panel {
-  position: absolute;
-  top: 50%;
-  right: 60px;
-  display: grid;
-  gap: 6px;
-  width: 236px;
-  padding: 12px;
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-overlay);
-  transform: translateY(-50%);
-}
-
-.a11y-panel[hidden] {
-  display: none;
-}
-
-.a11y-panel strong {
-  padding: 4px 6px 6px;
-  font-size: 0.9375rem;
-}
-
-.a11y-row {
-  display: flex;
-  gap: 6px;
-}
-
-.a11y-panel button {
-  flex: 1;
-  padding: 8px 10px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
-  color: var(--color-ink);
-  font-size: 0.875rem;
-  text-align: left;
-  cursor: pointer;
-}
-
-.a11y-panel button[aria-pressed="true"] {
-  border-color: var(--color-accent);
-  background: var(--color-accent-soft);
-  color: var(--color-accent);
-  font-weight: 600;
-}
-
 /* ---------- Sticky ask bar ---------- */
 
 .lp-dock {
@@ -1541,14 +1334,6 @@ html.no-motion .landing .lp-map .map-link {
     font-size: 1rem;
   }
 
-  .official-strip-row {
-    justify-content: flex-start;
-  }
-
-  .official-strip-greg {
-    display: none;
-  }
-
   .lp-hero {
     margin: 0;
     border-radius: 0;
@@ -1632,23 +1417,5 @@ html.no-motion .landing .lp-map .map-link {
     flex-direction: column;
     align-items: flex-start;
     gap: 8px;
-  }
-
-  .a11y {
-    top: auto;
-    bottom: 86px;
-    transform: none;
-  }
-
-  .a11y-toggle {
-    width: 44px;
-    height: 44px;
-  }
-
-  .a11y-panel {
-    top: auto;
-    right: 54px;
-    bottom: 0;
-    transform: none;
   }
 }

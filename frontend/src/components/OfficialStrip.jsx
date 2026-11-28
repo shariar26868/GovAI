@@ -2,10 +2,12 @@ import { useId, useState } from 'react'
 import { identity } from '../config/site'
 import { formatBanglaDate, formatBnDate } from '../lib/bnDate'
 import Icon from '../Icon'
+import './shared.css'
 
 // Green official-site strip, as on bangladesh.gov.bd: flag, disclosure text, today's date
 // in Bengali and the Bangla calendar date. Hidden when identity.officialBanner is null.
-export default function OfficialStrip() {
+// `compact` is a slimmer, full-width line for app-like pages such as the chat.
+export default function OfficialStrip({ compact = false }) {
   const [open, setOpen] = useState(false)
   const [now] = useState(() => new Date())
   const detailsId = useId()
@@ -13,7 +15,7 @@ export default function OfficialStrip() {
   if (!banner) return null
 
   return (
-    <div className="official-strip">
+    <div className={`official-strip ${compact ? 'official-strip-compact' : ''}`}>
       <div className="official-strip-row">
         <div className="official-strip-left">
           <svg aria-hidden="true" className="official-strip-flag" viewBox="0 0 10 6">

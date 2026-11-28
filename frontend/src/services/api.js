@@ -1,3 +1,5 @@
+import { identity } from '../config/site'
+
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000'
 
 export async function getServices({ q = '', category = '' } = {}, signal) {
@@ -15,6 +17,17 @@ export async function getServices({ q = '', category = '' } = {}, signal) {
   return response.json()
 }
 
+// Bengali text the backends send in `detail` is shown as is; their English details
+// (e.g. "No AI provider is configured.") are replaced by a Bengali message for the status.
+const BENGALI_SCRIPT = /[\u0980-\u09FF]/
+
+const CHAT_STATUS_MESSAGES = {
+  422: 'প্রশ্নটি পাঠানো যায়নি। প্রশ্ন ছোট করে আবার চেষ্টা করুন।',
+  429: 'এই মুহূর্তে অনেক অনুরোধ আসছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।',
+  503: 'উত্তর দেওয়ার সেবা সাময়িকভাবে বন্ধ আছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।',
+  504: 'উত্তর তৈরি করতে বেশি সময় লাগছে। একটু পরে আবার চেষ্টা করুন।',
+}
+
 export async function sendQuestion(message, history = [], signal) {
   let response
   try {
@@ -26,19 +39,15 @@ export async function sendQuestion(message, history = [], signal) {
     })
   } catch (error) {
     if (error.name === 'AbortError') throw error
-    throw new Error('GovAI সেবার সঙ্গে সংযোগ করা যাচ্ছে না। একটু পরে আবার চেষ্টা করুন।')
+    throw new Error(`${identity.name} সেবার সঙ্গে সংযোগ করা যাচ্ছে না। ইন্টারনেট সংযোগ দেখে একটু পরে আবার চেষ্টা করুন।`)
   }
 
   if (!response.ok) {
-    let detail = 'এই মুহূর্তে উত্তর তৈরি করা যাচ্ছে না। একটু পরে আবার চেষ্টা করুন।'
+    let detail = CHAT_STATUS_MESSAGES[response.status] ?? 'এই মুহূর্তে উত্তর তৈরি করা যাচ্ছে না। একটু পরে আবার চেষ্টা করুন।'
     try {
       const error = await response.json()
-      if (typeof error.detail === 'string') {
+      if (typeof error.detail === 'string' && BENGALI_SCRIPT.test(error.detail)) {
         detail = error.detail
-      } else if (response.status === 503) {
-        detail = 'AI সেবা সাময়িকভাবে অনুপলব্ধ। কিছুক্ষণ পরে আবার চেষ্টা করুন।'
-      } else if (response.status === 429) {
-        detail = 'এ মুহূর্তে AI সেবার অনুরোধসীমা পূর্ণ। কিছুক্ষণ পরে আবার চেষ্টা করুন।'
       }
     } catch (error) {
       if (error.name !== 'SyntaxError') throw error

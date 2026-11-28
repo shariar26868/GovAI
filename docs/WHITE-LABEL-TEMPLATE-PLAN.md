@@ -386,15 +386,17 @@ Phase 1 is four reviewable steps, in this order. Splitting the mechanical refact
 the same", 1b by "does it match §1.5", and mixing them makes both unreviewable.
 
 **Status (2026-11-28):** the landing page (`/`) went first, as a vertical slice rather
-than in step order. Done for the landing only:
+than in step order, and the chat page (`/chat`) followed the same way. Done for those two pages:
 - `src/theme/tokens.css` with the 1b defaults below; the old unused `index.css` variables are gone.
 - The self-hosted Noto Sans/Serif Bengali fonts.
 - `frontend/site.config.json` (identity block) read through `src/config/site.js`.
 - The official strip, seal slot, accessibility menu and Bangla calendar as shared components.
-- Removal of the previous landing's CSS from `App.css`.
+- Removal of the previous landing's CSS and of the chat page's rules from `App.css`; the chat
+  now has its own `ChatPage.jsx`/`.css` with the seal lockup, compact official strip and
+  inline accessibility menu.
 
 Not done yet:
-- 1a for Explore/Chat/Guide (their colors are still literals, and they use the old lockup).
+- 1a for Explore/Guide (their colors are still literals, and they use the old lockup).
 - The `vite.config.js` contrast check and `transformIndexHtml` metadata injection.
 - The favicon.
 - Swapping the placeholder seal for the official file.

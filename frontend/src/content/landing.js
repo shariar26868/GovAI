@@ -39,7 +39,7 @@ export const hotlines = [
   { number: '102', label: 'ফায়ার সার্ভিস হটলাইন', icon: 'flame' },
 ]
 
-// Honest claims only: chat is held in the browser tab (App.jsx state) and the Core API
+// Honest claims only: chat is held in the browser tab (React state in App.jsx) and the Core API
 // does not store conversations; source chips appear when a source is found.
 export const trustPoints = [
   {
@@ -62,12 +62,13 @@ export const trustPoints = [
   },
 ]
 
-// Mirrors the disabled "শিগগিরই" items in the chat sidebar (App.jsx).
+// Planned features. The landing shows them as roadmap cards; the chat sidebar lists them
+// as its "শিগগিরই আসছে" group (ChatPage.jsx), using `short` and `icon`.
 export const roadmap = [
-  { title: 'আবেদন ও অগ্রগতি ট্র্যাকিং', text: 'এক জায়গা থেকে আবেদন করে দেখুন কোন ধাপে আছে।' },
-  { title: 'ডিজিটাল নথি সংরক্ষণ', text: 'সনদ ও প্রয়োজনীয় কাগজপত্র নিরাপদে গুছিয়ে রাখুন।' },
-  { title: 'বিজ্ঞপ্তি ও সময়সীমার স্মরণ', text: 'আবেদনের শেষ তারিখ ও নতুন সরকারি বিজ্ঞপ্তি জানুন।' },
-  { title: 'কাছের ডিজিটাল সেন্টার', text: 'সরাসরি সহায়তার জন্য নিকটস্থ ইউনিয়ন ডিজিটাল সেন্টার খুঁজুন।' },
+  { title: 'আবেদন ও অগ্রগতি ট্র্যাকিং', short: 'আবেদন ও অগ্রগতি', icon: 'document', text: 'এক জায়গা থেকে আবেদন করে দেখুন কোন ধাপে আছে।' },
+  { title: 'ডিজিটাল নথি সংরক্ষণ', short: 'নথি সংরক্ষণ', icon: 'idcard', text: 'সনদ ও প্রয়োজনীয় কাগজপত্র নিরাপদে গুছিয়ে রাখুন।' },
+  { title: 'বিজ্ঞপ্তি ও সময়সীমার স্মরণ', short: 'বিজ্ঞপ্তি ও স্মরণ', icon: 'bell', text: 'আবেদনের শেষ তারিখ ও নতুন সরকারি বিজ্ঞপ্তি জানুন।' },
+  { title: 'কাছের ডিজিটাল সেন্টার', short: 'কাছের ডিজিটাল সেন্টার', icon: 'home', text: 'সরাসরি সহায়তার জন্য নিকটস্থ ইউনিয়ন ডিজিটাল সেন্টার খুঁজুন।' },
 ]
 
 // National heritage. Plain, factual captions only.
