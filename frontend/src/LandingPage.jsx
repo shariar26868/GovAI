@@ -12,6 +12,7 @@ import { identity } from './config/site'
 import {
   adminStats, exampleQuestions, featuredPlaces, heritage, hotlines, quickTopics, roadmap, trustPoints,
 } from './content/landing'
+import { categoryIcon } from './content/services'
 import { banglaDate, bnDigits, dhakaDateParts, formatBnDate, SEASONS } from './lib/bnDate'
 import { useReducedMotion } from './lib/motion'
 import { getServices } from './services/api'
@@ -19,16 +20,6 @@ import Icon from './Icon'
 import './LandingPage.css'
 
 const HERITAGE_ART = { minar: ShaheedMinarArt, soudho: SmritiSoudhoArt, shapla: ShaplaPondArt }
-
-const SERVICE_ICONS = {
-  'পরিচয় ও নাগরিকত্ব': 'idcard',
-  'পরিচয় ও ভ্রমণ': 'idcard',
-  'জন্ম ও মৃত্যু নিবন্ধন': 'document',
-  'ভূমি সেবা': 'home',
-  'যানবাহন ও লাইসেন্স': 'car',
-  'কর ও রাজস্ব': 'document',
-  'পুলিশ ও নিরাপত্তা': 'shield',
-}
 
 function officialHost(value) {
   try {
@@ -349,7 +340,7 @@ export default function LandingPage() {
                   <Reveal as="article" className="lp-service" delay={(index % 3) * 0.1} key={service.id} motionOff={motionOff}>
                     <button className="lp-service-main" onClick={() => openChat(`${service.name} সম্পর্কে কীভাবে আবেদন করব?`)} type="button">
                       <span className="lp-service-top">
-                        <span className="lp-service-icon"><Icon name={SERVICE_ICONS[service.category] ?? 'landmark'} size={22} /></span>
+                        <span className="lp-service-icon"><Icon name={categoryIcon(service.category)} size={22} /></span>
                         <span className="lp-service-cat">{service.category}</span>
                       </span>
                       <strong>{service.name}</strong>

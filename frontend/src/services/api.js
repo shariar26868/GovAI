@@ -1,11 +1,15 @@
 import { identity } from '../config/site'
+import { normalizeBengali } from '../lib/bnText'
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000'
 
-export async function getServices({ q = '', category = '' } = {}, signal) {
+// The Core API returns at most `limit` (1-50, default 12) items. With no `q` and no
+// `category` it only ever returns its first 12 services, whatever `limit` says.
+export async function getServices({ q = '', category = '', limit } = {}, signal) {
   const params = new URLSearchParams()
-  if (q) params.set('q', q)
-  if (category) params.set('category', category)
+  if (q) params.set('q', normalizeBengali(q))
+  if (category) params.set('category', normalizeBengali(category))
+  if (limit) params.set('limit', String(limit))
 
   const query = params.size ? `?${params.toString()}` : ''
   const response = await fetch(`${API_BASE_URL}/api/v1/services${query}`, { signal })

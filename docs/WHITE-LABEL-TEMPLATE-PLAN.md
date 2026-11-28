@@ -386,17 +386,20 @@ Phase 1 is four reviewable steps, in this order. Splitting the mechanical refact
 the same", 1b by "does it match §1.5", and mixing them makes both unreviewable.
 
 **Status (2026-11-28):** the landing page (`/`) went first, as a vertical slice rather
-than in step order, and the chat page (`/chat`) followed the same way. Done for those two pages:
+than in step order, and the chat (`/chat`) and Explore (`/explore`) pages followed the same way.
+Done for those three pages:
 - `src/theme/tokens.css` with the 1b defaults below; the old unused `index.css` variables are gone.
 - The self-hosted Noto Sans/Serif Bengali fonts.
 - `frontend/site.config.json` (identity block) read through `src/config/site.js`.
 - The official strip, seal slot, accessibility menu and Bangla calendar as shared components.
-- Removal of the previous landing's CSS and of the chat page's rules from `App.css`; the chat
-  now has its own `ChatPage.jsx`/`.css` with the seal lockup, compact official strip and
-  inline accessibility menu.
+- Removal of the previous landing's CSS and of the chat and Explore rules from `App.css`;
+  both pages now have their own `.jsx`/`.css` with the seal lockup, official strip and
+  accessibility menu. Explore's topic cards are now data (`serviceTopics` in
+  `src/content/services.js`), each a group of the backend's real service categories, and
+  "বাংলাদেশ পরিচিতি" is an explicit link to the guide instead of a title-string special case.
 
 Not done yet:
-- 1a for Explore/Guide (their colors are still literals, and they use the old lockup).
+- 1a for the Guide (its colors are still literals, and it uses the old lockup).
 - The `vite.config.js` contrast check and `transformIndexHtml` metadata injection.
 - The favicon.
 - Swapping the placeholder seal for the official file.
@@ -539,8 +542,9 @@ config.
   center/zoom and source label instead of the `unesco.org` check), or (b) make the
   whole page optional/pluggable for deployments that aren't about tourism at all
   (e.g., a single-ministry portal has no use for a 66KB places dataset). Either way,
-  replace the title-string special case (App.jsx:277, 280) with an explicit field on
-  the topic card, and hide the landing teaser and route when the page is off. Decide
+  hide the landing teaser, Explore's guide card and the route when the page is off (the
+  old title-string special case on Explore's topic card is gone since the 2026-11-28
+  Explore rebuild; the guide is now an explicit link). Decide
   (a) vs (b) with the first real second-deployment use case in hand, not
   speculatively.
 
