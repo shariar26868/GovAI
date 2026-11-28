@@ -1,0 +1,1035 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#006a4e" />
+<title>GovAI — ল্যান্ডিং পেজ ডেমো</title>
+<!-- Demo only: Phase 1 self-hosts these fonts instead of loading Google Fonts. -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600&family=Noto+Serif+Bengali:wght@500;600&display=swap" rel="stylesheet" />
+<script>document.documentElement.classList.add('js')</script>
+<style>
+  /* Tokens — names and defaults follow docs/WHITE-LABEL-TEMPLATE-PLAN.md §4 Phase 1 (1b column). */
+  :root {
+    --color-page: #ffffff;
+    --color-surface: #ffffff;
+    --color-surface-muted: #f6f5f2;
+    --color-ink: #101a15;
+    --color-ink-muted: #56625c;
+    --color-ink-inverse: #ffffff;
+    --color-accent: #006a4e;
+    --color-accent-strong: #004d38;
+    --color-accent-soft: #e6f0ec;
+    --color-border: #e3e5e2;
+    --color-border-strong: #7b857f;
+    --color-focus: var(--color-accent);
+    --color-flag-green: #006a4e;
+    --color-flag-red: #f42a41;
+    --shadow-sm: 0 1px 2px rgb(16 26 21 / 6%), 0 4px 14px rgb(16 26 21 / 6%);
+    --shadow-md: 0 10px 40px rgb(16 26 21 / 10%);
+    --font-sans: "Noto Sans Bengali", "Nirmala UI", system-ui, sans-serif;
+    --font-display: "Noto Serif Bengali", var(--font-sans);
+    --weight-body: 400;
+    --weight-ui: 600;
+    --weight-heading: 600;
+    --tracking-display: 0;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+    --radius-xl: 40px;
+    --radius-pill: 999px;
+    --text-scale: 1;
+  }
+  html.high-contrast {
+    --color-ink-muted: #26302b;
+    --color-border: #7b857f;
+    --color-surface-muted: #ffffff;
+    --color-accent: #004d38;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; font-size: calc(100% * var(--text-scale)); }
+  body {
+    margin: 0;
+    background: var(--color-page);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-weight: var(--weight-body);
+    font-size: 1.0625rem;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  a { color: inherit; }
+  button, input, textarea { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; border-radius: 6px; }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .skip-link { position: absolute; left: 16px; top: -60px; z-index: 80; padding: 10px 16px; border-radius: var(--radius-md); background: var(--color-ink); color: #fff; text-decoration: none; }
+  .skip-link:focus { top: 12px; }
+  .wrap { width: min(1200px, calc(100% - 32px)); margin-inline: auto; }
+  svg { display: block; }
+  .flag { width: 20px; height: 12px; flex: none; border-radius: 2px; overflow: hidden; }
+
+  /* ===== Top strip: national-portal style green bar with Bengali + Bangla-calendar date ===== */
+  .gov-strip { background: var(--color-flag-green); color: #fff; font-size: 0.8125rem; }
+  .gov-strip-row { display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; min-height: 38px; flex-wrap: wrap; padding: 4px 0; }
+  .gov-strip-left, .gov-strip-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .gov-strip .flag { outline: 1px solid rgb(255 255 255 / 60%); }
+  .gov-strip button { display: inline-flex; align-items: center; gap: 4px; padding: 2px 4px; border: 0; background: none; color: #fff; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  .gov-strip time { opacity: .92; }
+  .demo-badge { padding: 0 10px; border: 1px dashed rgb(255 255 255 / 70%); border-radius: var(--radius-pill); font-size: 0.75rem; }
+  .gov-strip::after { content: ""; display: block; height: 3px; background: linear-gradient(90deg, var(--color-flag-red), var(--color-flag-red)); transform-origin: left; }
+  .js .gov-strip::after { animation: strip-in 1.2s .2s cubic-bezier(.2,.7,.2,1) both; }
+  @keyframes strip-in { from { transform: scaleX(0); } }
+  .gov-banner-details { display: none; background: #f2f7f4; color: var(--color-ink); }
+  .gov-banner-details.open { display: block; }
+  .gov-banner-details .wrap { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px 32px; padding: 16px 0 18px; }
+  .gov-banner-details .item { display: flex; gap: 12px; align-items: flex-start; font-size: 0.875rem; }
+  .gov-banner-details strong { display: block; font-weight: var(--weight-ui); }
+  .gov-banner-details span { color: var(--color-ink-muted); }
+  .detail-icon { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--color-accent-soft); color: var(--color-accent); }
+
+  /* ===== Hero card ===== */
+  .hero-card { position: relative; isolation: isolate; margin: 16px 16px 0; padding: 22px 0 0; border-radius: var(--radius-xl); background: var(--color-surface-muted); overflow: hidden; }
+  .kantha { position: absolute; inset: 14px; z-index: -1; border: 1.5px dashed rgb(0 106 78 / 20%); border-radius: 30px; pointer-events: none; }
+  .alpona-corner { position: absolute; z-index: -1; width: 170px; height: 170px; color: var(--color-accent); opacity: .16; pointer-events: none; }
+  .alpona-corner.tl { left: -50px; top: -50px; }
+  .alpona-corner.tr { right: -50px; top: -50px; }
+  .js .alpona-corner { animation: spin 90s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .hero-map { position: absolute; z-index: -1; left: 50%; top: 40px; height: min(620px, 92%); aspect-ratio: 285 / 392; transform: translateX(-50%); pointer-events: none; }
+  .hero-map .outline { fill: rgb(0 106 78 / 5%); stroke: rgb(0 106 78 / 30%); stroke-width: 1.4; stroke-dasharray: 5 5; vector-effect: non-scaling-stroke; }
+  .hero-map .dot { fill: var(--color-flag-red); opacity: .4; }
+  .hero-map .pulse { fill: none; stroke: var(--color-flag-red); stroke-width: 1; opacity: 0; transform-box: fill-box; transform-origin: center; }
+  .js .hero-map .pulse { animation: pulse 3.2s ease-out infinite; }
+  @keyframes pulse { 0% { opacity: .6; transform: scale(.4); } 100% { opacity: 0; transform: scale(2.6); } }
+
+  .site-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+  .brand-seal { width: 58px; height: 58px; flex: none; border-radius: 50%; box-shadow: 0 2px 8px rgb(16 26 21 / 12%); }
+  .brand-divider { width: 1px; height: 38px; background: var(--color-border-strong); opacity: .5; }
+  .seal-lockup { display: grid; justify-items: center; gap: 10px; }
+  .seal-lockup svg { width: 84px; height: 84px; border-radius: 50%; box-shadow: var(--shadow-sm); }
+  .brand-name { font-family: var(--font-display); font-size: 1.5rem; font-weight: var(--weight-heading); line-height: 1.1; }
+  .brand-tag { display: block; font-size: 0.8125rem; color: var(--color-ink-muted); line-height: 1.3; }
+  .menu-wrap { position: relative; }
+  .pill-button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 22px; border: 0; border-radius: var(--radius-pill); background: var(--color-accent); color: var(--color-ink-inverse); font-weight: var(--weight-ui); cursor: pointer; text-decoration: none; transition: background .2s, transform .2s; }
+  .pill-button:hover { background: var(--color-accent-strong); }
+  .pill-button:active { transform: scale(.97); }
+  .menu-panel { position: absolute; right: 0; top: calc(100% + 10px); z-index: 20; display: none; width: 260px; padding: 8px; border-radius: var(--radius-lg); background: var(--color-surface); box-shadow: var(--shadow-md); }
+  .menu-panel.open { display: block; animation: drop .2s ease-out; }
+  @keyframes drop { from { opacity: 0; transform: translateY(-6px); } }
+  .menu-panel a { display: block; padding: 10px 14px; border-radius: var(--radius-md); text-decoration: none; }
+  .menu-panel a:hover { background: var(--color-accent-soft); }
+
+  .hero-copy { padding: clamp(48px, 9vw, 100px) 0 40px; text-align: center; }
+  .eyebrow { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 18px; padding: 4px 14px; border-radius: var(--radius-pill); background: var(--color-surface); color: var(--color-accent); font-size: 0.875rem; font-weight: 500; box-shadow: var(--shadow-sm); }
+  .eyebrow-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--color-flag-red); }
+  .js .eyebrow-dot { animation: blink 2.4s ease-in-out infinite; }
+  @keyframes blink { 50% { opacity: .3; } }
+  h1, h2, h3 { margin: 0; font-weight: var(--weight-heading); letter-spacing: var(--tracking-display); }
+  h1 { font-family: var(--font-display); font-size: clamp(3rem, 8.4vw, 6rem); line-height: 1.25; }
+  h1 .word { display: inline-block; }
+  .js h1 .word { animation: rise .9s cubic-bezier(.2,.7,.2,1) both; }
+  .js h1 .word:nth-child(2) { animation-delay: .15s; }
+  @keyframes rise { from { opacity: 0; transform: translateY(28px); } }
+  .stitch { display: block; width: min(440px, 70%); height: 14px; margin: 2px auto 0; color: var(--color-flag-red); }
+  .stitch path { stroke-dasharray: 10 8; }
+  .js .stitch path { animation: stitch 1.4s .6s ease-out both; }
+  @keyframes stitch { from { stroke-dashoffset: 460; opacity: 0; } to { stroke-dashoffset: 0; opacity: 1; } }
+  .hero-sub { margin: 18px auto 0; max-width: 34ch; color: var(--color-ink-muted); font-size: clamp(1.1875rem, 2.3vw, 1.5rem); line-height: 1.5; }
+  .js .hero-sub { animation: rise .9s .35s cubic-bezier(.2,.7,.2,1) both; }
+
+  .ask-form { position: relative; z-index: 3; display: flex; align-items: center; gap: 6px; width: min(860px, calc(100% - 32px)); margin: 0 auto -38px; padding: 12px 12px 12px 28px; border-radius: var(--radius-pill); background: var(--color-surface); box-shadow: var(--shadow-md); }
+  .js .ask-form { animation: rise .9s .5s cubic-bezier(.2,.7,.2,1) both; }
+  .ask-field { position: relative; flex: 1; min-width: 0; }
+  .ask-field textarea { display: block; width: 100%; padding: 10px 0; border: 0; outline: 0; background: transparent; resize: none; font-size: clamp(1.0625rem, 2vw, 1.3125rem); line-height: 1.5; }
+  .ask-form:focus-within { box-shadow: var(--shadow-md), 0 0 0 3px var(--color-focus); }
+  .ask-placeholder { position: absolute; inset: 0; display: flex; align-items: center; color: var(--color-ink-muted); font-size: clamp(1.0625rem, 2vw, 1.3125rem); pointer-events: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: opacity .35s ease, transform .35s ease; }
+  .ask-placeholder.swap { opacity: 0; transform: translateY(6px); }
+  .ask-placeholder.hidden { display: none; }
+  .icon-button { display: grid; place-items: center; width: 44px; height: 44px; flex: none; border: 0; border-radius: 50%; background: transparent; cursor: pointer; }
+  .icon-button:hover { background: var(--color-surface-muted); }
+  .send-button { display: grid; place-items: center; width: 52px; height: 52px; flex: none; border: 0; border-radius: 50%; background: var(--color-accent); color: #fff; cursor: pointer; transition: background .2s, transform .2s; }
+  .send-button:hover { background: var(--color-accent-strong); transform: translateY(-2px); }
+
+  /* ===== Illustrated scene: river, paddy, rickshaw, boat, shapla, waving flag ===== */
+  .scene { position: relative; height: clamp(300px, 38vw, 470px); margin: 0 16px; border-radius: 28px 28px 0 0; overflow: hidden; background: #e9eee6; }
+  .scene > svg { width: 100%; height: 100%; }
+  .js .sun { animation: sunrise 2.4s .3s cubic-bezier(.2,.7,.2,1) both; }
+  @keyframes sunrise { from { transform: translateY(90px); } }
+  .js .birds { animation: fly 26s linear infinite; }
+  @keyframes fly { from { transform: translate(-160px, 0); } to { transform: translate(1360px, -40px); } }
+  .js .rickshaw { animation: ride 30s linear infinite; }
+  @keyframes ride { from { transform: translateX(-220px); } to { transform: translateX(1400px); } }
+  .wheel { transform-box: fill-box; transform-origin: center; }
+  .js .wheel { animation: roll 1.2s linear infinite; }
+  @keyframes roll { to { transform: rotate(360deg); } }
+  .js .boat { animation: drift 40s ease-in-out infinite alternate; }
+  @keyframes drift { from { transform: translate(380px, 356px); } to { transform: translate(820px, 360px); } }
+  .js .bob { animation: bob 3.5s ease-in-out infinite; }
+  @keyframes bob { 50% { transform: translateY(4px) rotate(-1.5deg); } }
+  .js .shapla { animation: float 5s ease-in-out infinite; }
+  .js .shapla:nth-of-type(2n) { animation-delay: -2s; }
+  @keyframes float { 50% { transform: translateY(3px); } }
+  .js .ripple { animation: ripple 4s ease-in-out infinite; }
+  @keyframes ripple { 50% { transform: translateX(14px); opacity: .25; } }
+  .js .sway { animation: sway 6s ease-in-out infinite; transform-box: fill-box; transform-origin: bottom center; }
+  @keyframes sway { 50% { transform: rotate(2deg); } }
+
+  .scene-caption { position: absolute; left: 24px; bottom: 22px; right: 24px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .scene-chip { padding: 8px 16px; border-radius: var(--radius-pill); background: rgb(255 255 255 / 90%); font-size: 0.9375rem; backdrop-filter: blur(6px); }
+  .scene-chip b { font-weight: var(--weight-ui); color: var(--color-accent); }
+  .pause-button { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border: 0; border-radius: var(--radius-pill); background: rgb(255 255 255 / 90%); font-size: 0.875rem; cursor: pointer; }
+
+  /* ===== Quick topics ===== */
+  .quick { padding: 30px 0 0; }
+  .quick-label { margin: 0 0 12px; text-align: center; font-size: 0.9375rem; color: var(--color-ink-muted); }
+  .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+  .chip { display: inline-flex; align-items: center; gap: 8px; padding: 9px 18px; border: 1px solid var(--color-border); border-radius: var(--radius-pill); background: var(--color-surface); font-size: 0.9375rem; cursor: pointer; transition: border-color .2s, color .2s, transform .2s; }
+  .chip:hover { border-color: var(--color-accent); color: var(--color-accent); transform: translateY(-2px); }
+
+  /* ===== Promise ===== */
+  .promise { padding: clamp(72px, 10vw, 120px) 0 clamp(48px, 7vw, 80px); text-align: center; }
+  .promise p { max-width: 30ch; margin: 0 auto; font-family: var(--font-display); font-size: clamp(1.625rem, 3.6vw, 2.625rem); line-height: 1.55; font-weight: 500; }
+  .promise mark { background: linear-gradient(transparent 70%, rgb(244 42 65 / 18%) 70%); color: var(--color-accent); }
+
+  /* ===== Shared section bits ===== */
+  .band { padding: clamp(72px, 10vw, 120px) 0; }
+  .band-muted { background: var(--color-surface-muted); }
+  .section-head { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 36px; flex-wrap: wrap; }
+  .section-head h2, .map-copy h2, .culture h2 { font-family: var(--font-display); font-size: clamp(2rem, 4.6vw, 3.375rem); line-height: 1.3; }
+  .section-head p { max-width: 42ch; margin: 0; color: var(--color-ink-muted); }
+  .kantha-rule { display: block; width: 100%; height: 12px; color: var(--color-accent); opacity: .5; }
+  .js .reveal { opacity: 0; transform: translateY(28px); transition: opacity .8s cubic-bezier(.2,.7,.2,1), transform .8s cubic-bezier(.2,.7,.2,1); }
+  .js .reveal.in { opacity: 1; transform: none; }
+  .js .reveal.d1 { transition-delay: .1s; } .js .reveal.d2 { transition-delay: .2s; } .js .reveal.d3 { transition-delay: .3s; }
+
+  /* ===== Map + numbers ===== */
+  .map-grid { display: grid; grid-template-columns: minmax(280px, 0.9fr) 1.1fr; gap: clamp(32px, 6vw, 80px); align-items: center; }
+  .bd-map { width: 100%; max-width: 440px; margin-inline: auto; overflow: visible; }
+  .bd-map .land { fill: var(--color-accent-soft); stroke: var(--color-accent); stroke-width: 1.4; stroke-linejoin: round; }
+  .bd-map .stitch-line { fill: none; stroke: var(--color-accent); stroke-width: 1; stroke-dasharray: 3 4; opacity: .45; }
+  .bd-map .link { fill: none; stroke: var(--color-flag-red); stroke-width: 1.3; stroke-linecap: round; opacity: .55; }
+  .js .bd-map .link { stroke-dasharray: 200; stroke-dashoffset: 200; }
+  .js .bd-map.in .link { animation: draw 1.6s ease-out forwards; }
+  .js .bd-map.in .link:nth-of-type(2) { animation-delay: .15s; } .js .bd-map.in .link:nth-of-type(3) { animation-delay: .3s; } .js .bd-map.in .link:nth-of-type(4) { animation-delay: .45s; }
+  .js .bd-map.in .link:nth-of-type(5) { animation-delay: .6s; } .js .bd-map.in .link:nth-of-type(6) { animation-delay: .75s; } .js .bd-map.in .link:nth-of-type(7) { animation-delay: .9s; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  .bd-map .city { cursor: pointer; }
+  .bd-map .city circle.core { fill: var(--color-flag-red); stroke: #fff; stroke-width: 2; transition: r .2s; }
+  .bd-map .city.capital circle.core { fill: var(--color-accent); }
+  .bd-map .city circle.halo { fill: none; stroke: var(--color-flag-red); stroke-width: 1.2; opacity: 0; transform-box: fill-box; transform-origin: center; }
+  .js .bd-map.in .city circle.halo { animation: pulse 2.8s ease-out infinite; }
+  .bd-map .city text { font-size: 12.5px; font-weight: 600; fill: var(--color-ink); paint-order: stroke; stroke: #fff; stroke-width: 4px; stroke-linejoin: round; }
+  .bd-map .city:hover circle.core, .bd-map .city:focus circle.core { r: 7; }
+  .bd-map .city:focus { outline: none; }
+  .bd-map .city:focus-visible text { fill: var(--color-accent); text-decoration: underline; }
+  .map-copy p.lead { color: var(--color-ink-muted); max-width: 46ch; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 28px; }
+  .stat { padding: 18px 16px; border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface); }
+  .stat b { display: block; font-family: var(--font-display); font-size: clamp(1.75rem, 3.2vw, 2.375rem); line-height: 1.2; color: var(--color-accent); font-weight: 600; }
+  .stat span { font-size: 0.9375rem; color: var(--color-ink-muted); }
+  .source-note { margin: 14px 0 0; font-size: 0.8125rem; color: var(--color-ink-muted); }
+
+  /* ===== Trust grid ===== */
+  .trust-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px 32px; }
+  .trust-item { display: grid; gap: 20px; align-content: start; }
+  .tile { position: relative; aspect-ratio: 4 / 3; border-radius: 24px; overflow: hidden; display: grid; place-items: center; transition: transform .4s cubic-bezier(.2,.7,.2,1); }
+  .trust-item:hover .tile { transform: translateY(-4px); }
+  .tile-badge { position: relative; display: grid; place-items: center; width: 88px; height: 88px; border-radius: 50%; background: rgb(255 255 255 / 94%); color: var(--color-accent); box-shadow: var(--shadow-md); }
+  .tile svg.pattern { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .tile-green { background: linear-gradient(160deg, #0b3d2e, #006a4e 70%, #1f7a5c); color: #fff; }
+  .tile-sand { background: linear-gradient(150deg, #f7f1e3, #efe5cf); color: #b08a52; }
+  .tile-mint { background: linear-gradient(150deg, #eef5f0, #dcebe2); color: var(--color-accent); }
+  .js .tile .slow-spin { animation: spin 60s linear infinite; transform-box: fill-box; transform-origin: center; }
+  .trust-item h3 { font-size: clamp(1.375rem, 2.4vw, 1.625rem); line-height: 1.4; }
+  .trust-item p { margin: 6px 0 12px; color: var(--color-ink-muted); }
+  .text-link { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+  .text-link:hover { color: var(--color-accent); }
+
+  /* ===== Services ===== */
+  .service-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .service-card { display: flex; flex-direction: column; gap: 10px; padding: 24px; border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface); text-decoration: none; transition: border-color .2s, box-shadow .25s, transform .25s; }
+  .service-card:hover { border-color: var(--color-accent); box-shadow: var(--shadow-md); transform: translateY(-3px); }
+  .service-top { display: flex; align-items: center; justify-content: space-between; }
+  .service-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--color-accent-soft); color: var(--color-accent); }
+  .service-cat { font-size: 0.8125rem; color: var(--color-ink-muted); }
+  .service-card strong { font-size: 1.1875rem; font-weight: 600; line-height: 1.4; }
+  .service-card .desc { color: var(--color-ink-muted); font-size: 0.9375rem; }
+  .service-meta { margin-top: auto; padding-top: 8px; font-size: 0.8125rem; color: var(--color-accent); font-weight: 500; }
+
+  /* ===== Emergency hotlines ===== */
+  .hotlines { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .hotline { display: flex; align-items: center; gap: 14px; padding: 18px; border-radius: var(--radius-lg); background: var(--color-surface); border: 1px solid var(--color-border); text-decoration: none; transition: border-color .2s, transform .2s; }
+  .hotline:hover { border-color: var(--color-flag-red); transform: translateY(-2px); }
+  .hotline-icon { display: grid; place-items: center; width: 46px; height: 46px; flex: none; border-radius: 50%; background: #fdecee; color: #c81e33; }
+  .hotline b { display: block; font-family: var(--font-display); font-size: 1.75rem; line-height: 1.1; color: var(--color-ink); }
+  .hotline span { font-size: 0.875rem; color: var(--color-ink-muted); line-height: 1.35; }
+  .hotline.urgent { background: #fff7f8; border-color: #f5c2c9; }
+
+  /* ===== Roadmap ===== */
+  .roadmap { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .road-card { display: flex; flex-direction: column; gap: 14px; padding: 22px; border-radius: var(--radius-lg); background: var(--color-surface); border: 1px solid var(--color-border); }
+  .road-card .mock { height: 110px; border-radius: var(--radius-md); background: var(--color-surface-muted); padding: 14px; display: grid; gap: 8px; align-content: start; overflow: hidden; }
+  .mock-line { height: 9px; border-radius: 5px; background: #dfe3df; }
+  .mock-line.short { width: 55%; }
+  .mock-line.accent { background: var(--color-accent-soft); width: 70%; }
+  .js .mock-line.accent { background: linear-gradient(90deg, var(--color-accent-soft) 0%, #cfe3d9 50%, var(--color-accent-soft) 100%); background-size: 200% 100%; animation: shimmer 2.4s linear infinite; }
+  @keyframes shimmer { to { background-position: -200% 0; } }
+  .mock-steps { display: flex; gap: 6px; margin-top: 6px; }
+  .mock-steps i { flex: 1; height: 6px; border-radius: 3px; background: #dfe3df; }
+  .mock-steps i.on { background: var(--color-accent); }
+  .soon { align-self: flex-start; padding: 2px 10px; border-radius: var(--radius-pill); background: #fdf1e3; color: #8a4b0f; font-size: 0.75rem; font-weight: 600; }
+  .road-card h3 { font-size: 1.125rem; line-height: 1.4; }
+  .road-card p { margin: 0; font-size: 0.9375rem; color: var(--color-ink-muted); }
+
+  /* ===== Culture ===== */
+  .culture { display: grid; grid-template-columns: 1.05fr 1fr; gap: 48px; align-items: center; }
+  .culture p { color: var(--color-ink-muted); max-width: 44ch; }
+  .seasons { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 26px; }
+  .season { padding: 4px 12px; border-radius: var(--radius-pill); border: 1px solid var(--color-border); font-size: 0.875rem; color: var(--color-ink-muted); }
+  .season.now { border-color: var(--color-accent); background: var(--color-accent-soft); color: var(--color-accent); font-weight: 600; }
+  .place-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .place { position: relative; min-height: 160px; padding: 16px; border-radius: var(--radius-lg); overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; color: #fff; text-decoration: none; }
+  .place svg { position: absolute; inset: 0; width: 100%; height: 100%; transition: transform .6s cubic-bezier(.2,.7,.2,1); }
+  .place:hover svg { transform: scale(1.06); }
+  .place strong { font-size: 1.1875rem; font-weight: 600; position: relative; }
+  .place small { font-size: 0.875rem; opacity: .92; position: relative; }
+  .place::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, transparent 35%, rgb(0 0 0 / 50%)); }
+  .place strong, .place small { z-index: 2; }
+  .outline-button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 20px; border: 1.5px solid var(--color-ink); border-radius: var(--radius-pill); text-decoration: none; font-weight: 600; transition: border-color .2s, color .2s; }
+  .outline-button:hover { border-color: var(--color-accent); color: var(--color-accent); }
+
+  /* ===== Footer ===== */
+  footer { position: relative; padding: 80px 0 140px; text-align: center; overflow: hidden; }
+  footer .kantha-rule { margin-bottom: 64px; }
+  .footer-word { font-family: var(--font-display); font-size: clamp(4.5rem, 16vw, 12.5rem); line-height: 1; font-weight: 600; }
+  .footer-word span { color: var(--color-flag-red); }
+  .operator { display: grid; justify-items: center; gap: 8px; margin: 36px 0 26px; }
+  .seal { display: grid; place-items: center; width: 64px; height: 64px; border: 1.5px dashed var(--color-border-strong); border-radius: 50%; font-size: 0.6875rem; line-height: 1.3; color: var(--color-ink-muted); }
+  .operator p { margin: 0; font-size: 0.9375rem; }
+  .operator small { color: var(--color-ink-muted); }
+  .together { display: inline-flex; align-items: center; gap: 12px; margin-bottom: 26px; font-weight: 600; }
+  .together svg { color: var(--color-accent); }
+  .footer-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px 22px; font-size: 0.875rem; }
+  .footer-links a { text-decoration: none; color: var(--color-ink-muted); }
+  .footer-links a:hover { color: var(--color-ink); text-decoration: underline; }
+  .status-dot { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: #1e9e64; box-shadow: 0 0 0 0 rgb(30 158 100 / 50%); }
+  .js .status-dot { animation: live 2s infinite; }
+  @keyframes live { 70% { box-shadow: 0 0 0 7px rgb(30 158 100 / 0%); } }
+  .updated { margin-top: 18px; font-size: 0.875rem; color: var(--color-ink-muted); }
+
+  /* ===== Floating accessibility (as on bangladesh.gov.bd) ===== */
+  .a11y { position: fixed; right: 14px; top: 50%; z-index: 40; transform: translateY(-50%); }
+  .a11y-toggle { display: grid; place-items: center; width: 50px; height: 50px; border: 0; border-radius: 50%; background: var(--color-accent); color: #fff; box-shadow: var(--shadow-md); cursor: pointer; }
+  .a11y-panel { position: absolute; right: 60px; top: 50%; display: none; width: 236px; padding: 12px; border-radius: var(--radius-lg); background: var(--color-surface); box-shadow: var(--shadow-md); transform: translateY(-50%); }
+  .a11y-panel.open { display: grid; gap: 6px; animation: drop .2s ease-out; }
+  .a11y-panel strong { padding: 4px 6px 6px; font-size: 0.9375rem; }
+  .a11y-row { display: flex; gap: 6px; }
+  .a11y-panel button { flex: 1; padding: 8px 10px; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); font-size: 0.875rem; cursor: pointer; text-align: left; }
+  .a11y-panel button[aria-pressed="true"] { border-color: var(--color-accent); background: var(--color-accent-soft); color: var(--color-accent); font-weight: 600; }
+
+  /* ===== Sticky ask bar ===== */
+  .dock { position: fixed; left: 50%; bottom: 18px; z-index: 30; width: min(720px, calc(100% - 24px)); transform: translate(-50%, 140%); transition: transform .35s ease; }
+  .dock.show { transform: translate(-50%, 0); }
+  .dock form { display: flex; align-items: center; gap: 6px; padding: 8px 8px 8px 22px; border: 1px solid var(--color-border); border-radius: var(--radius-pill); background: rgb(255 255 255 / 95%); box-shadow: var(--shadow-md); backdrop-filter: blur(10px); }
+  .dock input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font-size: 1.0625rem; padding: 8px 0; }
+  .dock form:focus-within { box-shadow: var(--shadow-md), 0 0 0 3px var(--color-focus); }
+  .dock .send-button { width: 44px; height: 44px; }
+
+  .toast { position: fixed; left: 50%; top: 20px; z-index: 90; max-width: calc(100% - 32px); padding: 12px 20px; border-radius: var(--radius-pill); background: var(--color-ink); color: #fff; font-size: 0.9375rem; transform: translate(-50%, -180%); transition: transform .3s ease; }
+  .toast.show { transform: translate(-50%, 0); }
+
+  /* Motion off: OS setting or the accessibility panel's toggle */
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .js .reveal { opacity: 1; transform: none; }
+    .js .bd-map .link { stroke-dashoffset: 0; }
+  }
+  html.no-motion { scroll-behavior: auto; }
+  html.no-motion *, html.no-motion *::before, html.no-motion *::after { animation: none !important; transition: none !important; }
+  html.no-motion .reveal { opacity: 1 !important; transform: none !important; }
+  html.no-motion .bd-map .link { stroke-dashoffset: 0 !important; }
+
+  @media (max-width: 1000px) {
+    .service-grid, .trust-grid { grid-template-columns: repeat(2, 1fr); }
+    .roadmap, .hotlines { grid-template-columns: repeat(2, 1fr); }
+    .culture, .map-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 640px) {
+    body { font-size: 1rem; }
+    .gov-strip-row { justify-content: flex-start; }
+    .gov-strip time .bn-greg { display: none; }
+    .hero-card { margin: 0; border-radius: 0 0 0 0; }
+    .kantha { inset: 10px; border-radius: 20px; }
+    .alpona-corner { width: 120px; height: 120px; }
+    .hero-map { opacity: .55; height: 520px; top: 70px; }
+    .brand-tag { display: none; }
+    .brand-seal { width: 48px; height: 48px; }
+    .brand-divider { height: 30px; }
+    .pill-button { padding: 0 18px; }
+    .ask-form { padding: 8px 8px 8px 18px; margin-bottom: -30px; }
+    .ask-form .icon-button.attach { display: none; }
+    .send-button { width: 46px; height: 46px; }
+    .scene { margin: 0; border-radius: 0; }
+    .scene-caption { left: 12px; right: 12px; bottom: 12px; }
+    .scene-chip { font-size: 0.8125rem; }
+    .trust-grid, .service-grid, .roadmap { grid-template-columns: 1fr; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .hotlines { grid-template-columns: 1fr 1fr; }
+    .hotline { flex-direction: column; align-items: flex-start; gap: 8px; }
+    .a11y { top: auto; bottom: 86px; transform: none; }
+    .a11y-toggle { width: 44px; height: 44px; }
+    .a11y-panel { top: auto; bottom: 0; transform: none; right: 54px; }
+  }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">মূল বিষয়ে যান</a>
+
+<!-- Shared shapes: Bangladesh outline (Natural Earth 1:50m, public domain) and an alpona motif -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <path id="bd-outline" d="M63.7 301.3L64.0 295.1L63.6 289.3L58.9 273.7L55.8 265.7L56.2 263.1L55.9 262.0L54.5 251.7L52.5 245.4L51.5 238.6L56.2 229.0L54.3 227.4L48.9 226.1L43.9 224.5L42.7 222.0L44.9 212.5L42.3 208.7L38.5 205.0L37.3 203.5L36.1 201.5L34.4 196.7L37.7 186.7L42.4 175.0L43.2 170.6L44.0 162.9L44.4 159.9L43.8 157.0L38.9 153.7L30.2 152.3L24.1 149.5L20.4 145.2L17.4 143.5L13.6 144.8L8.8 143.1L4.8 138.8L1.4 133.7L1.8 131.3L2.7 128.1L9.1 114.7L11.4 114.3L16.9 116.9L19.0 116.9L22.6 111.6L27.6 96.6L34.8 96.7L41.0 97.2L45.3 97.9L49.5 97.4L53.9 96.2L56.3 94.3L57.7 91.9L57.2 89.9L51.8 87.0L49.7 84.9L48.2 78.9L46.6 76.7L36.0 76.3L30.4 73.6L27.4 71.1L22.0 62.9L15.3 56.9L8.9 55.4L6.5 53.5L5.1 50.4L5.9 45.9L7.8 41.8L9.1 37.2L14.2 31.2L20.2 25.9L22.9 22.3L26.7 18.5L27.1 16.5L26.5 14.1L23.4 11.8L21.3 11.1L21.0 9.6L22.4 5.7L25.3 5.2L31.4 8.7L37.6 14.5L41.2 19.6L41.4 23.7L43.8 24.3L46.2 24.5L50.2 26.3L54.3 25.8L57.0 26.8L58.8 26.4L59.5 24.1L57.5 20.6L56.0 18.2L57.7 15.7L59.6 15.2L61.7 15.9L64.6 18.1L66.8 22.6L67.1 29.6L71.9 36.0L78.1 40.5L83.0 42.6L88.9 44.1L93.9 42.6L96.4 38.2L95.3 34.2L96.1 30.7L98.1 28.7L101.2 28.8L103.6 31.7L110.4 46.8L109.0 53.6L110.6 72.1L108.8 84.2L109.1 86.9L109.9 88.9L111.1 89.7L113.1 89.7L121.4 92.0L128.4 94.5L136.3 96.9L147.8 98.7L154.8 98.1L158.3 98.0L165.4 98.5L184.1 97.6L199.5 97.3L205.8 99.1L210.8 99.7L228.0 98.5L245.4 97.9L254.7 101.8L265.0 108.1L270.7 112.8L271.8 115.5L271.1 117.8L269.2 119.0L265.7 119.1L257.6 116.0L256.2 116.9L256.3 123.2L256.1 124.2L254.3 129.9L249.5 142.5L248.5 148.2L247.5 149.7L246.2 150.5L242.4 150.7L239.4 151.6L238.2 153.7L236.2 158.0L234.9 162.3L233.0 163.6L228.6 161.3L225.8 161.6L222.3 162.6L218.8 165.1L216.4 168.2L213.6 169.2L205.5 168.6L204.0 169.0L203.0 171.2L202.1 174.0L195.8 180.5L193.4 190.9L191.5 197.6L191.8 202.9L197.1 216.6L200.9 234.4L202.3 236.2L203.5 236.8L204.1 236.4L204.0 232.7L204.2 228.2L206.0 227.2L208.2 228.1L210.3 232.0L212.7 239.1L215.3 241.9L219.3 242.7L223.9 241.0L227.3 237.8L228.6 234.3L227.7 227.5L227.5 222.3L229.6 217.5L237.4 210.2L238.6 208.0L238.1 201.8L238.1 196.0L241.0 195.6L245.0 196.5L250.0 193.7L251.6 193.6L253.7 196.7L257.3 196.1L259.9 208.8L262.6 219.9L262.6 225.3L263.0 236.7L264.3 246.0L266.2 248.1L268.4 253.1L270.5 258.9L272.1 262.1L273.2 272.7L274.6 280.3L276.3 304.3L277.2 308.9L277.7 311.4L277.7 333.3L278.3 342.7L280.2 350.4L280.6 353.3L278.7 355.7L276.8 356.1L275.0 352.4L270.9 349.6L264.9 346.5L262.4 344.5L259.3 345.3L255.0 349.9L253.2 354.2L254.0 360.2L255.4 366.1L258.4 369.5L258.6 373.2L259.7 378.1L261.2 382.5L262.0 387.3L261.0 387.4L257.4 381.2L254.1 374.6L245.7 362.0L243.0 339.4L242.8 328.3L237.1 315.2L233.3 297.0L231.7 292.3L233.7 286.5L234.1 284.3L233.0 284.8L230.0 287.8L226.2 280.5L223.7 274.1L213.8 260.7L211.0 254.7L210.8 248.9L206.6 254.7L200.8 258.8L194.9 265.0L190.9 266.8L178.5 268.0L171.3 259.7L160.9 239.6L159.6 235.1L160.9 223.3L158.5 212.1L158.5 206.2L157.8 202.2L155.9 203.1L155.2 205.8L155.6 210.0L154.8 213.5L145.9 212.8L137.5 211.2L144.9 217.1L152.8 218.4L157.0 223.7L157.5 227.8L157.2 232.5L153.1 235.7L149.4 237.8L150.1 242.2L154.6 247.6L149.1 249.1L147.6 252.7L147.5 257.7L150.3 262.2L151.4 265.5L150.7 268.5L153.4 271.8L157.3 278.6L158.5 283.5L156.9 290.4L154.7 293.0L151.1 295.6L142.7 304.2L138.6 314.1L135.1 318.7L130.8 319.5L129.1 317.5L125.5 314.9L125.4 310.1L126.5 306.3L133.9 297.1L129.9 298.3L125.3 300.9L118.4 305.9L116.2 299.8L114.8 294.0L114.7 287.0L120.3 276.6L114.0 281.8L112.3 288.3L113.0 296.0L112.2 301.4L109.8 308.5L106.4 312.8L101.0 315.5L98.6 319.7L95.0 322.8L94.9 316.7L93.8 308.5L89.9 289.2L89.0 293.4L91.0 305.3L90.9 313.1L88.0 319.3L82.0 325.9L77.5 326.8L74.8 325.8L70.7 321.7L66.3 315.9L65.5 306.5L63.7 301.3ZM215.5 282.2L212.7 284.1L210.0 282.4L206.7 276.0L208.3 267.8L209.4 266.7L211.1 269.3L213.4 275.0L215.0 279.3L215.5 282.2ZM168.3 301.5L157.7 303.9L152.4 303.1L162.4 285.8L162.1 278.0L160.5 271.7L155.4 266.6L155.1 263.0L152.8 258.0L151.6 252.2L157.3 250.3L161.9 253.7L162.6 255.5L163.5 260.3L165.8 265.2L173.8 275.4L173.6 281.6L171.5 296.9L168.3 301.5ZM239.3 340.0L235.6 340.3L233.8 338.3L234.7 335.6L233.7 326.7L236.8 325.8L238.3 325.8L239.2 328.4L240.0 333.2L239.3 340.0Z"/>
+    <!-- Government seal (demo recreation; colours sampled from bangladesh.gov.bd's header logo).
+         Replace with the official seal file before any real deployment. -->
+    <symbol id="gov-seal" viewBox="0 0 100 100">
+      <circle cx="50" cy="50" r="48.5" fill="#fff" stroke="#29a74a" stroke-width="2"/>
+      <circle cx="50" cy="50" r="45.6" fill="none" stroke="#29a74a" stroke-width=".6"/>
+      <path id="seal-top" d="M 13 50 A 37 37 0 0 1 87 50" fill="none"/>
+      <path id="seal-bottom" d="M 8.5 50 A 41.5 41.5 0 0 0 91.5 50" fill="none"/>
+      <text fill="#29a74a" font-family="'Noto Sans Bengali','Nirmala UI',sans-serif" font-size="9.6" font-weight="700" text-anchor="middle"><textPath href="#seal-top" startOffset="50%">গণপ্রজাতন্ত্রী বাংলাদেশ</textPath></text>
+      <text fill="#29a74a" font-family="'Noto Sans Bengali','Nirmala UI',sans-serif" font-size="9.6" font-weight="700" text-anchor="middle"><textPath href="#seal-bottom" startOffset="50%">সরকার</textPath></text>
+      <path fill="#ed1c24" d="M15 50.5l1.2 2.5 2.7.4-2 1.9.5 2.7-2.4-1.3-2.4 1.3.5-2.7-2-1.9 2.7-.4z"/>
+      <path fill="#ed1c24" d="M85 50.5l1.2 2.5 2.7.4-2 1.9.5 2.7-2.4-1.3-2.4 1.3.5-2.7-2-1.9 2.7-.4z"/>
+      <circle cx="50" cy="50" r="31" fill="#fff" stroke="#29a74a" stroke-width=".8"/>
+      <circle cx="50" cy="50" r="29.2" fill="#ed1c24"/>
+      <use href="#bd-outline" fill="#ffcb05" stroke="#e0a800" stroke-width="2" transform="translate(35.4 29.6) scale(.104)"/>
+    </symbol>
+    <g id="alpona">
+      <circle cx="50" cy="50" r="7" fill="currentColor"/>
+      <g fill="none" stroke="currentColor" stroke-width="2.2">
+        <circle cx="50" cy="50" r="14"/>
+        <path d="M50 36 C 44 26 44 18 50 10 C 56 18 56 26 50 36Z"/>
+        <path d="M50 64 C 44 74 44 82 50 90 C 56 82 56 74 50 64Z"/>
+        <path d="M36 50 C 26 44 18 44 10 50 C 18 56 26 56 36 50Z"/>
+        <path d="M64 50 C 74 44 82 44 90 50 C 82 56 74 56 64 50Z"/>
+        <path d="M40 40 C 30 36 26 30 24 24 C 30 26 36 30 40 40Z"/>
+        <path d="M60 40 C 70 36 74 30 76 24 C 70 26 64 30 60 40Z"/>
+        <path d="M40 60 C 30 64 26 70 24 76 C 30 74 36 70 40 60Z"/>
+        <path d="M60 60 C 70 64 74 70 76 76 C 70 74 64 70 60 60Z"/>
+        <circle cx="50" cy="50" r="46" stroke-dasharray="2 5"/>
+      </g>
+    </g>
+  </defs>
+</svg>
+
+<!-- Official-site strip (green, with today's date and Bangla calendar date, as on the national portal) -->
+<div class="gov-strip">
+  <div class="wrap gov-strip-row">
+    <div class="gov-strip-left">
+      <svg class="flag" viewBox="0 0 10 6" aria-hidden="true"><rect width="10" height="6" fill="#006a4e"/><circle cx="4.5" cy="3" r="2" fill="#f42a41"/></svg>
+      <span>গণপ্রজাতন্ত্রী বাংলাদেশ সরকারের দাপ্তরিক ওয়েবসাইট</span>
+      <button aria-controls="gov-banner-details" aria-expanded="false" id="banner-toggle" type="button">কীভাবে চিনবেন
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+    </div>
+    <div class="gov-strip-right">
+      <time id="today"><span class="bn-greg">শনিবার, ২৮ নভেম্বর ২০২৬ · </span><span>১৩ অগ্রহায়ণ ১৪৩৩</span></time>
+      <span class="demo-badge" title="উপস্থাপনার জন্য তৈরি নকশা-ডেমো; এটি কোনো চালু সরকারি সেবা নয়।">ডেমো</span>
+    </div>
+  </div>
+</div>
+<div class="gov-banner-details" id="gov-banner-details">
+  <div class="wrap">
+    <div class="item">
+      <span class="detail-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 21h18M4 10h16M5 10v8m4-8v8m6-8v8m4-8v8M12 3 2 8v2h20V8L12 3Z"/></svg></span>
+      <p style="margin:0"><strong>দাপ্তরিক ঠিকানা .gov.bd দিয়ে শেষ হয়</strong><span>সরকারি ওয়েবসাইটের ঠিকানার শেষে .gov.bd থাকে। অন্য ঠিকানায় ব্যক্তিগত তথ্য দেওয়ার আগে যাচাই করুন।</span></p>
+    </div>
+    <div class="item">
+      <span class="detail-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>
+      <p style="margin:0"><strong>নিরাপদ সংযোগ (https)</strong><span>ঠিকানার পাশে তালার চিহ্ন মানে তথ্য এনক্রিপ্ট করে পাঠানো হচ্ছে। শুধু নিরাপদ ওয়েবসাইটেই তথ্য দিন।</span></p>
+    </div>
+  </div>
+</div>
+
+<!-- Hero -->
+<section aria-labelledby="hero-title" class="hero-card">
+  <div class="kantha" aria-hidden="true"></div>
+  <svg class="alpona-corner tr" viewBox="0 0 100 100" aria-hidden="true"><use href="#alpona"/></svg>
+  <svg class="hero-map" viewBox="0 0 285 392" aria-hidden="true">
+    <use href="#bd-outline" class="outline"/>
+    <g>
+      <circle class="dot" cx="146" cy="188" r="3.2"/><circle class="pulse" cx="146" cy="188" r="6"/>
+      <circle class="dot" cx="229" cy="284" r="2.4"/><circle class="pulse" cx="229" cy="284" r="6" style="animation-delay:.4s"/>
+      <circle class="dot" cx="94" cy="253" r="2.4"/><circle class="pulse" cx="94" cy="253" r="6" style="animation-delay:.8s"/>
+      <circle class="dot" cx="36" cy="151" r="2.4"/><circle class="pulse" cx="36" cy="151" r="6" style="animation-delay:1.2s"/>
+      <circle class="dot" cx="234" cy="116" r="2.4"/><circle class="pulse" cx="234" cy="116" r="6" style="animation-delay:1.6s"/>
+      <circle class="dot" cx="142" cy="261" r="2.4"/><circle class="pulse" cx="142" cy="261" r="6" style="animation-delay:2s"/>
+      <circle class="dot" cx="76" cy="60" r="2.4"/><circle class="pulse" cx="76" cy="60" r="6" style="animation-delay:2.4s"/>
+      <circle class="dot" cx="146" cy="126" r="2.4"/><circle class="pulse" cx="146" cy="126" r="6" style="animation-delay:2.8s"/>
+    </g>
+  </svg>
+  <div class="wrap">
+    <header class="site-header">
+      <a aria-label="GovAI — হোম" class="brand" href="#">
+        <svg class="brand-seal" viewBox="0 0 100 100" role="img" aria-label="গণপ্রজাতন্ত্রী বাংলাদেশ সরকারের প্রতীক"><use href="#gov-seal"/></svg>
+        <span class="brand-divider" aria-hidden="true"></span>
+        <span><span class="brand-name">GovAI</span><span class="brand-tag">বাংলাদেশ সরকারের সেবা সহায়ক</span></span>
+      </a>
+      <div class="menu-wrap">
+        <button aria-controls="menu-panel" aria-expanded="false" class="pill-button" id="menu-toggle" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>মেনু
+        </button>
+        <nav aria-label="প্রধান মেনু" class="menu-panel" id="menu-panel">
+          <a href="#services">জনপ্রিয় সেবা</a>
+          <a href="#country">সারা দেশের সেবা</a>
+          <a href="#how">কেন GovAI</a>
+          <a href="#hotlines">জরুরি হেল্পলাইন</a>
+          <a href="#soon">শিগগিরই আসছে</a>
+          <a href="#culture">বাংলাদেশ পরিচিতি</a>
+        </nav>
+      </div>
+    </header>
+
+    <div class="hero-copy">
+      <p class="eyebrow"><span class="eyebrow-dot"></span>নাগরিক সেবার তথ্য, এক ঠিকানায়</p>
+      <h1 id="hero-title"><span class="word">হ্যালো,</span> <span class="word">বাংলাদেশ</span></h1>
+      <svg class="stitch" viewBox="0 0 460 14" preserveAspectRatio="none" aria-hidden="true"><path d="M4 8 Q 115 2 230 8 T 456 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+      <p class="hero-sub">সরকারি সেবার যেকোনো প্রয়োজনে — এখান থেকেই শুরু করুন।</p>
+    </div>
+  </div>
+
+  <div id="main">
+    <form aria-label="প্রশ্ন করুন" class="ask-form" id="ask-form">
+      <div class="ask-field">
+        <label class="visually-hidden" for="ask-input">আপনার কী দরকার, লিখুন</label>
+        <textarea id="ask-input" rows="1" maxlength="4000" autocomplete="off"></textarea>
+        <span aria-hidden="true" class="ask-placeholder" id="ask-placeholder">যেমন ‘জাতীয় পরিচয়পত্রে নামের বানান কীভাবে সংশোধন করব?’</span>
+      </div>
+      <button aria-label="ফাইল যুক্ত করুন" class="icon-button attach" type="button">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m21 11-8.5 8.5a5 5 0 0 1-7-7l9-9a3.3 3.3 0 0 1 4.7 4.7l-9 9a1.7 1.7 0 0 1-2.4-2.4l8.3-8.3"/></svg>
+      </button>
+      <button aria-label="কথা বলে প্রশ্ন করুন" class="icon-button" type="button">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+      </button>
+      <button aria-label="প্রশ্ন পাঠান" class="send-button" type="submit">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+      </button>
+    </form>
+
+    <div class="scene" role="img" aria-label="উদীয়মান সূর্য, ধানক্ষেত, পথে রিকশা, নদীতে পালতোলা নৌকা ও শাপলা, আর পতপত করে ওড়া জাতীয় পতাকার চিত্র">
+      <svg viewBox="0 0 1200 470" preserveAspectRatio="xMidYMid slice" aria-hidden="true" id="scene-svg">
+        <defs>
+          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7f1e4"/><stop offset="1" stop-color="#e8efe4"/></linearGradient>
+          <linearGradient id="river" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe1df"/><stop offset="1" stop-color="#b3cecd"/></linearGradient>
+          <clipPath id="scene-clip"><rect width="1200" height="470"/></clipPath>
+        </defs>
+        <g clip-path="url(#scene-clip)">
+          <rect width="1200" height="470" fill="url(#sky)"/>
+          <g class="sun"><circle cx="760" cy="208" r="74" fill="#f42a41" opacity=".85"/></g>
+          <g class="birds" fill="none" stroke="#3a4a40" stroke-width="2" stroke-linecap="round">
+            <path d="M0 80 q 8 -8 16 0 q 8 -8 16 0"/><path d="M40 60 q 6 -6 12 0 q 6 -6 12 0"/><path d="M28 104 q 6 -6 12 0 q 6 -6 12 0"/>
+          </g>
+          <path d="M0 226 C 90 201 150 211 220 196 C 300 182 340 206 420 194 C 520 178 560 210 650 200 C 760 188 820 212 910 196 C 1010 180 1090 206 1200 192 V 256 H 0 Z" fill="#5d8a63" opacity=".55"/>
+          <g fill="#2f5e3d" opacity=".8">
+            <ellipse cx="90" cy="222" rx="46" ry="26"/><ellipse cx="150" cy="218" rx="34" ry="22"/>
+            <g class="sway"><rect x="300" y="164" width="4" height="60"/><path d="M302 164 c-28 4 -36 14 -40 22 c16 -10 28 -12 40 -14 c12 2 24 4 40 14 c-4 -8 -12 -18 -40 -22Z"/></g>
+            <ellipse cx="980" cy="220" rx="52" ry="28"/><ellipse cx="1050" cy="216" rx="36" ry="22"/>
+            <g class="sway"><rect x="1120" y="168" width="4" height="56"/><path d="M1122 168 c-26 4 -34 13 -38 21 c15 -9 26 -11 38 -13 c11 2 22 4 38 13 c-4 -8 -12 -17 -38 -21Z"/></g>
+          </g>
+          <!-- national flag on a pole, waving -->
+          <g transform="translate(470 120)">
+            <rect x="0" y="0" width="3.5" height="112" fill="#5b4a3a"/>
+            <path id="flag-cloth" fill="#006a4e" d="M3.5 4 C 20 0 40 8 60 4 C 76 1 86 4 96 6 L 96 62 C 86 60 76 57 60 60 C 40 64 20 56 3.5 60 Z">
+              <animate attributeName="d" dur="3s" repeatCount="indefinite" values="M3.5 4 C 20 0 40 8 60 4 C 76 1 86 4 96 6 L 96 62 C 86 60 76 57 60 60 C 40 64 20 56 3.5 60 Z;M3.5 4 C 20 8 40 0 60 6 C 76 10 86 6 96 2 L 96 58 C 86 62 76 66 60 62 C 40 56 20 64 3.5 60 Z;M3.5 4 C 20 0 40 8 60 4 C 76 1 86 4 96 6 L 96 62 C 86 60 76 57 60 60 C 40 64 20 56 3.5 60 Z"/>
+            </path>
+            <circle cx="46" cy="32" r="17" fill="#f42a41">
+              <animate attributeName="cy" dur="3s" repeatCount="indefinite" values="32;33.5;32"/>
+            </circle>
+          </g>
+          <rect y="234" width="1200" height="236" fill="#a9c48f"/>
+          <g stroke="#8fb174" stroke-width="3" opacity=".8"><path d="M0 254 H1200"/><path d="M0 272 H1200"/></g>
+          <!-- village road with rickshaw -->
+          <rect y="286" width="1200" height="26" fill="#dcc9a2"/>
+          <path d="M0 299 H1200" stroke="#cbb68b" stroke-width="2" stroke-dasharray="14 12"/>
+          <g class="rickshaw">
+            <g transform="translate(0 246)">
+              <g class="wheel"><circle cx="20" cy="50" r="15" fill="none" stroke="#2b2b2b" stroke-width="3"/><path d="M20 35 V65 M5 50 H35 M9 39 L31 61 M31 39 L9 61" stroke="#2b2b2b" stroke-width="1.2"/></g>
+              <g class="wheel"><circle cx="86" cy="50" r="15" fill="none" stroke="#2b2b2b" stroke-width="3"/><path d="M86 35 V65 M71 50 H101 M75 39 L97 61 M97 39 L75 61" stroke="#2b2b2b" stroke-width="1.2"/></g>
+              <path d="M20 50 L52 30 L86 50" fill="none" stroke="#2b2b2b" stroke-width="3"/>
+              <rect x="40" y="18" width="36" height="12" rx="3" fill="#1f7a5c"/>
+              <path d="M38 18 C 40 -8 76 -10 80 18 Z" fill="#f42a41"/>
+              <path d="M44 12 C 48 -2 70 -3 74 12" fill="none" stroke="#ffd23f" stroke-width="3"/>
+              <path d="M48 6 C 52 0 66 0 70 6" fill="none" stroke="#2b6cd4" stroke-width="2.5"/>
+              <circle cx="12" cy="0" r="6" fill="#4a3424"/>
+              <path d="M12 6 L 16 26 L 20 50 M14 14 L 26 20" stroke="#4a3424" stroke-width="4" stroke-linecap="round" fill="none"/>
+            </g>
+          </g>
+          <path d="M0 330 C 220 300 420 350 640 326 C 860 302 1020 344 1200 320 V 470 H 0 Z" fill="url(#river)"/>
+          <g stroke="#ffffff" stroke-width="2" opacity=".55" fill="none">
+            <path class="ripple" d="M120 374 h80"/><path class="ripple" d="M420 404 h120" style="animation-delay:-1s"/><path class="ripple" d="M820 384 h90" style="animation-delay:-2s"/><path class="ripple" d="M980 428 h110" style="animation-delay:-3s"/>
+          </g>
+          <g class="boat" transform="translate(560 356)">
+            <g class="bob">
+              <path d="M-70 18 C -40 34 40 34 70 18 C 50 22 -50 22 -70 18Z" fill="#3b2a1c"/>
+              <path d="M-46 20 C -30 6 30 6 46 20" fill="#6b4a2f"/>
+              <rect x="-1.5" y="-62" width="3" height="76" fill="#3b2a1c"/>
+              <path d="M2 -60 C 34 -40 40 -8 34 10 L 2 10 Z" fill="#f2e6cf" stroke="#d8c7a6" stroke-width="1.5"/>
+            </g>
+          </g>
+          <!-- shapla (water lily, national flower) -->
+          <g transform="translate(210 412)"><g class="shapla"><ellipse cx="0" cy="8" rx="22" ry="6" fill="#4f8a5a"/><path d="M0 4 C -6 -6 -4 -14 0 -18 C 4 -14 6 -6 0 4Z M0 4 C -12 -2 -16 -8 -16 -12 C -10 -10 -4 -6 0 4Z M0 4 C 12 -2 16 -8 16 -12 C 10 -10 4 -6 0 4Z" fill="#f4b6c4" stroke="#e48aa0" stroke-width="1"/></g></g>
+          <g transform="translate(1010 396)"><g class="shapla"><ellipse cx="0" cy="8" rx="20" ry="5.5" fill="#4f8a5a"/><path d="M0 4 C -6 -6 -4 -14 0 -18 C 4 -14 6 -6 0 4Z M0 4 C -12 -2 -16 -8 -16 -12 C -10 -10 -4 -6 0 4Z M0 4 C 12 -2 16 -8 16 -12 C 10 -10 4 -6 0 4Z" fill="#ffffff" stroke="#e48aa0" stroke-width="1"/></g></g>
+          <g transform="translate(330 444) scale(.8)"><g class="shapla"><ellipse cx="0" cy="8" rx="20" ry="5.5" fill="#4f8a5a"/><path d="M0 4 C -6 -6 -4 -14 0 -18 C 4 -14 6 -6 0 4Z M0 4 C -12 -2 -16 -8 -16 -12 C -10 -10 -4 -6 0 4Z M0 4 C 12 -2 16 -8 16 -12 C 10 -10 4 -6 0 4Z" fill="#f4b6c4" stroke="#e48aa0" stroke-width="1"/></g></g>
+          <path d="M0 470 V 432 C 200 422 400 452 600 440 C 800 428 1000 456 1200 442 V 470 Z" fill="#9bb986" opacity=".7"/>
+        </g>
+      </svg>
+      <div class="scene-caption">
+        <span class="scene-chip"><b id="scene-count">উদাহরণ ১/৮</b> · <span id="scene-topic">জাতীয় পরিচয়পত্র</span></span>
+        <button class="pause-button" id="pause-button" type="button" aria-pressed="false">
+          <svg id="pause-icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+          <span id="pause-label">উদাহরণ থামান</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap quick">
+  <p class="quick-label">সবচেয়ে বেশি খোঁজা হয়</p>
+  <div class="chips" id="chips">
+    <button class="chip" type="button">জাতীয় পরিচয়পত্র</button>
+    <button class="chip" type="button">জন্ম নিবন্ধন</button>
+    <button class="chip" type="button">ই-পাসপোর্ট</button>
+    <button class="chip" type="button">ভূমি সেবা</button>
+    <button class="chip" type="button">ড্রাইভিং লাইসেন্স</button>
+    <button class="chip" type="button">শিক্ষাবৃত্তি</button>
+    <button class="chip" type="button">বয়স্ক ভাতা</button>
+    <button class="chip" type="button">কৃষি পরামর্শ</button>
+  </div>
+</div>
+
+<section aria-label="আমাদের অঙ্গীকার" class="wrap promise reveal">
+  <p>GovAI <mark>শুধু দাপ্তরিক সরকারি সূত্র</mark> থেকে সহজ বাংলায় উত্তর খুঁজে দেয়। এটি বিনামূল্যে, এতে কোনো বিজ্ঞাপন নেই, আর আপনার গোপনীয়তা সুরক্ষিত থাকে।</p>
+</section>
+
+<svg class="kantha-rule wrap" viewBox="0 0 1200 12" preserveAspectRatio="none" aria-hidden="true"><path d="M0 6 H1200" stroke="currentColor" stroke-width="2" stroke-dasharray="10 8"/><path d="M0 1 H1200 M0 11 H1200" stroke="currentColor" stroke-width="1" stroke-dasharray="2 16" opacity=".6"/></svg>
+
+<!-- Map + numbers -->
+<section aria-labelledby="country-title" class="band" id="country">
+  <div class="wrap map-grid">
+    <svg class="bd-map reveal" id="bd-map" viewBox="-14 -14 330 420" role="group" aria-label="বাংলাদেশের মানচিত্রে আটটি বিভাগ">
+      <use href="#bd-outline" class="land"/>
+      <use href="#bd-outline" class="stitch-line" transform="translate(142.5 196) scale(.94) translate(-142.5 -196)"/>
+      <g>
+        <path class="link" d="M146 188 Q 196 230 229 284"/>
+        <path class="link" d="M146 188 Q 110 214 94 253"/>
+        <path class="link" d="M146 188 Q 80 160 36 151"/>
+        <path class="link" d="M146 188 Q 200 140 234 116"/>
+        <path class="link" d="M146 188 Q 136 226 142 261"/>
+        <path class="link" d="M146 188 Q 100 120 76 60"/>
+        <path class="link" d="M146 188 Q 156 156 146 126"/>
+      </g>
+      <g class="city capital" tabindex="0" role="button" data-division="ঢাকা"><circle class="halo" cx="146" cy="188" r="9"/><circle class="core" cx="146" cy="188" r="6"/><text x="156" y="192">ঢাকা</text></g>
+      <g class="city" tabindex="0" role="button" data-division="চট্টগ্রাম"><circle class="halo" cx="229" cy="284" r="8"/><circle class="core" cx="229" cy="284" r="5"/><text x="238" y="288">চট্টগ্রাম</text></g>
+      <g class="city" tabindex="0" role="button" data-division="খুলনা"><circle class="halo" cx="94" cy="253" r="8"/><circle class="core" cx="94" cy="253" r="5"/><text x="56" y="245">খুলনা</text></g>
+      <g class="city" tabindex="0" role="button" data-division="রাজশাহী"><circle class="halo" cx="36" cy="151" r="8"/><circle class="core" cx="36" cy="151" r="5"/><text x="12" y="140">রাজশাহী</text></g>
+      <g class="city" tabindex="0" role="button" data-division="সিলেট"><circle class="halo" cx="234" cy="116" r="8"/><circle class="core" cx="234" cy="116" r="5"/><text x="226" y="140">সিলেট</text></g>
+      <g class="city" tabindex="0" role="button" data-division="বরিশাল"><circle class="halo" cx="142" cy="261" r="8"/><circle class="core" cx="142" cy="261" r="5"/><text x="152" y="265">বরিশাল</text></g>
+      <g class="city" tabindex="0" role="button" data-division="রংপুর"><circle class="halo" cx="76" cy="60" r="8"/><circle class="core" cx="76" cy="60" r="5"/><text x="86" y="64">রংপুর</text></g>
+      <g class="city" tabindex="0" role="button" data-division="ময়মনসিংহ"><circle class="halo" cx="146" cy="126" r="8"/><circle class="core" cx="146" cy="126" r="5"/><text x="156" y="130">ময়মনসিংহ</text></g>
+    </svg>
+    <div class="map-copy">
+      <p class="eyebrow reveal"><span class="eyebrow-dot"></span>৮ বিভাগ · ৬৪ জেলা</p>
+      <h2 class="reveal d1" id="country-title">টেকনাফ থেকে তেঁতুলিয়া — সবার জন্য এক সেবা-ঠিকানা</h2>
+      <p class="lead reveal d2">মন্ত্রণালয় থেকে ইউনিয়ন পরিষদ পর্যন্ত সরকারি দপ্তরের সেবা খুঁজে নিন। মানচিত্রে আপনার বিভাগ বেছে নিলে সেখানকার সেবা ও দপ্তর দেখাবে।</p>
+      <div class="stats reveal d3">
+        <div class="stat"><b data-count="57">০</b><span>মন্ত্রণালয় ও বিভাগ</span></div>
+        <div class="stat"><b data-count="72">০</b><span>অধিদপ্তর</span></div>
+        <div class="stat"><b data-count="8">০</b><span>বিভাগ</span></div>
+        <div class="stat"><b data-count="64">০</b><span>জেলা</span></div>
+        <div class="stat"><b data-count="502">০</b><span>উপজেলা</span></div>
+        <div class="stat"><b data-count="4568">০</b><span>ইউনিয়ন</span></div>
+      </div>
+      <p class="source-note">সংখ্যার সূত্র: বাংলাদেশ জাতীয় তথ্য বাতায়ন (নভেম্বর ২০২৬)</p>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="how-title" class="band band-muted" id="how">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <h2 id="how-title">কেন GovAI</h2>
+      <p>নাগরিককে যেন এক দপ্তর থেকে আরেক দপ্তরে ঘুরতে না হয় — সহজে সঠিক তথ্য আর পরবর্তী ধাপ জানা যায়।</p>
+    </div>
+    <div class="trust-grid">
+      <article class="trust-item reveal">
+        <div class="tile tile-green">
+          <svg class="pattern" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g class="slow-spin" opacity=".16"><use href="#alpona" transform="translate(50 0) scale(3)"/></g></svg>
+          <span class="tile-badge"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><circle cx="12" cy="16" r="1.2" fill="currentColor"/></svg></span>
+        </div>
+        <div>
+          <h3>আপনার তথ্য, আপনার কাছেই।</h3>
+          <p>সাধারণ প্রশ্নের জন্য নাম, এনআইডি নম্বর বা পাসওয়ার্ড লাগে না। পাতা বন্ধ করলেই কথোপকথন মুছে যায়।</p>
+          <a class="text-link" href="#">গোপনীয়তা নীতি →</a>
+        </div>
+      </article>
+      <article class="trust-item reveal d1">
+        <div class="tile tile-sand">
+          <svg class="pattern" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width="1.5"><path d="M0 50 Q 50 30 100 50 T 200 50 T 300 50 T 400 50"/><path d="M0 250 Q 50 230 100 250 T 200 250 T 300 250 T 400 250"/><path d="M0 60 Q 50 40 100 60 T 200 60 T 300 60 T 400 60" stroke-dasharray="3 6"/></g></svg>
+          <span class="tile-badge"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></svg></span>
+        </div>
+        <div>
+          <h3>স্পষ্ট উত্তর, দাপ্তরিক সূত্র।</h3>
+          <p>প্রতিটি উত্তরের সঙ্গে সংশ্লিষ্ট সরকারি পোর্টালের লিংক থাকে, যাতে গুরুত্বপূর্ণ তথ্য নিজে মিলিয়ে নিতে পারেন।</p>
+          <a class="text-link" href="#">সূত্র সম্পর্কে জানুন →</a>
+        </div>
+      </article>
+      <article class="trust-item reveal d2">
+        <div class="tile tile-mint">
+          <svg class="pattern" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-opacity=".18" stroke-width="1.5" stroke-dasharray="4 6"><rect x="30" y="24" width="340" height="252" rx="22"/><rect x="56" y="46" width="288" height="208" rx="16"/></g></svg>
+          <span class="tile-badge"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/></svg></span>
+        </div>
+        <div>
+          <h3>কোনো অ্যাপ নামাতে হবে না।</h3>
+          <p>মোবাইল, ট্যাবলেট বা কম্পিউটারের ব্রাউজারেই চলে — কম গতির ইন্টারনেটেও হালকা ও দ্রুত।</p>
+          <a class="text-link" href="#ask-input">এখনই প্রশ্ন করুন →</a>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="services-title" class="band" id="services">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <h2 id="services-title">জনপ্রিয় সেবা</h2>
+      <p>প্রতিটি সেবার দাপ্তরিক পোর্টালে সরাসরি যান, অথবা GovAI-কে জিজ্ঞেস করে আবেদনের ধাপগুলো বুঝে নিন।</p>
+    </div>
+    <div class="service-grid">
+      <a class="service-card reveal" href="#"><div class="service-top"><span class="service-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="12" r="2.5"/><path d="M14 10h4M14 14h3"/></svg></span><span class="service-cat">পরিচয় ও নাগরিকত্ব</span></div><strong>জাতীয় পরিচয়পত্র (এনআইডি)</strong><span class="desc">নিবন্ধন, তথ্য সংশোধন ও হারানো কার্ডের অনুলিপি।</span><span class="service-meta">services.nidw.gov.bd ↗</span></a>
+      <a class="service-card reveal d1" href="#"><div class="service-top"><span class="service-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h4"/></svg></span><span class="service-cat">জন্ম ও মৃত্যু নিবন্ধন</span></div><strong>জন্ম নিবন্ধন</strong><span class="desc">নতুন নিবন্ধন, সংশোধন ও সনদ যাচাই।</span><span class="service-meta">bdris.gov.bd ↗</span></a>
+      <a class="service-card reveal d2" href="#"><div class="service-top"><span class="service-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><circle cx="12" cy="10" r="3.5"/><path d="M9 17h6"/></svg></span><span class="service-cat">পরিচয় ও ভ্রমণ</span></div><strong>ই-পাসপোর্ট</strong><span class="desc">নতুন আবেদন, নবায়ন ও আবেদনের অবস্থা।</span><span class="service-meta">epassport.gov.bd ↗</span></a>
+      <a class="service-card reveal" href="#"><div class="service-top"><span class="service-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 20h18M5 20V9l7-5 7 5v11"/><path d="M10 20v-6h4v6"/></svg></span><span class="service-cat">ভূমি সেবা</span></div><strong>নামজারি ও ভূমি উন্নয়ন কর</strong><span class="desc">অনলাইনে নামজারি আবেদন ও খাজনা পরিশোধ।</span><span class="service-meta">mutation.land.gov.bd ↗</span></a>
+      <a class="service-card reveal d1" href="#"><div class="service-top"><span class="service-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 16l1.5-5a2 2 0 0 1 2-1.5h7a2 2 0 0 1 2 1.5L19 16"/><rect x="3" y="16" width="18" height="4" rx="1"/><circle cx="7" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/></svg></span><span class="service-cat">যানবাহন ও লাইসেন্স</span></div><strong>ড্রাইভিং লাইসেন্স</strong><span class="desc">লার্নার, স্মার্ট কার্ড লাইসেন্স ও নবায়ন।</span><span class="service-meta">bsp.brta.gov.bd ↗</span></a>
+      <a class="service-card reveal d2" href="#"><div class="service-top"><span class="service-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 3a4 4 0 0 1 4 4c0 3-4 6-4 6S8 10 8 7a4 4 0 0 1 4-4Z"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg></span><span class="service-cat">সামাজিক সুরক্ষা</span></div><strong>সর্বজনীন পেনশন</strong><span class="desc">নিবন্ধন, চাঁদা পরিশোধ ও স্কিম বাছাই।</span><span class="service-meta">upension.gov.bd ↗</span></a>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="hotlines-title" class="band band-muted" id="hotlines">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <h2 id="hotlines-title">জরুরি প্রয়োজনে ফোন করুন</h2>
+      <p>সরকারি হেল্পলাইন নম্বর — মোবাইল থেকে চাপ দিলেই কল হবে।</p>
+    </div>
+    <div class="hotlines">
+      <a class="hotline urgent reveal" href="tel:999"><span class="hotline-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2Z"/></svg></span><span><b>৯৯৯</b><span>জাতীয় জরুরি সেবা</span></span></a>
+      <a class="hotline reveal d1" href="tel:333"><span class="hotline-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg></span><span><b>৩৩৩</b><span>সরকারি তথ্য ও সেবা</span></span></a>
+      <a class="hotline reveal d2" href="tel:109"><span class="hotline-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/></svg></span><span><b>১০৯</b><span>নারী ও শিশু নির্যাতন প্রতিরোধ</span></span></a>
+      <a class="hotline reveal d3" href="tel:102"><span class="hotline-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4 1-6 1-9Z"/></svg></span><span><b>১০২</b><span>ফায়ার সার্ভিস হটলাইন</span></span></a>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="soon-title" class="band" id="soon">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <h2 id="soon-title">শিগগিরই আসছে</h2>
+      <p>শুধু তথ্য নয় — ধাপে ধাপে আবেদন, অগ্রগতি দেখা আর প্রয়োজনীয় নথি গুছিয়ে রাখার সুবিধা।</p>
+    </div>
+    <div class="roadmap">
+      <article class="road-card reveal"><div class="mock" aria-hidden="true"><div class="mock-line accent"></div><div class="mock-line short"></div><div class="mock-steps"><i class="on"></i><i class="on"></i><i></i></div></div><span class="soon">শিগগিরই</span><h3>আবেদন ও অগ্রগতি ট্র্যাকিং</h3><p>এক জায়গা থেকে আবেদন করে দেখুন কোন ধাপে আছে।</p></article>
+      <article class="road-card reveal d1"><div class="mock" aria-hidden="true"><div class="mock-line"></div><div class="mock-line short"></div><div class="mock-line accent"></div></div><span class="soon">শিগগিরই</span><h3>ডিজিটাল নথি সংরক্ষণ</h3><p>সনদ ও প্রয়োজনীয় কাগজপত্র নিরাপদে গুছিয়ে রাখুন।</p></article>
+      <article class="road-card reveal d2"><div class="mock" aria-hidden="true"><div class="mock-line accent"></div><div class="mock-line"></div><div class="mock-line short"></div></div><span class="soon">শিগগিরই</span><h3>বিজ্ঞপ্তি ও সময়সীমার স্মরণ</h3><p>আবেদনের শেষ তারিখ ও নতুন সরকারি বিজ্ঞপ্তি জানুন।</p></article>
+      <article class="road-card reveal d3"><div class="mock" aria-hidden="true"><div class="mock-line short"></div><div class="mock-line accent"></div><div class="mock-line"></div></div><span class="soon">শিগগিরই</span><h3>কাছের ডিজিটাল সেন্টার</h3><p>সরাসরি সহায়তার জন্য নিকটস্থ ইউনিয়ন ডিজিটাল সেন্টার খুঁজুন।</p></article>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="culture-title" class="band band-muted" id="culture">
+  <div class="wrap culture">
+    <div class="reveal">
+      <p class="eyebrow"><span class="eyebrow-dot"></span>বাংলাদেশ পরিচিতি</p>
+      <h2 id="culture-title">ষড়ঋতুর দেশকে নতুন করে দেখুন</h2>
+      <p>সৈকত, পাহাড়, বন, হাওর আর ঐতিহাসিক স্থানের বাছাই করা গাইড — মানচিত্রে জায়গা খুঁজুন, যাতায়াতের ধারণা নিন।</p>
+      <div class="seasons" id="seasons" aria-label="ছয় ঋতু">
+        <span class="season">গ্রীষ্ম</span><span class="season">বর্ষা</span><span class="season">শরৎ</span><span class="season">হেমন্ত</span><span class="season">শীত</span><span class="season">বসন্ত</span>
+      </div>
+      <a class="outline-button" href="#">ভ্রমণ গাইড দেখুন →</a>
+    </div>
+    <div class="place-grid">
+      <a class="place reveal" href="#">
+        <svg viewBox="0 0 200 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="200" height="160" fill="#8cc3d1"/><circle cx="150" cy="40" r="18" fill="#ffd27a"/><path d="M0 92 Q 50 82 100 92 T 200 92 V160 H0Z" fill="#3f8aa3"/><path d="M0 104 Q 50 96 100 104 T 200 104" stroke="#fff" stroke-width="2" fill="none" opacity=".6"/><path d="M0 130 Q 80 116 200 128 V160 H0Z" fill="#e9d7ae"/></svg>
+        <strong>কক্সবাজার</strong><small>সমুদ্র ও উপকূল</small></a>
+      <a class="place reveal d1" href="#">
+        <svg viewBox="0 0 200 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="200" height="160" fill="#c9dfe6"/><path d="M0 100 L 40 60 L 80 96 L 130 44 L 200 104 V160 H0Z" fill="#6f9d75"/><path d="M0 120 L 60 84 L 110 116 L 160 80 L 200 110 V160 H0Z" fill="#3e6b45"/><path d="M0 92 Q 100 80 200 96" stroke="#fff" stroke-width="10" opacity=".55" fill="none"/></svg>
+        <strong>সাজেক</strong><small>পাহাড় ও মেঘ</small></a>
+      <a class="place reveal d2" href="#">
+        <svg viewBox="0 0 200 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="200" height="160" fill="#a8c4a2"/><g fill="#24492f"><ellipse cx="30" cy="70" rx="40" ry="34"/><ellipse cx="100" cy="60" rx="44" ry="38"/><ellipse cx="170" cy="72" rx="40" ry="34"/></g><path d="M0 112 Q 100 100 200 114 V160 H0Z" fill="#5f8f86"/><g stroke="#1a3424" stroke-width="2"><path d="M40 104 v14 M46 104 l4 14 M120 102 v14 M126 102 l4 14"/></g><path d="M120 120 q 8 -10 16 -2 q 8 6 18 -4" stroke="#e0a24a" stroke-width="4" fill="none" stroke-linecap="round"/></svg>
+        <strong>সুন্দরবন</strong><small>ম্যানগ্রোভ বন</small></a>
+      <a class="place reveal d3" href="#">
+        <svg viewBox="0 0 200 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="200" height="160" fill="#efd9b4"/><path d="M40 120 L 60 84 H 140 L 160 120Z" fill="#b8693f"/><path d="M60 84 L 76 56 H 124 L 140 84Z" fill="#a35a33"/><path d="M76 56 L 92 32 H 108 L 124 56Z" fill="#8e4c2a"/><g fill="#7b3f22" opacity=".5"><rect x="70" y="96" width="8" height="12"/><rect x="96" y="96" width="8" height="12"/><rect x="122" y="96" width="8" height="12"/></g><rect y="120" width="200" height="40" fill="#9bb986"/></svg>
+        <strong>পাহাড়পুর</strong><small>ঐতিহ্য ও প্রত্নতত্ত্ব</small></a>
+    </div>
+  </div>
+</section>
+
+<footer id="footer">
+  <svg class="kantha-rule wrap" viewBox="0 0 1200 12" preserveAspectRatio="none" aria-hidden="true"><path d="M0 6 H1200" stroke="currentColor" stroke-width="2" stroke-dasharray="10 8"/><path d="M0 1 H1200 M0 11 H1200" stroke="currentColor" stroke-width="1" stroke-dasharray="2 16" opacity=".6"/></svg>
+  <div class="wrap">
+    <div class="footer-word reveal" aria-hidden="true">GovAI<span>.</span></div>
+    <div class="operator">
+      <span class="seal-lockup"><svg viewBox="0 0 100 100" role="img" aria-label="গণপ্রজাতন্ত্রী বাংলাদেশ সরকারের প্রতীক"><use href="#gov-seal"/></svg></span>
+      <p>পরিকল্পনা ও বাস্তবায়ন: <strong>[সংশ্লিষ্ট মন্ত্রণালয় / বিভাগের নাম]</strong></p>
+      <small>গণপ্রজাতন্ত্রী বাংলাদেশ সরকার</small>
+    </div>
+    <div class="together">
+      <svg width="24" height="24" viewBox="0 0 100 100" aria-hidden="true"><use href="#alpona"/></svg>
+      সব দপ্তর, নাগরিকের পাশে একসাথে
+    </div>
+    <nav aria-label="ফুটার লিংক" class="footer-links">
+      <a href="#">গোপনীয়তা নীতি</a>
+      <a href="#">ব্যবহারের শর্তাবলি</a>
+      <a href="#">প্রবেশযোগ্যতা</a>
+      <a href="#">মতামত দিন</a>
+      <a href="#"><span class="status-dot" aria-hidden="true"></span>সেবা চালু আছে</a>
+    </nav>
+    <p class="updated">সাইটটি সর্বশেষ হালনাগাদ করা হয়েছে: <span id="updated">শনিবার, ২৮ নভেম্বর ২০২৬</span></p>
+  </div>
+</footer>
+
+<!-- Floating accessibility menu -->
+<div class="a11y">
+  <button aria-controls="a11y-panel" aria-expanded="false" aria-label="প্রবেশযোগ্যতা মেনু" class="a11y-toggle" id="a11y-toggle" type="button">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="4.5" r="1.8" fill="currentColor"/><path d="M5 8.5c2.3.8 4.6 1.2 7 1.2s4.7-.4 7-1.2M12 9.7V15m0 0-3 6m3-6 3 6"/></svg>
+  </button>
+  <div class="a11y-panel" id="a11y-panel" role="group" aria-label="প্রবেশযোগ্যতা">
+    <strong>দেখার সুবিধা</strong>
+    <div class="a11y-row">
+      <button type="button" data-size="-1" aria-label="লেখা ছোট করুন">অ−</button>
+      <button type="button" data-size="0">স্বাভাবিক</button>
+      <button type="button" data-size="1" aria-label="লেখা বড় করুন">অ+</button>
+    </div>
+    <button type="button" id="contrast-toggle" aria-pressed="false">উচ্চ কনট্রাস্ট</button>
+    <button type="button" id="motion-toggle" aria-pressed="false">অ্যানিমেশন বন্ধ</button>
+  </div>
+</div>
+
+<div aria-hidden="true" class="dock" id="dock">
+  <form aria-label="প্রশ্ন করুন" id="dock-form">
+    <label class="visually-hidden" for="dock-input">আপনার প্রশ্ন</label>
+    <input id="dock-input" placeholder="যেকোনো সরকারি সেবা নিয়ে প্রশ্ন করুন…" tabindex="-1" type="text" />
+    <button aria-label="প্রশ্ন পাঠান" class="send-button" tabindex="-1" type="submit">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+    </button>
+  </form>
+</div>
+
+<div aria-live="polite" class="toast" id="toast" role="status"></div>
+
+<script>
+  const root = document.documentElement
+  const bnDigits = (value) => String(value).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[d])
+  const osReduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const motionOff = () => osReduce || root.classList.contains('no-motion')
+
+  /* ---- Dates: Gregorian in Bengali + revised Bangla calendar (Bangladesh, 2019 revision) ---- */
+  function dhakaParts(date) {
+    const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Dhaka', year: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(date)
+    const get = (type) => Number(parts.find((p) => p.type === type).value)
+    return { y: get('year'), m: get('month'), d: get('day') }
+  }
+  function banglaDate({ y, m, d }) {
+    const months = ['বৈশাখ', 'জ্যৈষ্ঠ', 'আষাঢ়', 'শ্রাবণ', 'ভাদ্র', 'আশ্বিন', 'কার্তিক', 'অগ্রহায়ণ', 'পৌষ', 'মাঘ', 'ফাল্গুন', 'চৈত্র']
+    const today = Date.UTC(y, m - 1, d)
+    const startYear = today >= Date.UTC(y, 3, 14) ? y : y - 1
+    const nextYear = startYear + 1
+    const leap = (nextYear % 4 === 0 && nextYear % 100 !== 0) || nextYear % 400 === 0
+    const lengths = [31, 31, 31, 31, 31, 31, 30, 30, 30, 30, leap ? 30 : 29, 30]
+    let offset = Math.round((today - Date.UTC(startYear, 3, 14)) / 86400000)
+    let month = 0
+    while (offset >= lengths[month]) { offset -= lengths[month]; month += 1 }
+    return { day: offset + 1, month, monthName: months[month], year: startYear - 593 }
+  }
+  const now = new Date()
+  const parts = dhakaParts(now)
+  const greg = new Intl.DateTimeFormat('bn-BD', { timeZone: 'Asia/Dhaka', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(now)
+  const bangla = banglaDate(parts)
+  document.getElementById('today').innerHTML = `<span class="bn-greg">${greg} · </span><span>${bnDigits(bangla.day)} ${bangla.monthName} ${bnDigits(bangla.year)} বঙ্গাব্দ</span>`
+  document.getElementById('updated').textContent = greg
+  const seasonIndex = Math.floor(bangla.month / 2)
+  const seasonEls = document.querySelectorAll('#seasons .season')
+  seasonEls[seasonIndex]?.classList.add('now')
+  seasonEls[seasonIndex]?.setAttribute('aria-current', 'true')
+
+  /* ---- Rotating example questions ---- */
+  const examples = [
+    ['জাতীয় পরিচয়পত্রে নামের বানান কীভাবে সংশোধন করব?', 'জাতীয় পরিচয়পত্র'],
+    ['আমার সন্তানের জন্ম নিবন্ধন করতে কী কী লাগবে?', 'জন্ম নিবন্ধন'],
+    ['শিশুর জন্য ই-পাসপোর্ট কীভাবে করব?', 'ই-পাসপোর্ট'],
+    ['জমির নামজারি অনলাইনে কীভাবে করব?', 'ভূমি সেবা'],
+    ['ড্রাইভিং লাইসেন্স নবায়নের ফি কত?', 'ড্রাইভিং লাইসেন্স'],
+    ['বয়স্ক ভাতার জন্য কোথায় আবেদন করব?', 'সামাজিক সুরক্ষা'],
+    ['ধানের রোগ হলে কৃষি অফিসে কীভাবে যোগাযোগ করব?', 'কৃষি'],
+    ['সরকারি চাকরির সার্কুলার কোথায় পাব?', 'চাকরি ও নিয়োগ'],
+  ]
+  const input = document.getElementById('ask-input')
+  const placeholder = document.getElementById('ask-placeholder')
+  const sceneCount = document.getElementById('scene-count')
+  const sceneTopic = document.getElementById('scene-topic')
+  const pauseButton = document.getElementById('pause-button')
+  const pauseLabel = document.getElementById('pause-label')
+  const pauseIcon = document.getElementById('pause-icon')
+  let index = 0
+  let paused = osReduce
+  let timer = null
+  function show(i) {
+    const [question, topic] = examples[i]
+    placeholder.classList.add('swap')
+    setTimeout(() => {
+      placeholder.textContent = `যেমন ‘${question}’`
+      sceneCount.textContent = `উদাহরণ ${bnDigits(i + 1)}/${bnDigits(examples.length)}`
+      sceneTopic.textContent = topic
+      placeholder.classList.remove('swap')
+    }, motionOff() ? 0 : 300)
+  }
+  function stop() { clearInterval(timer); timer = null }
+  function start() { stop(); if (!paused) timer = setInterval(() => { index = (index + 1) % examples.length; show(index) }, 3800) }
+  function setPaused(value) {
+    paused = value
+    pauseButton.setAttribute('aria-pressed', String(paused))
+    pauseLabel.textContent = paused ? 'উদাহরণ চালু করুন' : 'উদাহরণ থামান'
+    pauseIcon.innerHTML = paused ? '<path d="M7 5v14l12-7z"/>' : '<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>'
+    start()
+  }
+  pauseButton.addEventListener('click', () => setPaused(!paused))
+  setPaused(paused)
+
+  input.addEventListener('input', () => {
+    placeholder.classList.toggle('hidden', input.value.length > 0)
+    input.style.height = 'auto'
+    input.style.height = `${Math.min(input.scrollHeight, 160)}px`
+  })
+  input.addEventListener('focus', stop)
+  input.addEventListener('blur', () => { if (!input.value) start() })
+  input.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); document.getElementById('ask-form').requestSubmit() }
+  })
+
+  /* ---- Toast + demo actions ---- */
+  const toast = document.getElementById('toast')
+  let toastTimer
+  function notify(message) {
+    toast.textContent = message
+    toast.classList.add('show')
+    clearTimeout(toastTimer)
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 3200)
+  }
+  function handleAsk(text) {
+    const question = text.trim() || examples[index][0]
+    notify(`ডেমো: আসল সাইটে এখান থেকে চ্যাট খুলবে — “${question}”`)
+  }
+  document.getElementById('ask-form').addEventListener('submit', (event) => { event.preventDefault(); handleAsk(input.value) })
+  document.getElementById('dock-form').addEventListener('submit', (event) => { event.preventDefault(); handleAsk(document.getElementById('dock-input').value) })
+  document.getElementById('chips').addEventListener('click', (event) => {
+    const chip = event.target.closest('.chip')
+    if (!chip) return
+    input.value = `${chip.textContent} সম্পর্কে জানতে চাই`
+    input.dispatchEvent(new Event('input'))
+    input.focus()
+  })
+  document.querySelectorAll('.bd-map .city').forEach((city) => {
+    const act = () => notify(`ডেমো: ${city.dataset.division} বিভাগের সেবা ও দপ্তরের তালিকা দেখাবে`)
+    city.setAttribute('aria-label', `${city.dataset.division} বিভাগ`)
+    city.addEventListener('click', act)
+    city.addEventListener('keydown', (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); act() } })
+  })
+
+  /* ---- Disclosure, menu, accessibility panel ---- */
+  function toggle(button, panel, force) {
+    const open = panel.classList.toggle('open', force)
+    button.setAttribute('aria-expanded', String(open))
+  }
+  const bannerToggle = document.getElementById('banner-toggle')
+  bannerToggle.addEventListener('click', () => toggle(bannerToggle, document.getElementById('gov-banner-details')))
+  const menuToggle = document.getElementById('menu-toggle')
+  const menuPanel = document.getElementById('menu-panel')
+  menuToggle.addEventListener('click', () => toggle(menuToggle, menuPanel))
+  const a11yToggle = document.getElementById('a11y-toggle')
+  const a11yPanel = document.getElementById('a11y-panel')
+  a11yToggle.addEventListener('click', () => toggle(a11yToggle, a11yPanel))
+  document.addEventListener('click', (event) => {
+    if (!event.target.closest('.menu-wrap')) toggle(menuToggle, menuPanel, false)
+    if (!event.target.closest('.a11y')) toggle(a11yToggle, a11yPanel, false)
+  })
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') { toggle(menuToggle, menuPanel, false); toggle(a11yToggle, a11yPanel, false) }
+  })
+  let textStep = 0
+  a11yPanel.querySelectorAll('[data-size]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const delta = Number(button.dataset.size)
+      textStep = delta === 0 ? 0 : Math.max(-1, Math.min(3, textStep + delta))
+      root.style.setProperty('--text-scale', String(1 + textStep * 0.1))
+    })
+  })
+  const sceneSvg = document.getElementById('scene-svg')
+  function applyMotion(off) {
+    root.classList.toggle('no-motion', off)
+    document.getElementById('motion-toggle').setAttribute('aria-pressed', String(off))
+    if (off) { sceneSvg.pauseAnimations?.(); setPaused(true) } else if (!osReduce) { sceneSvg.unpauseAnimations?.() }
+    revealAll(off)
+  }
+  document.getElementById('contrast-toggle').addEventListener('click', (event) => {
+    const on = root.classList.toggle('high-contrast')
+    event.currentTarget.setAttribute('aria-pressed', String(on))
+  })
+  document.getElementById('motion-toggle').addEventListener('click', () => applyMotion(!root.classList.contains('no-motion')))
+
+  /* ---- Scroll reveal, map draw, count-up ---- */
+  function countUp(el) {
+    const target = Number(el.dataset.count)
+    if (motionOff()) { el.textContent = bnDigits(target); return }
+    const startTime = performance.now()
+    const step = (t) => {
+      const p = Math.min(1, (t - startTime) / 1400)
+      el.textContent = bnDigits(Math.round(target * (1 - Math.pow(1 - p, 3))))
+      if (p < 1) requestAnimationFrame(step)
+    }
+    requestAnimationFrame(step)
+  }
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return
+      entry.target.classList.add('in')
+      entry.target.querySelectorAll?.('[data-count]').forEach(countUp)
+      revealObserver.unobserve(entry.target)
+    })
+  }, { threshold: 0.15 })
+  const revealEls = document.querySelectorAll('.reveal')
+  function revealAll(force) {
+    revealEls.forEach((el) => {
+      if (force) { el.classList.add('in'); el.querySelectorAll('[data-count]').forEach((c) => { c.textContent = bnDigits(c.dataset.count) }) } else revealObserver.observe(el)
+    })
+  }
+  revealAll(osReduce)
+  if (osReduce) sceneSvg.pauseAnimations?.()
+
+  /* ---- Sticky ask bar ---- */
+  const dock = document.getElementById('dock')
+  const dockFocusables = dock.querySelectorAll('input, button')
+  new IntersectionObserver(([entry]) => {
+    const visible = !entry.isIntersecting && entry.boundingClientRect.top < 0
+    dock.classList.toggle('show', visible)
+    dock.setAttribute('aria-hidden', String(!visible))
+    dockFocusables.forEach((el) => { el.tabIndex = visible ? 0 : -1 })
+  }).observe(document.getElementById('ask-form'))
+</script>
+</body>
+</html>
