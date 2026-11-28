@@ -1,0 +1,5 @@
+# /etc/govai-deploy.conf — which checkouts deploy/auto-deploy.sh keeps up to date.
+# One target per line: name  checkout-directory  branch
+# Each checkout needs its own .env (ports, domain, COMPOSE_PROJECT_NAME); see README.md.
+govai-ui  /var/www/govai-ui  features/improvement-on-UI-UX
+govai     /var/www/govai     main

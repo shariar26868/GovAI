@@ -1,0 +1,12 @@
+# Runs deploy/auto-deploy.sh once (installed as /usr/local/bin/govai-auto-deploy).
+# Copy to /etc/systemd/system/ together with govai-deploy.timer.
+[Unit]
+Description=GovAI pull-based auto-deploy (deploys commits that passed CI)
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/govai-auto-deploy
+TimeoutStartSec=30min
+Nice=10

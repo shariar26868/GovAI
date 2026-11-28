@@ -55,6 +55,41 @@ Docker runs the app bound to `127.0.0.1` only; the VPS's own host-level Nginx an
 
 7. Visit `https://<your-domain>`.
 
+### CI and auto-deploy
+
+GitHub Actions ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs on every push to `main` and `features/**` and on pull requests to `main`: frontend `oxlint` (warnings fail the run) and production build, the pytest suites of both backends (Python 3.12, as in the Dockerfiles), and `docker compose config`.
+
+Deploying is pull-based, so GitHub needs no secrets and no SSH access to the server: a systemd timer on the VPS runs [deploy/auto-deploy.sh](deploy/auto-deploy.sh) every 2 minutes. For each checkout listed in `/etc/govai-deploy.conf` it fetches the branch, and when there is a new commit it deploys it only after the CI workflow has **passed for that exact commit** (it waits while CI runs; a failed run, or none within an hour, is skipped). It then runs `docker compose up -d --build`, checks `/health/ready` and the frontend on the ports in that checkout's `.env`, and rolls back to the previous commit if either fails. It never overwrites tracked files edited by hand on the server; `.env` is untracked and left alone.
+
+Current targets on the VPS:
+
+| Site | Checkout | Branch | Auto-deploy |
+|---|---|---|---|
+| `govai.201.18.218.191.sslip.io` | `/var/www/govai` | `main` | on (since 2026-11-29) |
+| `govai-ui.201.18.218.191.sslip.io` | `/var/www/govai-ui` | `features/improvement-on-UI-UX` | on |
+
+Install or update on the server (as root, from a checkout that has these files):
+
+```bash
+install -m 755 deploy/auto-deploy.sh /usr/local/bin/govai-auto-deploy
+install -m 644 deploy/govai-deploy.service deploy/govai-deploy.timer /etc/systemd/system/
+test -e /etc/govai-deploy.conf || install -m 644 deploy/govai-deploy.conf.example /etc/govai-deploy.conf
+systemctl daemon-reload && systemctl enable --now govai-deploy.timer
+```
+
+The script runs from that installed copy, not from the checkout it updates, so re-run the first line after changing `deploy/auto-deploy.sh`. To auto-deploy another branch, give it its own checkout and `.env` (its own domain, ports and `COMPOSE_PROJECT_NAME`) and add a line to `/etc/govai-deploy.conf`. Comment a line out there to stop auto-deploying that site.
+
+A branch only auto-deploys commits that carry this workflow, since the deploy waits for its result: branch new work off `main` (or rebase onto it) so it includes `.github/workflows/ci.yml`. A commit without it gets no CI result and is skipped after an hour, and the site keeps its current version.
+
+Watch or trigger it:
+
+```bash
+journalctl -u govai-deploy -f
+systemctl start govai-deploy.service
+```
+
+The state (last deployed commit, a commit waiting for CI, skipped commits) is in `/var/lib/govai-deploy/`. To retry a skipped commit, delete its line from `<name>.skipped`.
+
 ## Local frontend development
 
 ```powershell
