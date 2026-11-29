@@ -441,13 +441,29 @@ button.cp-row:hover {
 
 /* ---------- Empty state ---------- */
 
+/* The welcome sits in the middle of the free space when it fits, and starts at the top and
+   scrolls normally when it doesn't: two empty spacers share the spare height and shrink to
+   nothing when there is none (justify-content: center would push content above the scroll
+   origin, out of reach). Spacers rather than auto margins, because the first child may be
+   hidden on short windows. Short windows get a tighter version below. */
 .cp-welcome {
-  padding: clamp(24px, 7vh, 72px) 0 32px;
+  display: flex;
+  min-height: 100%;
+  flex-direction: column;
+  align-items: center;
+  padding: 24px 0;
   text-align: center;
+}
+
+.cp-welcome::before,
+.cp-welcome::after {
+  flex: 1 1 0;
+  content: "";
 }
 
 .cp-welcome-alpona {
   display: block;
+  flex: none;
   width: 76px;
   height: 76px;
   margin: 0 auto 14px;
@@ -554,6 +570,81 @@ button.cp-row:hover {
 .cp-examples button:disabled {
   cursor: default;
   opacity: .6;
+}
+
+/* Short windows (laptops like a 13" MacBook, browser bars included): the whole welcome —
+   heading and examples — fits above the composer without scrolling. Phones have their own
+   rules in the responsive section. Scrolling still works if text is enlarged. */
+@media (min-width: 641px) and (max-height: 920px) {
+  .cp-welcome {
+    padding: 16px 0;
+  }
+
+  .cp-welcome-alpona {
+    width: 56px;
+    height: 56px;
+    margin-bottom: 10px;
+  }
+
+  .cp-welcome h1 {
+    margin-top: 10px;
+    font-size: clamp(2.25rem, 4.2vw, 2.875rem);
+  }
+
+  .cp-welcome-sub {
+    margin-top: 8px;
+  }
+
+  .cp-examples-title {
+    margin: 20px 0 10px;
+  }
+
+  .cp-examples button {
+    padding: 9px 16px;
+  }
+
+  .cp-examples li:nth-child(n + 7) {
+    display: none;
+  }
+}
+
+@media (min-width: 641px) and (max-height: 740px) {
+  .cp-welcome-alpona {
+    display: none;
+  }
+
+  .cp-welcome h1 {
+    font-size: clamp(2rem, 3.8vw, 2.5rem);
+  }
+
+  .cp-examples-title {
+    margin-top: 16px;
+  }
+}
+
+@media (min-width: 641px) and (max-height: 640px) {
+  .cp-examples li:nth-child(n + 5) {
+    display: none;
+  }
+}
+
+@media (min-width: 641px) and (max-height: 560px) {
+  .cp-eyebrow,
+  .cp-stitch {
+    display: none;
+  }
+
+  .cp-welcome {
+    padding: 8px 0;
+  }
+
+  .cp-welcome h1 {
+    margin-top: 0;
+  }
+
+  .cp-examples-title {
+    margin: 12px 0 8px;
+  }
 }
 
 /* ---------- Thread ---------- */
@@ -1202,6 +1293,10 @@ html.no-motion .chat-page *::after {
     display: none;
   }
 
+  .cp-examples button {
+    padding: 9px 14px;
+  }
+
   .cp-thread {
     gap: 22px;
     padding-top: 20px;
@@ -1239,5 +1334,31 @@ html.no-motion .chat-page *::after {
     overflow: hidden;
     clip: rect(0 0 0 0);
     white-space: nowrap;
+  }
+}
+
+/* Phones: the alpona goes first, then an example and the eyebrow on short ones, so the
+   greeting and examples fit above the composer without scrolling. */
+@media (max-width: 640px) and (max-height: 860px) {
+  .cp-welcome-alpona {
+    display: none;
+  }
+
+  .cp-examples-title {
+    margin-top: 18px;
+  }
+}
+
+@media (max-width: 640px) and (max-height: 700px) {
+  .cp-eyebrow {
+    display: none;
+  }
+
+  .cp-welcome h1 {
+    margin-top: 0;
+  }
+
+  .cp-examples li:nth-child(n + 4) {
+    display: none;
   }
 }
