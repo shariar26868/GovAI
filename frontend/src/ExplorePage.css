@@ -1289,8 +1289,18 @@ html.no-motion .explore *::after {
     scrollbar-width: none;
   }
 
+  .ep-examples {
+    align-items: center;
+  }
+
   .ep-examples ul {
     flex-wrap: nowrap;
+  }
+
+  /* Finger-sized on phones (they were 31px tall). */
+  .ep-examples button {
+    min-height: 38px;
+    padding: 4px 14px;
   }
 
   .ep-examples li {

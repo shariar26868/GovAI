@@ -266,8 +266,29 @@
 }
 
 @media (max-width: 640px) {
+  /* Two lines instead of three: the text on the first, the button and the date on the second. */
   .official-strip-row {
     justify-content: flex-start;
+    gap: 2px 10px;
+    padding: 6px 0 4px;
+  }
+
+  .official-strip-left {
+    display: contents;
+  }
+
+  .official-strip-left > span {
+    flex: 1 1 calc(100% - 40px);
+    min-width: 0;
+  }
+
+  .official-strip button {
+    min-height: 28px;
+    margin-left: -4px;
+  }
+
+  .official-strip-date {
+    margin-left: auto;
   }
 
   .official-strip-greg {
@@ -498,5 +519,42 @@ html.no-motion .official-strip-caret {
 
   .site-nav-link svg {
     display: inline;
+  }
+}
+
+/* Narrow phones (320–400px): the logo, the pill and the accessibility button stay on one
+   row; without this the pill and the button wrapped to a third row at about 330px. */
+@media (max-width: 400px) {
+  .site-header-row {
+    column-gap: 8px;
+  }
+
+  .site-brand {
+    gap: 8px;
+  }
+
+  .site-brand-text {
+    padding-left: 8px;
+  }
+
+  .site-brand strong {
+    font-size: 1.2rem;
+  }
+
+  .site-header-actions {
+    gap: 6px;
+  }
+
+  .site-pill {
+    padding: 0 12px;
+  }
+
+  .site-pill svg {
+    display: none;
+  }
+
+  .site-nav-link {
+    padding: 0 6px;
+    font-size: 0.8125rem;
   }
 }

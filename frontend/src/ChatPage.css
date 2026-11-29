@@ -1171,8 +1171,13 @@ html.no-motion .chat-page *::after {
     display: grid;
   }
 
+  /* The seal is the way home on small screens: a 40px target around the 30px seal. */
   .cp-topbar-seal {
-    display: block;
+    display: grid;
+    width: 40px;
+    height: 40px;
+    margin: 0 -5px;
+    place-items: center;
   }
 
   .cp-topbar {

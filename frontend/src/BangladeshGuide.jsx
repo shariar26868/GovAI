@@ -280,6 +280,8 @@ export default function BangladeshGuide() {
     const markerLayer = markerLayerRef.current
     if (!map || !markerLayer) return
     markerLayer.clearLayers()
+    // On phones in list view the map is hidden and has no size; it is fitted when it appears.
+    const hidden = !mapNodeRef.current?.clientWidth
     markersRef.current.clear()
     for (const place of filteredPlaces) {
       // keyboard: false — every pin is also a button in the list, so the map stays one tab stop.
@@ -290,6 +292,7 @@ export default function BangladeshGuide() {
       markersRef.current.set(place.id, marker)
     }
     const animate = !latestRef.current.motionOff
+    if (hidden) return
     if (filteredPlaces.length) {
       map.fitBounds(L.latLngBounds(filteredPlaces.map((place) => [place.lat, place.lng])), { padding: [32, 32], maxZoom: 9, animate })
     } else {
@@ -315,6 +318,9 @@ export default function BangladeshGuide() {
     const place = latestRef.current.selectedPlace
     const marker = markersRef.current.get(selectedId)
     if (!place || !marker) return
+    // A hidden map (phone list view) has no size, and moving it would throw in Leaflet
+    // (NaN coordinates) and blank the page. It moves to the place when it is shown.
+    if (!mapNodeRef.current?.clientWidth) return
     // The popup opens once the map has arrived, so its auto-pan doesn't fight the move.
     const openPopup = () => {
       if (latestRef.current.selectedPlace?.id === place.id) marker.openPopup()
@@ -350,8 +356,10 @@ export default function BangladeshGuide() {
     if (!map || !mapVisible || wasVisible) return
     map.invalidateSize()
     const { filteredPlaces: places, selectedPlace: place } = latestRef.current
-    if (place) map.setView([place.lat, place.lng], Math.max(map.getZoom(), PLACE_ZOOM), { animate: false })
-    else if (places.length) map.fitBounds(L.latLngBounds(places.map((item) => [item.lat, item.lng])), { padding: [32, 32], maxZoom: 9, animate: false })
+    if (place) {
+      map.setView([place.lat, place.lng], Math.max(map.getZoom(), PLACE_ZOOM), { animate: false })
+      markersRef.current.get(place.id)?.openPopup()
+    } else if (places.length) map.fitBounds(L.latLngBounds(places.map((item) => [item.lat, item.lng])), { padding: [32, 32], maxZoom: 9, animate: false })
   }, [mapVisible])
 
   useEffect(() => keepPressedInView(divisionRowRef.current), [division])
