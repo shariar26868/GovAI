@@ -123,3 +123,39 @@ export const seasonNotes = [
   'কুয়াশা, খেজুরের রস আর পিঠার মৌসুম। সমুদ্র, পাহাড় আর বনে বেড়ানোর জনপ্রিয় সময়।',
   'শিমুল-পলাশ ফোটে, পহেলা ফাল্গুনে বসন্ত উৎসব। দিন উষ্ণ হতে শুরু করে।',
 ]
+
+// The "many sites, one address" orbit (components/PortalWall.jsx). Each entry is a real
+// Bangladesh government site; `id` names its home-page screenshot in public/portals/
+// (captured 29 November 2026 at 1280 x 800, stored as 480 x 300 WebP). Sites change, and the
+// officials pictured on them change with governments: recapture when refreshing this list.
+// Not included: sites that block automated browsers (BRTA, the Election Commission) and
+// pages that were blank or behind a pop-up when captured, and the Prime Minister's Office,
+// whose page is mostly a portrait. Each site appears several times on the globe
+// (COPIES in PortalWall.jsx).
+export const portalWall = {
+  capturedOn: '2026-11-29',
+  sites: [
+    { id: 'national-portal', name: 'বাংলাদেশ জাতীয় তথ্য বাতায়ন', domain: 'bangladesh.gov.bd' },
+    { id: 'epassport', name: 'ই-পাসপোর্ট', domain: 'epassport.gov.bd' },
+    { id: 'ffwc', name: 'বন্যা পূর্বাভাস ও সতর্কীকরণ কেন্দ্র', domain: 'ffwc.gov.bd' },
+    { id: 'mutation', name: 'ই-নামজারি', domain: 'mutation.land.gov.bd' },
+    { id: 'police', name: 'বাংলাদেশ পুলিশ', domain: 'police.gov.bd' },
+    { id: 'mygov', name: 'মাইগভ', domain: 'mygov.bd' },
+    { id: 'nbr', name: 'জাতীয় রাজস্ব বোর্ড', domain: 'nbr.gov.bd' },
+    { id: 'ldtax', name: 'ভূমি উন্নয়ন কর', domain: 'ldtax.gov.bd' },
+    { id: 'nid', name: 'জাতীয় পরিচয়পত্র', domain: 'services.nidw.gov.bd' },
+    { id: 'bmd', name: 'বাংলাদেশ আবহাওয়া অধিদপ্তর', domain: 'bmd.gov.bd' },
+    { id: 'grs', name: 'অভিযোগ প্রতিকার ব্যবস্থা', domain: 'grs.gov.bd' },
+    { id: 'dghs', name: 'স্বাস্থ্য অধিদপ্তর', domain: 'dghs.gov.bd' },
+    { id: 'railway', name: 'বাংলাদেশ রেলওয়ে ই-টিকিট', domain: 'eticket.railway.gov.bd' },
+    { id: 'dlrms', name: 'ভূমি রেকর্ড ও ম্যাপ', domain: 'dlrms.land.gov.bd' },
+    { id: 'bpsc', name: 'বাংলাদেশ সরকারি কর্ম কমিশন', domain: 'bpsc.gov.bd' },
+    { id: 'etax', name: 'ই-রিটার্ন', domain: 'etaxnbr.gov.bd' },
+    { id: 'dncrp', name: 'জাতীয় ভোক্তা-অধিকার সংরক্ষণ অধিদপ্তর', domain: 'dncrp.gov.bd' },
+    { id: 'upension', name: 'জাতীয় পেনশন কর্তৃপক্ষ', domain: 'upension.gov.bd' },
+    { id: 'land-ministry', name: 'ভূমি মন্ত্রণালয়', domain: 'land.gov.bd' },
+    { id: 'bbs', name: 'বাংলাদেশ পরিসংখ্যান ব্যুরো', domain: 'bbs.gov.bd' },
+    { id: 'dshe', name: 'মাধ্যমিক ও উচ্চশিক্ষা অধিদপ্তর', domain: 'dshe.gov.bd' },
+    { id: 'a2i', name: 'এসপায়ার টু ইনোভেট (এটুআই)', domain: 'a2i.gov.bd' },
+  ],
+}

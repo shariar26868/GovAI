@@ -4,6 +4,7 @@ import Alpona from './components/Alpona'
 import BangladeshMap from './components/BangladeshMap'
 import GovSeal from './components/GovSeal'
 import PlaceScene from './components/PlaceScene'
+import PortalWall from './components/PortalWall'
 import SeasonIcon from './components/SeasonIcon'
 import { ShaheedMinarArt, ShaplaPondArt, SmritiSoudhoArt } from './components/HeritageArt'
 import HeroScene from './components/HeroScene'
@@ -13,10 +14,10 @@ import SiteFooter from './components/SiteFooter'
 import { ShaplaDefs } from './components/Shapla'
 import { identity } from './config/site'
 import {
-  adminStats, exampleQuestions, featuredPlaces, guideCoverage, heritage, quickTopics, roadmap, seasonNotes, trustPoints,
+  adminStats, exampleQuestions, featuredPlaces, guideCoverage, heritage, portalWall, quickTopics, roadmap, seasonNotes, trustPoints,
 } from './content/landing'
 import { categoryIcon } from './content/services'
-import { BANGLA_MONTHS, banglaDate, bnDigits, dhakaDateParts, SEASONS } from './lib/bnDate'
+import { BANGLA_MONTHS, banglaDate, bnDigits, dhakaDateParts, formatBnDate, SEASONS } from './lib/bnDate'
 import { useReducedMotion } from './lib/motion'
 import { getServices } from './services/api'
 import Icon from './Icon'
@@ -301,6 +302,26 @@ export default function LandingPage() {
       <Reveal as="section" aria-label="আমাদের অঙ্গীকার" className="lp-wrap lp-promise" motionOff={motionOff}>
         <p>{identity.name} সহজ বাংলায় সরকারি সেবার তথ্য খুঁজে দেয়, <mark>সঙ্গে দাপ্তরিক সূত্রের লিংক</mark>। এটি বিনামূল্যে, এতে কোনো বিজ্ঞাপন নেই।</p>
       </Reveal>
+
+      <section aria-labelledby="lp-wall-title" className="lp-band lp-wall-band">
+        <div className="lp-wrap lp-wall">
+          <Reveal motionOff={motionOff}>
+            <PortalWall motionOff={motionOff} />
+          </Reveal>
+          <div className="lp-wall-copy">
+            <Reveal as="h2" delay={0.1} id="lp-wall-title" motionOff={motionOff}><span>অসংখ্য সরকারি ওয়েবসাইট,</span> <span>এক ঠিকানায়।</span></Reveal>
+            <Reveal as="p" className="lp-wall-lead" delay={0.2} motionOff={motionOff}>
+              কোন সেবা কোন পোর্টালে, কী কাগজ লাগে, কত ফি — সাইট থেকে সাইটে আর ঘুরে বেড়াতে হবে না। প্রশ্ন করুন, {identity.name} সহজ বাংলায় উত্তর দেবে, সঙ্গে সংশ্লিষ্ট দাপ্তরিক পোর্টালের লিংক।
+            </Reveal>
+            <Reveal delay={0.3} motionOff={motionOff}>
+              <Link className="lp-wall-link" to="/explore">সব সেবা এক তালিকায় দেখুন <Icon name="chevron" size={18} /></Link>
+            </Reveal>
+            <p className="lp-wall-note">
+              ছবিতে {bnDigits(portalWall.sites.length)}টি সরকারি ওয়েবসাইটের হোমপেজ, {formatBnDate(new Date(`${portalWall.capturedOn}T12:00:00+06:00`), { weekday: false })} তারিখে নেওয়া।
+            </p>
+          </div>
+        </div>
+      </section>
 
       <div aria-hidden="true" className="lp-wrap lp-kantha-rule" />
 
