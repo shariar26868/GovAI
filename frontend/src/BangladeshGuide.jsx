@@ -402,7 +402,7 @@ export default function BangladeshGuide() {
       <a className="gd-skip-link" href="#gd-places">স্থানের তালিকায় যান</a>
       <OfficialStrip />
 
-      <SiteHeader current="guide" />
+      <SiteHeader />
 
       <main>
         <section aria-labelledby="gd-title" className="gd-hero">

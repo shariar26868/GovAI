@@ -229,7 +229,7 @@ export default function ExplorePage() {
       <a className="ep-skip-link" href={`#${searchId}`}>সেবা খোঁজার ঘরে যান</a>
       <OfficialStrip />
 
-      <SiteHeader current="explore" />
+      <SiteHeader />
 
       <main>
         <section aria-labelledby="ep-title" className="ep-hero">
@@ -372,9 +372,9 @@ export default function ExplorePage() {
               </li>
               {serviceCategories.map((item) => (
                 <li key={item.name}>
-                  <button aria-pressed={category === item.name} className="ep-category" onClick={() => chooseCategory(item.name)} type="button">
+                  <button aria-pressed={category === item.name} className="ep-category" onClick={() => chooseCategory(item.name)} title={item.hint} type="button">
                     <span className="ep-category-icon"><Icon name={item.icon} size={17} /></span>
-                    <span className="ep-category-text"><strong>{item.name}</strong><small>{item.hint}</small></span>
+                    <span className="ep-category-text"><strong>{item.name}</strong></span>
                   </button>
                 </li>
               ))}

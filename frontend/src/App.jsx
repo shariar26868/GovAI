@@ -4,7 +4,7 @@ import ChatPage from './ChatPage'
 import OfficialStrip from './components/OfficialStrip'
 import SiteHeader from './components/SiteHeader'
 import ExplorePage from './ExplorePage'
-import { createConversationId } from './lib/conversations'
+import { ConversationsContext, createConversationId } from './lib/conversations'
 import LandingPage from './LandingPage'
 
 // The guide (with Leaflet) is the one page split into its own chunk. It is fetched once the
@@ -36,7 +36,7 @@ function GuideLoading() {
   return (
     <div className="route-loading-page">
       <OfficialStrip />
-      <SiteHeader current="guide" />
+      <SiteHeader />
       <div className="route-loading" role="status">ভ্রমণ গাইড লোড হচ্ছে…</div>
     </div>
   )
@@ -69,33 +69,37 @@ function AppRoutes() {
     ])
   }
 
+  const conversationsValue = { conversations, activeConversationId, selectConversation: setActiveConversationId }
+
   return (
-    <Routes>
-      <Route element={<LandingPage />} path="/" />
-      <Route element={<ExplorePage />} path="/explore" />
-      <Route
-        element={(
-          <Suspense fallback={<GuideLoading />}>
-            <BangladeshGuide />
-          </Suspense>
-        )}
-        path="/explore/bangladesh"
-      />
-      <Route
-        element={(
-          <ChatPage
-            activeConversationId={activeConversationId}
-            conversations={conversations}
-            createConversation={createConversation}
-            onSelectConversation={setActiveConversationId}
-            onStartConversation={startNewConversation}
-            updateConversation={updateConversation}
-          />
-        )}
-        path="/chat"
-      />
-      <Route element={<Navigate replace to="/" />} path="*" />
-    </Routes>
+    <ConversationsContext.Provider value={conversationsValue}>
+      <Routes>
+        <Route element={<LandingPage />} path="/" />
+        <Route element={<ExplorePage />} path="/explore" />
+        <Route
+          element={(
+            <Suspense fallback={<GuideLoading />}>
+              <BangladeshGuide />
+            </Suspense>
+          )}
+          path="/explore/bangladesh"
+        />
+        <Route
+          element={(
+            <ChatPage
+              activeConversationId={activeConversationId}
+              conversations={conversations}
+              createConversation={createConversation}
+              onSelectConversation={setActiveConversationId}
+              onStartConversation={startNewConversation}
+              updateConversation={updateConversation}
+            />
+          )}
+          path="/chat"
+        />
+        <Route element={<Navigate replace to="/" />} path="*" />
+      </Routes>
+    </ConversationsContext.Provider>
   )
 }
 

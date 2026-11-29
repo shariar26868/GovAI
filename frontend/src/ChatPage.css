@@ -77,15 +77,18 @@
 }
 
 /* ---------- Sidebar ---------- */
+/* ChatGPT-style (client request, 2026-11-29): a quiet column of one-line rows. Every entry
+   (new chat, page links, recent chats, planned features, hotline, guest) is a .cp-row of the
+   same height, icon and type size; groups are separated only by a small muted label. */
 
 .cp-sidebar {
   display: flex;
-  width: 284px;
+  width: 272px;
   flex: none;
   flex-direction: column;
   gap: 18px;
   overflow-y: auto;
-  padding: 18px 14px 14px;
+  padding: 12px 10px;
   border-right: 1px solid var(--color-border);
   background: var(--color-surface-muted);
   scrollbar-width: thin;
@@ -93,6 +96,7 @@
 
 .cp-sidebar-head {
   display: flex;
+  min-height: 44px;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
@@ -101,11 +105,15 @@
 .cp-brand {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   min-width: 0;
-  padding: 2px 4px;
+  padding: 4px 8px;
   border-radius: var(--radius-md);
   color: inherit;
+}
+
+.cp-brand:hover {
+  background: rgb(16 26 21 / 6%);
 }
 
 .cp-brand-text {
@@ -115,68 +123,79 @@
 .cp-brand strong {
   display: block;
   font-family: var(--font-display);
-  font-size: 1.375rem;
+  font-size: 1.25rem;
   font-weight: var(--weight-heading);
   line-height: 1.15;
-}
-
-.cp-brand small {
-  display: block;
-  color: var(--color-ink-muted);
-  font-size: 0.8125rem;
-  line-height: 1.35;
 }
 
 .cp-drawer-close {
   display: none;
 }
 
-.cp-new-chat {
-  display: flex;
-  min-height: 46px;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: var(--color-accent);
-  color: var(--color-ink-inverse);
-  font-size: 1rem;
-  font-weight: var(--weight-ui);
-  cursor: pointer;
-  transition: background .2s;
-}
-
-.cp-new-chat:hover {
-  background: var(--color-accent-strong);
-}
-
-.cp-nav {
+.cp-nav,
+.cp-recent ul,
+.cp-soon ul,
+.cp-sidebar-foot {
   display: grid;
-  gap: 2px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.cp-nav-link {
+/* One row: icon, then a single line of text that ends in an ellipsis. */
+.cp-row {
   display: flex;
+  width: 100%;
+  min-height: 40px;
   align-items: center;
   gap: 10px;
-  padding: 8px 12px;
+  padding: 6px 10px;
+  border: 0;
   border-radius: var(--radius-md);
+  background: transparent;
   color: var(--color-ink);
+  font-family: inherit;
   font-size: 0.9375rem;
+  line-height: 1.4;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
 }
 
-.cp-nav-link svg {
+.cp-row > svg {
+  flex: none;
+  color: var(--color-ink-muted);
+}
+
+.cp-row > span:last-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+a.cp-row:hover,
+button.cp-row:hover {
+  background: rgb(16 26 21 / 6%);
+}
+
+.cp-row-static {
+  cursor: default;
+}
+
+.cp-new-chat {
+  font-weight: var(--weight-ui);
+}
+
+.cp-new-chat > svg {
   color: var(--color-accent);
 }
 
-.cp-nav-link:hover {
-  background: var(--color-surface);
-}
-
 .cp-sidebar-label {
-  margin: 0 0 6px;
-  padding: 0 12px;
+  margin: 0 0 4px;
+  padding: 0 10px;
   color: var(--color-ink-muted);
   font-family: var(--font-sans);
   font-size: 0.8125rem;
@@ -188,61 +207,19 @@
   font-weight: var(--weight-body);
 }
 
-.cp-recent ul,
-.cp-soon ul {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 2px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
 .cp-recent-item {
-  display: flex;
-  width: 100%;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 12px;
-  border: 0;
-  border-radius: var(--radius-md);
-  background: transparent;
-  color: var(--color-ink);
-  font-size: 0.9375rem;
-  text-align: left;
-  cursor: pointer;
-}
-
-.cp-recent-item svg {
-  flex: none;
-  color: var(--color-ink-muted);
-}
-
-.cp-recent-item span {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.cp-recent-item:hover {
-  background: var(--color-surface);
+  padding-left: 12px;
 }
 
 .cp-recent-item.is-active {
-  background: var(--color-surface);
-  box-shadow: inset 3px 0 0 var(--color-accent), var(--shadow-sm);
+  background: rgb(16 26 21 / 9%);
   font-weight: var(--weight-ui);
-}
-
-.cp-recent-item.is-active svg {
-  color: var(--color-accent);
 }
 
 .cp-recent-empty,
 .cp-recent-note {
   margin: 0;
-  padding: 0 12px;
+  padding: 0 10px;
   color: var(--color-ink-muted);
   font-size: 0.8125rem;
   line-height: 1.5;
@@ -252,7 +229,7 @@
   display: flex;
   align-items: flex-start;
   gap: 6px;
-  margin-top: 8px;
+  margin-top: 6px;
 }
 
 .cp-recent-note svg {
@@ -261,96 +238,36 @@
 }
 
 /* Planned features: a labelled, non-interactive group, not disabled buttons. */
-.cp-soon {
-  padding: 10px 0 6px;
-  border: 1px dashed var(--color-border-strong);
-  border-radius: var(--radius-lg);
-}
-
-.cp-soon .cp-sidebar-label {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.cp-soon li {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 5px 12px;
+.cp-soon .cp-row {
   color: var(--color-ink-muted);
-  font-size: 0.875rem;
-}
-
-.cp-soon li svg {
-  flex: none;
 }
 
 .cp-sidebar-foot {
-  display: grid;
-  gap: 8px;
   margin-top: auto;
-  padding-top: 14px;
+  padding-top: 8px;
   border-top: 1px solid var(--color-border);
-}
-
-.cp-hotline {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 9px 12px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
-  color: var(--color-ink);
-}
-
-.cp-hotline:hover {
-  border-color: var(--color-accent);
-}
-
-.cp-hotline svg {
-  flex: none;
-  color: var(--color-accent);
-}
-
-.cp-hotline strong,
-.cp-guest strong {
-  display: block;
-  font-weight: var(--weight-ui);
-  line-height: 1.3;
 }
 
 .cp-hotline strong {
   color: var(--color-accent);
-  font-size: 1.125rem;
+  font-weight: var(--weight-ui);
 }
 
-.cp-hotline small,
-.cp-guest small {
-  display: block;
-  color: var(--color-ink-muted);
-  font-size: 0.75rem;
-  line-height: 1.4;
+.cp-hotline > svg {
+  color: var(--color-accent);
 }
 
-.cp-guest {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 4px 12px;
-  font-size: 0.875rem;
-}
-
-.cp-guest > span:first-child {
+.cp-guest-avatar {
   display: grid;
   flex: none;
-  width: 34px;
-  height: 34px;
+  width: 24px;
+  height: 24px;
+  margin-inline: -3px; /* takes an icon's 18px, so its text lines up with the other rows */
   place-items: center;
   border-radius: 50%;
   background: var(--color-accent-soft);
   color: var(--color-accent);
+  font-size: 0.8125rem;
   font-weight: var(--weight-ui);
 }
 

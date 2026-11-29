@@ -407,24 +407,24 @@ export default function ChatPage({
         >
           <div className="cp-sidebar-head">
             <Link aria-label={`${identity.name} — হোম`} className="cp-brand" onClick={() => closeSidebar()} to="/">
-              <GovSeal className="cp-brand-seal" size={46} />
-              <span className="cp-brand-text"><strong>{identity.name}</strong><small>{identity.tagline}</small></span>
+              <GovSeal className="cp-brand-seal" size={34} />
+              <span className="cp-brand-text"><strong>{identity.name}</strong></span>
             </Link>
             <button aria-label="মেনু বন্ধ করুন" className="cp-icon-button cp-drawer-close" onClick={() => closeSidebar('toggle')} ref={drawerCloseRef} type="button">
               <Icon name="close" size={20} />
             </button>
           </div>
 
-          <button className="cp-new-chat" onClick={startNewChat} type="button">
-            <Icon name="plus" size={18} /> নতুন চ্যাট
-          </button>
-
-          <nav aria-label="অন্যান্য পাতা" className="cp-nav">
-            <Link className="cp-nav-link" onClick={() => closeSidebar()} to="/explore">
-              <Icon name="search" size={17} /> সেবা খুঁজুন
+          {/* ChatGPT-style list (client request, 2026-11-29): every entry is one plain row. */}
+          <nav aria-label="চ্যাট ও অন্যান্য পাতা" className="cp-nav">
+            <button className="cp-row cp-new-chat" onClick={startNewChat} type="button">
+              <Icon name="plus" size={18} /><span>নতুন চ্যাট</span>
+            </button>
+            <Link className="cp-row" onClick={() => closeSidebar()} to="/explore">
+              <Icon name="search" size={18} /><span>সেবা খুঁজুন</span>
             </Link>
-            <Link className="cp-nav-link" onClick={() => closeSidebar()} to="/explore/bangladesh">
-              <Icon name="globe" size={17} /> বাংলাদেশ পরিচিতি
+            <Link className="cp-row" onClick={() => closeSidebar()} to="/explore/bangladesh">
+              <Icon name="globe" size={18} /><span>বাংলাদেশ পরিচিতি</span>
             </Link>
           </nav>
 
@@ -441,12 +441,11 @@ export default function ChatPage({
                     <li key={conversation.id}>
                       <button
                         aria-current={active ? 'true' : undefined}
-                        className={`cp-recent-item ${active ? 'is-active' : ''}`}
+                        className={`cp-row cp-recent-item ${active ? 'is-active' : ''}`}
                         onClick={() => selectConversation(conversation.id)}
                         title={conversation.title}
                         type="button"
                       >
-                        <Icon name="chat" size={15} />
                         <span>{conversation.title}</span>
                       </button>
                     </li>
@@ -463,8 +462,8 @@ export default function ChatPage({
             <h2 className="cp-sidebar-label" id="cp-soon-title">শিগগিরই আসছে</h2>
             <ul>
               {roadmap.map((item) => (
-                <li key={item.title} title={item.text}>
-                  <Icon name={item.icon} size={16} />
+                <li className="cp-row cp-row-static" key={item.title} title={item.text}>
+                  <Icon name={item.icon} size={18} />
                   <span>{item.short}</span>
                 </li>
               ))}
@@ -473,14 +472,14 @@ export default function ChatPage({
 
           <div className="cp-sidebar-foot">
             {infoHotline && (
-              <a className="cp-hotline" href={`tel:${infoHotline.number}`}>
-                <Icon name="phone" size={17} />
-                <span><strong>{bnDigits(infoHotline.number)}</strong><small>{infoHotline.label}</small></span>
+              <a className="cp-row cp-hotline" href={`tel:${infoHotline.number}`}>
+                <Icon name="phone" size={18} />
+                <span><strong>{bnDigits(infoHotline.number)}</strong> · {infoHotline.label}</span>
               </a>
             )}
-            <div className="cp-guest">
-              <span aria-hidden="true">অ</span>
-              <span><strong>অতিথি ব্যবহারকারী</strong><small>সাধারণ প্রশ্নের জন্য লগইন লাগে না</small></span>
+            <div className="cp-row cp-row-static cp-guest" title="সাধারণ প্রশ্নের জন্য লগইন লাগে না">
+              <span aria-hidden="true" className="cp-guest-avatar">অ</span>
+              <span>অতিথি ব্যবহারকারী</span>
             </div>
           </div>
         </aside>
