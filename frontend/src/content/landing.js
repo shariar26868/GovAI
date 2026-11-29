@@ -39,33 +39,34 @@ export const hotlines = [
   { number: '102', label: 'ফায়ার সার্ভিস হটলাইন', icon: 'flame' },
 ]
 
-// Honest claims only: chat is held in the browser tab (React state in App.jsx) and the Core API
-// does not store conversations; source chips appear when a source is found.
+// Honest claims only: chat is held in the browser tab (React state in App.jsx) and neither backend
+// stores conversations (questions do go to the AI provider, so say "our server", not "anywhere");
+// source chips appear only when a source is found; text size and contrast are the A11yMenu's.
 // `demo` picks the small product preview drawn above each card (TrustDemo in LandingPage.jsx).
 export const trustPoints = [
   {
     demo: 'privacy',
     icon: 'shieldLock',
     label: 'গোপনীয়তা',
-    title: 'আপনার তথ্য, আপনার কাছেই',
-    text: 'সাধারণ প্রশ্নের জন্য নাম, এনআইডি নম্বর বা পাসওয়ার্ড লাগে না। কথোপকথন এই ট্যাবেই থাকে — পাতা বন্ধ করলেই মুছে যায়।',
-    facts: ['লগইন বা নিবন্ধন লাগে না', 'কথোপকথন ডেটাবেসে রাখা হয় না'],
+    title: 'পরিচয় না দিয়েই প্রশ্ন করুন',
+    text: 'নাম, মোবাইল নম্বর বা এনআইডি — কিছুই দিতে হয় না। কথোপকথন থাকে শুধু আপনার ব্রাউজারের এই ট্যাবে, বন্ধ করলেই মুছে যায়।',
+    facts: ['লগইন বা নিবন্ধন ছাড়াই ব্যবহার', 'কথোপকথন আমাদের সার্ভারে জমা হয় না'],
   },
   {
     demo: 'sources',
     icon: 'fileCheck',
     label: 'যাচাইযোগ্য উত্তর',
-    title: 'উত্তরের সঙ্গে সূত্র',
-    text: 'যেখানে পাওয়া যায়, উত্তরের নিচে সংশ্লিষ্ট পোর্টালের লিংক থাকে, যাতে গুরুত্বপূর্ণ তথ্য নিজে মিলিয়ে নিতে পারেন।',
-    facts: ['সরকারি সাইট আলাদা চিহ্নে দেখায়', 'এক ক্লিকে মূল পাতায় যান'],
+    title: 'সূত্র দেখে নিজেই মিলিয়ে নিন',
+    text: 'সূত্র পাওয়া গেলে উত্তরের নিচেই থাকে মূল পাতার লিংক — ফি, সময়সীমা বা কাগজপত্রের মতো জরুরি তথ্য সরাসরি উৎসে যাচাই করুন।',
+    facts: ['সরকারি সাইট আলাদা চিহ্নে চেনা যায়', 'এক ক্লিকে মূল পাতায় পৌঁছান'],
   },
   {
     demo: 'devices',
     icon: 'devices',
-    label: 'সবার জন্য সহজ',
-    title: 'কোনো অ্যাপ নামাতে হবে না',
-    text: 'মোবাইল, ট্যাবলেট বা কম্পিউটারের ব্রাউজারেই চলে — বাংলায় প্রশ্ন করুন, সহজ বাংলায় উত্তর পান।',
-    facts: ['যেকোনো ব্রাউজারে চলে', 'বিনামূল্যে, কোনো বিজ্ঞাপন নেই'],
+    label: 'সবার নাগালে',
+    title: 'অ্যাপ ছাড়াই, যেকোনো ডিভাইসে',
+    text: 'মোবাইল, ট্যাবলেট বা কম্পিউটারের ব্রাউজারে খুললেই চলে। নিজের মতো করে বাংলায় প্রশ্ন করুন, উত্তর পান সহজ বাংলায়।',
+    facts: ['সম্পূর্ণ বিনামূল্যে, বিজ্ঞাপনমুক্ত', 'বড় লেখা ও উচ্চ কনট্রাস্টের সুবিধা'],
   },
 ]
 
@@ -79,6 +80,9 @@ export const roadmap = [
 ]
 
 // National heritage. Plain, factual captions only.
+// Not shown since 2026-11-30 (the client asked to hide the heritage band). Kept, with
+// components/HeritageArt.jsx and the .lp-heritage* rules in LandingPage.css, so the band can be
+// put back by restoring its <section> in LandingPage.jsx from git history.
 export const heritage = [
   {
     art: 'minar',

@@ -6,7 +6,6 @@ import GovSeal from './components/GovSeal'
 import PlaceScene from './components/PlaceScene'
 import PortalWall from './components/PortalWall'
 import SeasonIcon from './components/SeasonIcon'
-import { ShaheedMinarArt, ShaplaPondArt, SmritiSoudhoArt } from './components/HeritageArt'
 import HeroScene from './components/HeroScene'
 import OfficialStrip from './components/OfficialStrip'
 import SiteHeader from './components/SiteHeader'
@@ -14,14 +13,12 @@ import SiteFooter from './components/SiteFooter'
 import { ShaplaDefs } from './components/Shapla'
 import { identity } from './config/site'
 import {
-  adminStats, exampleQuestions, featuredPlaces, guideCoverage, heritage, quickTopics, seasonNotes, trustPoints,
+  adminStats, exampleQuestions, featuredPlaces, guideCoverage, quickTopics, seasonNotes, trustPoints,
 } from './content/landing'
 import { BANGLA_MONTHS, banglaDate, bnDigits, dhakaDateParts, SEASONS } from './lib/bnDate'
 import { useReducedMotion } from './lib/motion'
 import Icon from './Icon'
 import './LandingPage.css'
-
-const HERITAGE_ART = { minar: ShaheedMinarArt, soudho: SmritiSoudhoArt, shapla: ShaplaPondArt }
 
 // Reveals children once they scroll into view; counts up any [data-count] inside.
 function useReveal(motionOff) {
@@ -318,11 +315,14 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <section aria-labelledby="lp-why-title" className="lp-band lp-band-muted">
+      <section aria-labelledby="lp-why-title" className="lp-band lp-why">
         <div className="lp-wrap">
           <Reveal className="lp-section-head" motionOff={motionOff}>
-            <h2 id="lp-why-title">কেন {identity.name}</h2>
-            <p>নাগরিককে যেন এক দপ্তর থেকে আরেক দপ্তরে ঘুরতে না হয় — সহজে সঠিক তথ্য আর পরবর্তী ধাপ জানা যায়।</p>
+            <div>
+              <p className="lp-eyebrow"><span className="lp-eyebrow-dot" />নাগরিকের প্রতি অঙ্গীকার</p>
+              <h2 id="lp-why-title">নিশ্চিন্তে প্রশ্ন করুন <span className="lp-nowrap"><mark className="lp-why-name">{identity.name}</mark>-কে</span></h2>
+            </div>
+            <p>ভরসার সরকারি তথ্য, সবার হাতের নাগালে। সেবার খোঁজে আর দপ্তরে দপ্তরে ঘুরতে হবে না — জেনে নিন কী লাগবে, কোথায় যেতে হবে, পরের ধাপ কী।</p>
           </Reveal>
           <div className="lp-trust-grid">
             {trustPoints.map((point, index) => (
@@ -343,34 +343,6 @@ export default function LandingPage() {
                 </div>
               </Reveal>
             ))}
-          </div>
-        </div>
-      </section>
-
-      <section aria-labelledby="lp-heritage-title" className="lp-band lp-heritage">
-        <div className="lp-wrap">
-          <Reveal className="lp-section-head" motionOff={motionOff}>
-            <div>
-              <p className="lp-eyebrow"><span className="lp-eyebrow-dot" />আমাদের ঐতিহ্য</p>
-              <h2 id="lp-heritage-title">ভাষা, স্বাধীনতা আর বাংলার প্রকৃতি</h2>
-            </div>
-            <p>যে ইতিহাস আর প্রকৃতি আমাদের পরিচয় গড়েছে — তার প্রতি শ্রদ্ধা রেখেই নাগরিক সেবার এই আয়োজন।</p>
-          </Reveal>
-          <div className="lp-heritage-grid">
-            {heritage.map((item, index) => {
-              const Art = HERITAGE_ART[item.art]
-              return (
-                <Reveal as="figure" className="lp-heritage-card" delay={index * 0.1} key={item.title} motionOff={motionOff}>
-                  <div className="lp-heritage-art"><Art /></div>
-                  <figcaption>
-                    <span className="lp-heritage-place">{item.place}</span>
-                    <strong>{item.title}</strong>
-                    <span>{item.text}</span>
-                    {item.link && <Link className="lp-heritage-link" to={item.link}>ভ্রমণ গাইডে দেখুন <Icon name="chevron" size={13} /></Link>}
-                  </figcaption>
-                </Reveal>
-              )
-            })}
           </div>
         </div>
       </section>

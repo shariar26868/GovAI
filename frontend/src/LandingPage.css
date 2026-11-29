@@ -325,7 +325,7 @@
    ask box, so the scene keeps the flag and the sun in view (their tops are at y ≈ 146–150 of
    the 470-unit art). */
 @media (max-height: 860px) and (min-width: 641px) {
-  .lp-eyebrow {
+  .lp-hero .lp-eyebrow {
     display: none;
   }
 
@@ -455,6 +455,17 @@
 .lp-promise mark {
   background: linear-gradient(transparent 70%, rgb(244 42 65 / 18%) 70%);
   color: var(--color-accent);
+}
+
+/* "Why us" headline: the site's name in brand green, no underline or highlight (client's
+   request). The name and its "-কে" never split across lines. */
+.lp-why-name {
+  background: none;
+  color: var(--color-accent);
+}
+
+.lp-nowrap {
+  white-space: nowrap;
 }
 
 /* ---------- Portal wall: many sites, one address (components/PortalWall.jsx) ---------- */
@@ -605,10 +616,6 @@
   padding: clamp(64px, 9vw, 112px) 0;
 }
 
-.lp-band-muted {
-  background: var(--color-surface-muted);
-}
-
 .lp-section-head {
   display: flex;
   flex-wrap: wrap;
@@ -616,6 +623,12 @@
   justify-content: space-between;
   gap: 24px;
   margin-bottom: 36px;
+}
+
+/* The base eyebrow margin scales with window height for the hero; section heads get a fixed gap
+   so the pill doesn't crowd the serif headline on laptops. */
+.lp-section-head .lp-eyebrow {
+  margin-bottom: 20px;
 }
 
 .lp-section-head p,
@@ -1222,7 +1235,51 @@
   height: 12px;
 }
 
-/* ---------- Heritage ---------- */
+/* ---------- "Why us" band ("নাগরিকের প্রতি অঙ্গীকার") ----------
+ * Brand green with white cards. (It was made one step brighter than the deep heritage band
+ * that used to follow it; that band is hidden since 2026-11-30.) */
+
+.lp-why {
+  background:
+    radial-gradient(120% 80% at 85% 0%, rgb(255 255 255 / 8%), transparent 60%),
+    linear-gradient(180deg, #00684c, #005a42);
+  color: #ffffff;
+}
+
+.lp-why .lp-eyebrow {
+  background: rgb(255 255 255 / 12%);
+  box-shadow: none;
+  color: #f3e7c9;
+}
+
+.lp-why .lp-section-head h2 {
+  color: #ffffff;
+}
+
+.lp-why .lp-why-name {
+  color: #f3e7c9;
+}
+
+.lp-why .lp-section-head p:not(.lp-eyebrow) {
+  color: #d8ebe3;
+}
+
+.lp-why .lp-trust {
+  border-color: transparent;
+  color: var(--color-ink);
+  box-shadow: 0 10px 30px rgb(0 30 20 / 22%);
+}
+
+.lp-why .lp-trust:hover {
+  border-color: transparent;
+  box-shadow: 0 16px 40px rgb(0 30 20 / 32%);
+}
+
+.lp-why :focus-visible {
+  outline-color: #f3e7c9;
+}
+
+/* ---------- Heritage (hidden since 2026-11-30: not rendered; kept to put the band back) ---------- */
 
 .lp-heritage {
   position: relative;
