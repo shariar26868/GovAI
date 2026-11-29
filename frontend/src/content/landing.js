@@ -41,24 +41,31 @@ export const hotlines = [
 
 // Honest claims only: chat is held in the browser tab (React state in App.jsx) and the Core API
 // does not store conversations; source chips appear when a source is found.
+// `demo` picks the small product preview drawn above each card (TrustDemo in LandingPage.jsx).
 export const trustPoints = [
   {
-    icon: 'lock',
-    tone: 'green',
-    title: 'আপনার তথ্য, আপনার কাছেই।',
-    text: 'সাধারণ প্রশ্নের জন্য নাম, এনআইডি নম্বর বা পাসওয়ার্ড লাগে না। GovAI কথোপকথন ডেটাবেসে রাখে না — পাতা বন্ধ করলেই মুছে যায়।',
+    demo: 'privacy',
+    icon: 'shieldLock',
+    label: 'গোপনীয়তা',
+    title: 'আপনার তথ্য, আপনার কাছেই',
+    text: 'সাধারণ প্রশ্নের জন্য নাম, এনআইডি নম্বর বা পাসওয়ার্ড লাগে না। কথোপকথন এই ট্যাবেই থাকে — পাতা বন্ধ করলেই মুছে যায়।',
+    facts: ['লগইন বা নিবন্ধন লাগে না', 'কথোপকথন ডেটাবেসে রাখা হয় না'],
   },
   {
-    icon: 'shield',
-    tone: 'sand',
-    title: 'উত্তরের সঙ্গে সূত্র।',
-    text: 'যেখানে পাওয়া যায়, উত্তরের সঙ্গে সংশ্লিষ্ট সরকারি পোর্টালের লিংক থাকে, যাতে গুরুত্বপূর্ণ তথ্য নিজে মিলিয়ে নিতে পারেন।',
+    demo: 'sources',
+    icon: 'fileCheck',
+    label: 'যাচাইযোগ্য উত্তর',
+    title: 'উত্তরের সঙ্গে সূত্র',
+    text: 'যেখানে পাওয়া যায়, উত্তরের নিচে সংশ্লিষ্ট পোর্টালের লিংক থাকে, যাতে গুরুত্বপূর্ণ তথ্য নিজে মিলিয়ে নিতে পারেন।',
+    facts: ['সরকারি সাইট আলাদা চিহ্নে দেখায়', 'এক ক্লিকে মূল পাতায় যান'],
   },
   {
-    icon: 'device',
-    tone: 'mint',
-    title: 'কোনো অ্যাপ নামাতে হবে না।',
+    demo: 'devices',
+    icon: 'devices',
+    label: 'সবার জন্য সহজ',
+    title: 'কোনো অ্যাপ নামাতে হবে না',
     text: 'মোবাইল, ট্যাবলেট বা কম্পিউটারের ব্রাউজারেই চলে — বাংলায় প্রশ্ন করুন, সহজ বাংলায় উত্তর পান।',
+    facts: ['যেকোনো ব্রাউজারে চলে', 'বিনামূল্যে, কোনো বিজ্ঞাপন নেই'],
   },
 ]
 
@@ -94,9 +101,25 @@ export const heritage = [
   },
 ]
 
+// `id` is the place's id in src/data/bangladeshPlaces.js: the card opens the guide with that
+// place selected (?place=). `icon` is the guide's family icon. Keep names/districts in step
+// with the data file.
 export const featuredPlaces = [
-  { name: 'কক্সবাজার', kind: 'সমুদ্র ও উপকূল', art: 'sea' },
-  { name: 'সাজেক', kind: 'পাহাড় ও মেঘ', art: 'hill' },
-  { name: 'সুন্দরবন', kind: 'ম্যানগ্রোভ বন', art: 'forest' },
-  { name: 'পাহাড়পুর', kind: 'ঐতিহ্য ও প্রত্নতত্ত্ব', art: 'heritage' },
+  { id: 'cox-bazar-sea-beach', name: 'কক্সবাজার', district: 'কক্সবাজার, চট্টগ্রাম', kind: 'সমুদ্রসৈকত', icon: 'wave', art: 'sea' },
+  { id: 'sajek', name: 'সাজেক ভ্যালি', district: 'রাঙামাটি, চট্টগ্রাম', kind: 'পাহাড় ও মেঘ', icon: 'mountain', art: 'hill' },
+  { id: 'sundarbans-khulna', name: 'সুন্দরবন', district: 'খুলনা', kind: 'ম্যানগ্রোভ বন', icon: 'tree', art: 'forest' },
+  { id: 'paharpur', name: 'পাহাড়পুর বৌদ্ধবিহার', district: 'নওগাঁ, রাজশাহী', kind: 'ইউনেস্কো বিশ্ব ঐতিহ্য', icon: 'fort', art: 'heritage' },
+]
+
+// Count of places in src/data/bangladeshPlaces.js and the divisions they cover. Update with the data.
+export const guideCoverage = { places: 80, divisions: 8 }
+
+// One line per season (same order as SEASONS in lib/bnDate.js). General, factual notes only.
+export const seasonNotes = [
+  'গরম আর কালবৈশাখীর সময়, আম-কাঁঠালের মৌসুম। ভ্রমণে দুপুরের কড়া রোদ এড়িয়ে চলুন।',
+  'নদী আর হাওর ভরা থাকে, ঝরনায় পানি বাড়ে। পাহাড়ি পথ পিচ্ছিল হতে পারে — পূর্বাভাস দেখে বের হোন।',
+  'নীল আকাশে সাদা মেঘ, নদীর চরে কাশফুল। হাওর আর নদীপথে ঘোরার ভালো সময়।',
+  'নতুন ধান কাটা আর নবান্নের সময়। আবহাওয়া আরামদায়ক, ভ্রমণের মৌসুম শুরু হয়।',
+  'কুয়াশা, খেজুরের রস আর পিঠার মৌসুম। সমুদ্র, পাহাড় আর বনে বেড়ানোর জনপ্রিয় সময়।',
+  'শিমুল-পলাশ ফোটে, পহেলা ফাল্গুনে বসন্ত উৎসব। দিন উষ্ণ হতে শুরু করে।',
 ]

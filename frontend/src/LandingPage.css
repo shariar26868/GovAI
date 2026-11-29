@@ -610,76 +610,433 @@
   font-size: 0.8125rem;
 }
 
-/* ---------- Trust ---------- */
+/* ---------- Trust ("কেন GovAI") ----------
+ * Three equal cards: a small product preview on top (TrustDemo in LandingPage.jsx),
+ * then a labelled icon, the claim, a short explanation and two checked facts pinned to
+ * the bottom, so the fact rows line up across the cards whatever the text length.
+ */
 
 .lp-trust-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 40px 32px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.lp-trust {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 20px;
+  box-shadow: 0 1px 2px rgb(16 26 21 / 4%);
+  background: var(--color-surface);
+}
+
+/* Keeps the reveal transition from .lp-reveal and adds the hover one. */
+.lp-trust.lp-reveal {
+  transition:
+    opacity .8s cubic-bezier(.2, .7, .2, 1),
+    transform .8s cubic-bezier(.2, .7, .2, 1),
+    box-shadow .3s ease,
+    border-color .3s ease;
+}
+
+.lp-trust:hover {
+  border-color: rgb(0 106 78 / 28%);
+  box-shadow: var(--shadow-md);
+}
+
+.lp-trust-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 24px 26px 26px;
+}
+
+.lp-trust-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 14px;
+  color: var(--color-accent);
+  font-size: 0.875rem;
+  font-weight: var(--weight-ui);
+}
+
+.lp-trust-icon {
+  display: grid;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border-radius: 11px;
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
 }
 
 .lp-trust h3 {
-  margin-top: 20px;
-  font-size: clamp(1.375rem, 2.4vw, 1.625rem);
+  font-size: clamp(1.25rem, 2vw, 1.4375rem);
+  line-height: 1.45;
+}
+
+.lp-trust-text {
+  margin: 8px 0 22px;
+  color: var(--color-ink-muted);
+  font-size: 0.9688rem;
+  line-height: 1.75;
+}
+
+.lp-trust-facts {
+  display: grid;
+  gap: 8px;
+  margin: auto 0 0;
+  padding: 16px 0 0;
+  border-top: 1px solid var(--color-border);
+  list-style: none;
+}
+
+.lp-trust-facts li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--color-ink);
+  font-size: 0.9063rem;
+  font-weight: 500;
+}
+
+.lp-trust-facts svg {
+  flex: none;
+  padding: 3px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  color: #ffffff;
+  stroke-width: 3;
+  width: 18px;
+  height: 18px;
+}
+
+/* Product previews. Sizes are px on purpose: they are pictures of the interface at a small
+   scale, not text to read, and must keep their shape when the accessibility menu enlarges text. */
+.lp-demo {
+  position: relative;
+  display: grid;
+  height: 212px;
+  place-items: center;
+  overflow: hidden;
+  padding: 22px;
+  border-bottom: 1px solid var(--color-border);
+  background:
+    radial-gradient(rgb(0 106 78 / 11%) 1px, transparent 1.4px) 0 0 / 16px 16px,
+    linear-gradient(180deg, #f2f7f4, #e4efe9);
+  font-family: var(--font-sans);
   line-height: 1.4;
 }
 
-.lp-trust p {
-  margin: 6px 0 0;
-  color: var(--color-ink-muted);
-}
-
-.lp-tile {
-  position: relative;
-  display: grid;
-  aspect-ratio: 16 / 9;
-  place-items: center;
-  overflow: hidden;
-  border-radius: 20px;
+.lp-demo > :first-child {
   transition: transform .4s cubic-bezier(.2, .7, .2, 1);
 }
 
-.lp-trust:hover .lp-tile {
+.lp-trust:hover .lp-demo > :first-child {
   transform: translateY(-4px);
 }
 
-.lp-tile-green {
-  background:
-    radial-gradient(circle at 50% 50%, transparent 0 60px, rgb(255 255 255 / 10%) 61px 62px, transparent 63px 100px, rgb(255 255 255 / 8%) 101px 102px, transparent 103px),
-    linear-gradient(160deg, #0b3d2e, #006a4e 70%, #1f7a5c);
-}
-
-.lp-tile-sand {
-  background:
-    repeating-linear-gradient(0deg, transparent 0 30px, rgb(176 138 82 / 18%) 30px 31px),
-    linear-gradient(150deg, #f7f1e3, #efe5cf);
-}
-
-.lp-tile-mint {
-  background: linear-gradient(150deg, #eef5f0, #dcebe2);
-  outline: 1.5px dashed rgb(0 106 78 / 22%);
-  outline-offset: -22px;
-}
-
-.lp-tile-alpona {
-  position: absolute;
-  width: 78%;
-  aspect-ratio: 1;
-  color: #ffffff;
-  opacity: .16;
-  animation: lp-spin 120s linear infinite;
-}
-
-.lp-tile-badge {
-  position: relative;
+.lp-demo-lines {
   display: grid;
-  width: 80px;
-  height: 80px;
+  gap: 5px;
+}
+
+.lp-demo-lines b {
+  display: block;
+  width: 92%;
+  height: 6px;
+  border-radius: 3px;
+  background: #e5e9e6;
+}
+
+.lp-demo-lines b:nth-child(2) { width: 68%; }
+.lp-demo-lines b:nth-child(3) { width: 80%; }
+
+/* Privacy: a guest chat in a browser tab. */
+.lp-demo-window,
+.lp-demo-answer {
+  width: min(100%, 290px);
+  overflow: hidden;
+  border: 1px solid rgb(16 26 21 / 8%);
+  border-radius: 12px;
+  box-shadow: 0 12px 30px rgb(16 26 21 / 10%), 0 1px 2px rgb(16 26 21 / 6%);
+  background: #ffffff;
+}
+
+.lp-demo-bar {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 10px;
+  border-bottom: 1px solid #eceeeb;
+  background: #f7f8f6;
+}
+
+.lp-demo-bar i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #d6dad7;
+}
+
+.lp-demo-url {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 4px;
+  height: 17px;
+  margin-left: 8px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1px #e6e8e5;
+  color: var(--color-ink-muted);
+  font-size: 10px;
+}
+
+.lp-demo-url svg {
+  color: var(--color-accent);
+}
+
+.lp-demo-chat {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 12px 12px 16px;
+}
+
+.lp-demo-guest {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--color-accent-soft);
+  color: var(--color-accent-strong);
+  font-size: 10.5px;
+  font-weight: 600;
+}
+
+.lp-demo-bubble {
+  align-self: flex-end;
+  max-width: 86%;
+  padding: 6px 11px;
+  border-radius: 12px 12px 4px;
+  background: var(--color-accent-soft);
+  color: var(--color-ink);
+  font-size: 11.5px;
+}
+
+.lp-demo-toast {
+  position: absolute;
+  right: 16px;
+  bottom: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  box-shadow: 0 8px 20px rgb(16 26 21 / 22%);
+  background: #13241d;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.lp-demo-toast svg {
+  color: #9fd8c1;
+}
+
+/* Sources: an answer with its source cards, as the chat draws them. */
+.lp-demo-answer {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 11px 12px 12px;
+}
+
+.lp-demo-who {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-ink);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.lp-demo-src-label {
+  margin-top: 2px;
+  padding-top: 7px;
+  border-top: 1px solid #eceeeb;
+  color: var(--color-ink-muted);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.lp-demo-src {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 7px;
+  border: 1px solid #e6e8e5;
+  border-radius: 8px;
+  font-size: 11px;
+}
+
+.lp-demo-src-tile {
+  display: grid;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  place-items: center;
+  border-radius: 6px;
+  background: var(--color-accent);
+  color: #ffffff;
+}
+
+.lp-demo-src-name {
+  overflow: hidden;
+  flex: 1;
+  color: var(--color-ink);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lp-demo-badge {
+  flex: none;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--color-accent-soft);
+  color: var(--color-accent-strong);
+  font-size: 9.5px;
+  font-weight: 600;
+}
+
+/* Devices: the same page on a laptop and a phone. */
+.lp-demo-devices {
+  grid-auto-flow: column;
+  place-content: center;
+  align-items: end;
+}
+
+.lp-demo-laptop {
+  width: min(228px, calc(100vw - 140px));
+}
+
+.lp-demo-screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  aspect-ratio: 16 / 10;
+  border: 6px solid #1d2622;
+  border-bottom-width: 8px;
+  border-radius: 10px 10px 2px 2px;
+  background:
+    radial-gradient(circle at 50% 0, var(--color-accent-soft), transparent 70%),
+    #ffffff;
+}
+
+.lp-demo-base {
+  display: block;
+  width: 116%;
+  height: 8px;
+  margin-left: -8%;
+  border-radius: 1px 1px 8px 8px;
+  background: linear-gradient(180deg, #d5dad6, #b9c0bb);
+}
+
+.lp-demo-hello {
+  color: var(--color-accent-strong);
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.lp-demo-ask {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 78%;
+  height: 22px;
+  padding: 0 3px 0 9px;
+  border: 1px solid #e1e4e1;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #8a948f;
+  font-size: 9px;
+}
+
+.lp-demo-ask i {
+  display: grid;
+  width: 16px;
+  height: 16px;
   place-items: center;
   border-radius: 50%;
-  background: rgb(255 255 255 / 94%);
-  box-shadow: var(--shadow-md);
-  color: var(--color-accent);
+  background: var(--color-accent);
+  color: #ffffff;
+}
+
+.lp-demo-phone {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  width: 76px;
+  height: 146px;
+  margin: 0 0 -4px -34px;
+  padding: 18px 7px 8px;
+  border: 5px solid #1d2622;
+  border-radius: 17px;
+  box-shadow: 0 12px 26px rgb(16 26 21 / 22%);
+  background: #ffffff;
+}
+
+.lp-demo-notch {
+  position: absolute;
+  top: 5px;
+  left: 50%;
+  width: 22px;
+  height: 4px;
+  border-radius: 2px;
+  background: #1d2622;
+  transform: translateX(-50%);
+}
+
+.lp-demo-phone .lp-demo-hello {
+  font-size: 9px;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.lp-demo-phone .lp-demo-lines b {
+  width: 100%;
+  height: 4px;
+}
+
+.lp-demo-phone .lp-demo-lines b:nth-child(2) {
+  width: 70%;
+}
+
+.lp-demo-phone .lp-demo-ask {
+  justify-content: flex-end;
+  width: 100%;
+  height: 16px;
+  margin-top: auto;
+  padding: 0 2px;
+}
+
+.lp-demo-phone .lp-demo-ask i {
+  width: 12px;
+  height: 12px;
 }
 
 /* ---------- Services ---------- */
@@ -989,92 +1346,316 @@
   font-weight: 600;
 }
 
-/* ---------- Culture ---------- */
+/* ---------- Culture ("ষড়ঋতুর দেশকে নতুন করে দেখুন") ----------
+ * Left: the heading, a season picker (six buttons with SeasonIcon, the current season marked
+ * "এখন", one note for the chosen season) and the guide button. Right: four featured places
+ * as a bento of illustrated cards (PlaceScene), each opening the guide on that place.
+ */
 
 .lp-culture {
   display: grid;
-  grid-template-columns: 1.05fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.02fr);
   align-items: center;
-  gap: 48px;
+  gap: 56px;
 }
 
+/* Season colours: icon and selected border on a light tint. */
+.lp-season-0 { --season: #b45309; --season-tint: #fdf1de; }
+.lp-season-1 { --season: #1f6aa0; --season-tint: #e4f0f8; }
+.lp-season-2 { --season: #0f766e; --season-tint: #e1f2ef; }
+.lp-season-3 { --season: #a16207; --season-tint: #faf3d6; }
+.lp-season-4 { --season: #4a5a70; --season-tint: #edf0f4; }
+.lp-season-5 { --season: #c0392b; --season-tint: #fcebe8; }
+
 .lp-seasons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 18px 0 26px;
+  margin: 28px 0 30px;
+}
+
+.landing .lp-seasons-label {
+  margin: 0 0 12px;
+  color: var(--color-ink);
+  font-size: 0.9375rem;
+  font-weight: var(--weight-ui);
+}
+
+.lp-seasons-label span {
+  color: var(--color-ink-muted);
+  font-weight: 400;
+}
+
+.lp-season-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.lp-seasons li {
-  padding: 4px 12px;
+.lp-season {
+  position: relative;
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  column-gap: 11px;
+  align-items: center;
+  width: 100%;
+  min-height: 64px;
+  padding: 10px 12px;
   border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .2s, background-color .2s, box-shadow .2s;
+}
+
+.lp-season:hover {
+  border-color: var(--color-border-strong);
+}
+
+.lp-season[aria-pressed="true"] {
+  border-color: var(--season);
+  background: var(--season-tint);
+  box-shadow: 0 0 0 1px var(--season), 0 6px 16px rgb(16 26 21 / 8%);
+}
+
+.lp-season-icon {
+  display: grid;
+  grid-row: span 2;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--season-tint);
+  color: var(--season);
+}
+
+.lp-season[aria-pressed="true"] .lp-season-icon {
+  background: var(--color-surface);
+}
+
+.lp-season-name {
+  align-self: end;
+  font-size: 1rem;
+  font-weight: var(--weight-ui);
+  line-height: 1.3;
+}
+
+.lp-season-months {
+  overflow: hidden;
+  align-self: start;
+  color: var(--color-ink-muted);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lp-season-now {
+  position: absolute;
+  top: -9px;
+  right: 10px;
+  padding: 1px 8px;
   border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  color: #ffffff;
+  font-size: 0.6875rem;
+  font-weight: var(--weight-ui);
+  line-height: 1.6;
+}
+
+.landing .lp-season-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-height: 84px;
+  margin: 12px 0 0;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--season-tint);
+  color: var(--color-ink);
+  font-size: 0.9375rem;
+  line-height: 1.65;
+}
+
+.lp-season-note svg {
+  flex: none;
+  margin-top: 3px;
+  color: var(--season);
+}
+
+.lp-season-note strong {
+  display: block;
+  font-weight: var(--weight-ui);
+}
+
+.lp-culture-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+}
+
+.landing .lp-culture-actions p {
+  margin: 0;
   color: var(--color-ink-muted);
   font-size: 0.875rem;
 }
 
-.lp-seasons li.is-now {
-  border-color: var(--color-accent);
-  background: var(--color-accent-soft);
-  color: var(--color-accent);
-  font-weight: 600;
+.lp-primary-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 22px;
+  border-radius: var(--radius-pill);
+  box-shadow: 0 6px 18px rgb(0 106 78 / 22%);
+  background: var(--color-accent);
+  color: var(--color-ink-inverse);
+  font-weight: var(--weight-ui);
+  text-decoration: none;
+  transition: background-color .2s;
 }
 
+.lp-primary-button:hover {
+  background: var(--color-accent-strong);
+}
+
+/* Featured places: a bento — the beach tall on the left, the hills and the forest beside
+   it, the vihara wide underneath. */
 .lp-places {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 12px;
+  grid-template-areas:
+    "sea hill"
+    "sea forest"
+    "heritage heritage";
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: repeat(3, 186px);
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
+
+.lp-place-sea { grid-area: sea; }
+.lp-place-hill { grid-area: hill; }
+.lp-place-forest { grid-area: forest; }
+.lp-place-heritage { grid-area: heritage; }
 
 .lp-place {
   position: relative;
   display: flex;
+  isolation: isolate;
   flex-direction: column;
-  justify-content: flex-end;
-  min-height: 160px;
-  padding: 16px;
+  justify-content: space-between;
+  height: 100%;
+  padding: 14px;
   overflow: hidden;
-  border-radius: var(--radius-lg);
-  color: #fff;
+  border-radius: 18px;
+  box-shadow: 0 1px 2px rgb(16 26 21 / 8%), 0 8px 24px rgb(16 26 21 / 8%);
+  color: #ffffff;
   text-decoration: none;
+  transition: box-shadow .3s ease;
 }
 
-.lp-place svg {
+.lp-place-art {
   position: absolute;
   inset: 0;
+  z-index: -2;
   width: 100%;
   height: 100%;
-  transition: transform .6s cubic-bezier(.2, .7, .2, 1);
+  transition: transform .7s cubic-bezier(.2, .7, .2, 1);
 }
 
-.lp-place:hover svg {
-  transform: scale(1.06);
-}
-
-.lp-place::before {
+.lp-place::after {
   position: absolute;
   inset: 0;
-  z-index: 1;
-  background: linear-gradient(180deg, transparent 35%, rgb(0 0 0 / 50%));
+  z-index: -1;
+  background: linear-gradient(180deg, rgb(8 20 14 / 0%) 34%, rgb(8 20 14 / 38%) 58%, rgb(8 20 14 / 82%));
   content: "";
 }
 
-.lp-place strong,
-.lp-place small {
-  position: relative;
-  z-index: 2;
+.lp-place:hover {
+  box-shadow: 0 2px 4px rgb(16 26 21 / 10%), 0 18px 40px rgb(16 26 21 / 18%);
 }
 
-.lp-place strong {
-  font-size: 1.1875rem;
-  font-weight: 600;
+.lp-place:hover .lp-place-art {
+  transform: scale(1.05);
 }
 
-.lp-place small {
+.lp-place-kind {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px 4px 8px;
+  border-radius: var(--radius-pill);
+  box-shadow: 0 2px 8px rgb(16 26 21 / 12%);
+  background: rgb(255 255 255 / 92%);
+  color: var(--color-ink);
+  font-size: 0.8125rem;
+  font-weight: var(--weight-ui);
+  line-height: 1.5;
+}
+
+.lp-place-kind svg {
+  color: var(--color-accent);
+}
+
+.lp-place-text {
+  display: grid;
+  gap: 2px;
+  padding-right: 44px;
+  text-shadow: 0 1px 8px rgb(0 0 0 / 35%);
+}
+
+.lp-place-text strong {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: var(--weight-heading);
+  line-height: 1.35;
+}
+
+.lp-place-text small {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   font-size: 0.875rem;
-  opacity: .92;
+  opacity: .95;
+}
+
+.lp-place-go {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 1px solid rgb(255 255 255 / 45%);
+  border-radius: 50%;
+  background: rgb(255 255 255 / 16%);
+  backdrop-filter: blur(4px);
+  color: #ffffff;
+  transition: background-color .2s, color .2s;
+}
+
+.lp-place:hover .lp-place-go,
+.lp-place:focus-visible .lp-place-go {
+  background: #ffffff;
+  color: var(--color-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-place:hover .lp-place-art {
+    transform: none;
+  }
+}
+
+html.no-motion .lp-place:hover .lp-place-art {
+  transform: none;
 }
 
 /* ---------- Footer ---------- */
@@ -1250,10 +1831,28 @@ html.no-motion .landing .lp-map .map-link {
     grid-template-columns: 1fr;
   }
 
-  /* Three items each: kept in one row of three, so no card is left alone on a second row. */
-  .lp-trust-grid,
+  /* Three items: kept in one row of three, so no card is left alone on a second row. */
   .lp-heritage-grid {
     gap: 28px 16px;
+  }
+
+  /* Trust cards are too narrow for their previews at three across: one per row, with the
+     preview beside the text. */
+  .lp-trust-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .lp-trust {
+    display: grid;
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1fr);
+  }
+
+  .lp-demo {
+    height: auto;
+    min-height: 236px;
+    border-right: 1px solid var(--color-border);
+    border-bottom: 0;
   }
 }
 
@@ -1322,9 +1921,88 @@ html.no-motion .landing .lp-map .map-link {
     grid-template-columns: repeat(2, 1fr);
   }
 
-  /* One column on phones: shorter pictures, so the page isn't a long run of tall cards. */
-  .lp-tile {
-    aspect-ratio: 2 / 1;
+  /* Places: the beach wide on top, hills and forest side by side, the vihara wide below. */
+  .lp-places {
+    grid-template-areas:
+      "sea sea"
+      "hill forest"
+      "heritage heritage";
+    grid-template-rows: 200px 168px 168px;
+    gap: 10px;
+  }
+
+  .lp-place {
+    padding: 12px;
+  }
+
+  .lp-place-text strong {
+    font-size: 1.0625rem;
+  }
+
+  .lp-place-text small {
+    font-size: 0.8125rem;
+  }
+
+  .lp-place-hill .lp-place-text,
+  .lp-place-forest .lp-place-text {
+    padding-right: 0;
+  }
+
+  .lp-place-hill .lp-place-go,
+  .lp-place-forest .lp-place-go {
+    display: none;
+  }
+
+  /* Seasons: three narrow buttons per row, icon above the name. */
+  .lp-season-grid {
+    gap: 8px;
+  }
+
+  .lp-season {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    row-gap: 4px;
+    padding: 12px 6px 10px;
+    text-align: center;
+  }
+
+  .lp-season-icon {
+    grid-row: auto;
+    width: 36px;
+    height: 36px;
+  }
+
+  .lp-season-months {
+    max-width: 100%;
+    font-size: 0.6875rem;
+    white-space: normal;
+  }
+
+  .lp-season-now {
+    right: 50%;
+    transform: translateX(50%);
+  }
+
+  .lp-culture-actions .lp-primary-button {
+    justify-content: center;
+    width: 100%;
+  }
+
+  /* One column on phones: the preview goes back above the text, a little shorter. */
+  .lp-trust {
+    display: flex;
+  }
+
+  .lp-demo {
+    height: auto;
+    min-height: 196px;
+    padding: 18px;
+    border-right: 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .lp-trust-body {
+    padding: 20px 20px 22px;
   }
 
   .lp-road {

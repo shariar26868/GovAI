@@ -3,6 +3,8 @@ import { Link, useNavigate } from 'react-router-dom'
 import Alpona from './components/Alpona'
 import BangladeshMap from './components/BangladeshMap'
 import GovSeal from './components/GovSeal'
+import PlaceScene from './components/PlaceScene'
+import SeasonIcon from './components/SeasonIcon'
 import { ShaheedMinarArt, ShaplaPondArt, SmritiSoudhoArt } from './components/HeritageArt'
 import HeroScene from './components/HeroScene'
 import OfficialStrip from './components/OfficialStrip'
@@ -10,10 +12,10 @@ import SiteHeader from './components/SiteHeader'
 import { ShaplaDefs } from './components/Shapla'
 import { identity } from './config/site'
 import {
-  adminStats, exampleQuestions, featuredPlaces, heritage, hotlines, quickTopics, roadmap, trustPoints,
+  adminStats, exampleQuestions, featuredPlaces, guideCoverage, heritage, hotlines, quickTopics, roadmap, seasonNotes, trustPoints,
 } from './content/landing'
 import { categoryIcon } from './content/services'
-import { banglaDate, bnDigits, dhakaDateParts, formatBnDate, SEASONS } from './lib/bnDate'
+import { BANGLA_MONTHS, banglaDate, bnDigits, dhakaDateParts, formatBnDate, SEASONS } from './lib/bnDate'
 import { useReducedMotion } from './lib/motion'
 import { getServices } from './services/api'
 import Icon from './Icon'
@@ -50,6 +52,11 @@ function useReveal(motionOff) {
   return [ref, seen || motionOff]
 }
 
+// "কার্তিক–অগ্রহায়ণ": the two Bangla months of a season.
+function seasonMonths(index) {
+  return `${BANGLA_MONTHS[index * 2]}–${BANGLA_MONTHS[index * 2 + 1]}`
+}
+
 function Reveal({ as: Tag = 'div', className = '', delay = 0, motionOff, children, ...props }) {
   const [ref, shown] = useReveal(motionOff)
   return (
@@ -76,44 +83,66 @@ function CountUp({ value, run, motionOff }) {
   return bnDigits(motionOff ? value : current)
 }
 
-function PlaceArt({ kind }) {
-  const scenes = {
-    sea: (
-      <>
-        <rect fill="#8cc3d1" height="160" width="200" />
-        <circle cx="150" cy="40" fill="#ffd27a" r="18" />
-        <path d="M0 92 Q 50 82 100 92 T 200 92 V160 H0Z" fill="#3f8aa3" />
-        <path d="M0 104 Q 50 96 100 104 T 200 104" fill="none" opacity=".6" stroke="#fff" strokeWidth="2" />
-        <path d="M0 130 Q 80 116 200 128 V160 H0Z" fill="#e9d7ae" />
-      </>
-    ),
-    hill: (
-      <>
-        <rect fill="#c9dfe6" height="160" width="200" />
-        <path d="M0 100 L 40 60 L 80 96 L 130 44 L 200 104 V160 H0Z" fill="#6f9d75" />
-        <path d="M0 120 L 60 84 L 110 116 L 160 80 L 200 110 V160 H0Z" fill="#3e6b45" />
-        <path d="M0 92 Q 100 80 200 96" fill="none" opacity=".55" stroke="#fff" strokeWidth="10" />
-      </>
-    ),
-    forest: (
-      <>
-        <rect fill="#a8c4a2" height="160" width="200" />
-        <g fill="#24492f"><ellipse cx="30" cy="70" rx="40" ry="34" /><ellipse cx="100" cy="60" rx="44" ry="38" /><ellipse cx="170" cy="72" rx="40" ry="34" /></g>
-        <path d="M0 112 Q 100 100 200 114 V160 H0Z" fill="#5f8f86" />
-        <path d="M120 120 q 8 -10 16 -2 q 8 6 18 -4" fill="none" stroke="#e0a24a" strokeLinecap="round" strokeWidth="4" />
-      </>
-    ),
-    heritage: (
-      <>
-        <rect fill="#efd9b4" height="160" width="200" />
-        <path d="M40 120 L 60 84 H 140 L 160 120Z" fill="#b8693f" />
-        <path d="M60 84 L 76 56 H 124 L 140 84Z" fill="#a35a33" />
-        <path d="M76 56 L 92 32 H 108 L 124 56Z" fill="#8e4c2a" />
-        <rect fill="#9bb986" height="40" width="200" y="120" />
-      </>
-    ),
+// Small, decorative previews of how the product actually behaves (guest chat kept in the tab,
+// an answer with its source cards as ChatPage draws them, the same page on phone and laptop).
+// Illustrations only: hidden from screen readers, since the card text says the same thing.
+function TrustDemo({ kind }) {
+  if (kind === 'privacy') {
+    return (
+      <div aria-hidden="true" className="lp-demo lp-demo-privacy">
+        <div className="lp-demo-window">
+          <div className="lp-demo-bar">
+            <i /><i /><i />
+            <span className="lp-demo-url"><Icon name="lock" size={11} />{identity.name}</span>
+          </div>
+          <div className="lp-demo-chat">
+            <span className="lp-demo-guest"><Icon name="user" size={12} />অতিথি মোড · লগইন নেই</span>
+            <span className="lp-demo-bubble">জন্ম নিবন্ধন সংশোধন কীভাবে করব?</span>
+            <span className="lp-demo-lines"><b /><b /></span>
+          </div>
+        </div>
+        <span className="lp-demo-toast"><Icon name="trash" size={13} />ট্যাব বন্ধ করলে মুছে যায়</span>
+      </div>
+    )
   }
-  return <svg aria-hidden="true" preserveAspectRatio="xMidYMid slice" viewBox="0 0 200 160">{scenes[kind]}</svg>
+  if (kind === 'sources') {
+    return (
+      <div aria-hidden="true" className="lp-demo lp-demo-sources">
+        <div className="lp-demo-answer">
+          <span className="lp-demo-who"><GovSeal decorative size={18} />{identity.assistantLabel}</span>
+          <span className="lp-demo-lines"><b /><b /><b /></span>
+          <span className="lp-demo-src-label">সূত্র</span>
+          <span className="lp-demo-src">
+            <span className="lp-demo-src-tile"><Icon name="landmark" size={13} /></span>
+            <span className="lp-demo-src-name">epassport.gov.bd</span>
+            <span className="lp-demo-badge">সরকারি ঠিকানা</span>
+          </span>
+          <span className="lp-demo-src">
+            <span className="lp-demo-src-tile"><Icon name="landmark" size={13} /></span>
+            <span className="lp-demo-src-name">dip.gov.bd</span>
+            <span className="lp-demo-badge">সরকারি ঠিকানা</span>
+          </span>
+        </div>
+      </div>
+    )
+  }
+  return (
+    <div aria-hidden="true" className="lp-demo lp-demo-devices">
+      <div className="lp-demo-laptop">
+        <div className="lp-demo-screen">
+          <span className="lp-demo-hello">হ্যালো, বাংলাদেশ</span>
+          <span className="lp-demo-ask">প্রশ্ন লিখুন…<i><Icon name="arrow" size={9} /></i></span>
+        </div>
+        <span className="lp-demo-base" />
+      </div>
+      <div className="lp-demo-phone">
+        <span className="lp-demo-notch" />
+        <span className="lp-demo-hello">হ্যালো, বাংলাদেশ</span>
+        <span className="lp-demo-lines"><b /><b /></span>
+        <span className="lp-demo-ask"><i><Icon name="arrow" size={8} /></i></span>
+      </div>
+    </div>
+  )
 }
 
 export default function LandingPage() {
@@ -137,6 +166,7 @@ export default function LandingPage() {
   const rotating = !examplesPaused && !motionOff && !inputFocused && !question
   const example = exampleQuestions[exampleIndex]
   const [currentSeason] = useState(() => banglaDate(dhakaDateParts()).seasonIndex)
+  const [shownSeason, setShownSeason] = useState(currentSeason)
 
   useEffect(() => {
     if (!rotating) return undefined
@@ -306,12 +336,20 @@ export default function LandingPage() {
           <div className="lp-trust-grid">
             {trustPoints.map((point, index) => (
               <Reveal as="article" className="lp-trust" delay={index * 0.1} key={point.title} motionOff={motionOff}>
-                <div className={`lp-tile lp-tile-${point.tone}`}>
-                  {point.tone === 'green' && <Alpona className="lp-tile-alpona" />}
-                  <span className="lp-tile-badge"><Icon name={point.icon} size={34} /></span>
+                <TrustDemo kind={point.demo} />
+                <div className="lp-trust-body">
+                  <p className="lp-trust-label">
+                    <span className="lp-trust-icon"><Icon name={point.icon} size={20} /></span>
+                    {point.label}
+                  </p>
+                  <h3>{point.title}</h3>
+                  <p className="lp-trust-text">{point.text}</p>
+                  <ul className="lp-trust-facts">
+                    {point.facts.map((fact) => (
+                      <li key={fact}><Icon name="check" size={16} />{fact}</li>
+                    ))}
+                  </ul>
                 </div>
-                <h3>{point.title}</h3>
-                <p>{point.text}</p>
               </Reveal>
             ))}
           </div>
@@ -435,22 +473,56 @@ export default function LandingPage() {
             <p className="lp-eyebrow"><span className="lp-eyebrow-dot" />বাংলাদেশ পরিচিতি</p>
             <h2 id="lp-culture-title">ষড়ঋতুর দেশকে নতুন করে দেখুন</h2>
             <p className="lp-lead">সৈকত, পাহাড়, বন, হাওর আর ঐতিহাসিক স্থানের বাছাই করা গাইড — মানচিত্রে জায়গা খুঁজুন, যাতায়াতের ধারণা নিন।</p>
-            <ul aria-label="ছয় ঋতু" className="lp-seasons">
-              {SEASONS.map((season, index) => (
-                <li aria-current={index === currentSeason ? 'true' : undefined} className={index === currentSeason ? 'is-now' : ''} key={season}>{season}</li>
-              ))}
-            </ul>
-            <Link className="lp-outline-button" to="/explore/bangladesh">ভ্রমণ গাইড দেখুন <Icon name="chevron" size={15} /></Link>
+            <div className="lp-seasons">
+              <p className="lp-seasons-label" id="lp-seasons-label">ষড়ঋতু <span>· যেকোনো ঋতু বেছে দেখুন</span></p>
+              <ul aria-labelledby="lp-seasons-label" className="lp-season-grid">
+                {SEASONS.map((season, index) => (
+                  <li key={season}>
+                    <button
+                      aria-pressed={index === shownSeason}
+                      className={`lp-season lp-season-${index}`}
+                      onClick={() => setShownSeason(index)}
+                      type="button"
+                    >
+                      <span className="lp-season-icon"><SeasonIcon index={index} size={22} /></span>
+                      <span className="lp-season-name">{season}</span>
+                      <span className="lp-season-months">{seasonMonths(index)}</span>
+                      {index === currentSeason && <span className="lp-season-now">এখন</span>}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              <p aria-live="polite" className={`lp-season-note lp-season-${shownSeason}`}>
+                <SeasonIcon index={shownSeason} size={20} />
+                <span>
+                  <strong>{SEASONS[shownSeason]}{shownSeason === currentSeason ? ' — এখন চলছে' : ''}</strong>
+                  {seasonNotes[shownSeason]}
+                </span>
+              </p>
+            </div>
+            <div className="lp-culture-actions">
+              <Link className="lp-primary-button" to="/explore/bangladesh">
+                <Icon name="map" size={18} />ভ্রমণ গাইড দেখুন
+              </Link>
+              <p>{bnDigits(guideCoverage.divisions)} বিভাগের {bnDigits(guideCoverage.places)}টি দর্শনীয় স্থান, মানচিত্রসহ</p>
+            </div>
           </Reveal>
-          <div className="lp-places">
+          <ul aria-label="বাছাই করা দর্শনীয় স্থান" className="lp-places">
             {featuredPlaces.map((place, index) => (
-              <Reveal as={Link} className="lp-place" delay={index * 0.08} key={place.name} motionOff={motionOff} to="/explore/bangladesh">
-                <PlaceArt kind={place.art} />
-                <strong>{place.name}</strong>
-                <small>{place.kind}</small>
+              <Reveal as="li" className={`lp-place-item lp-place-${place.art}`} delay={index * 0.08} key={place.id} motionOff={motionOff}>
+                <Link className="lp-place" to={`/explore/bangladesh?place=${place.id}`}>
+                  <PlaceScene className="lp-place-art" kind={place.art} />
+                  <span className="lp-place-kind"><Icon name={place.icon} size={14} />{place.kind}</span>
+                  <span className="lp-place-text">
+                    <strong>{place.name}</strong>
+                    <small><Icon name="pin" size={13} />{place.district}</small>
+                  </span>
+                  <span aria-hidden="true" className="lp-place-go"><Icon name="chevron" size={16} /></span>
+                  <span className="visually-hidden"> — ভ্রমণ গাইডে মানচিত্রে দেখুন</span>
+                </Link>
               </Reveal>
             ))}
-          </div>
+          </ul>
         </div>
       </section>
 
