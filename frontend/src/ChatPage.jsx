@@ -404,7 +404,7 @@ export default function ChatPage({
     focusAfterRender(coarsePointer ? 'messages' : 'composer')
   }
 
-  const title = activeConversation?.title ?? 'নতুন চ্যাট'
+  const title = activeConversation?.title ?? 'নতুন কথোপকথন'
   const nearLimit = draft.length >= COUNTER_FROM
   const atLimit = draft.length >= MAX_QUESTION_LENGTH
 
