@@ -9,7 +9,15 @@ const root = () => document.documentElement
 // so they apply to everything sized in rem or driven by tokens. Initial state is read back
 // from <html>, so the choices carry over when another page's menu takes over.
 // `inline` puts the button in a page's top bar instead of floating at the right edge.
-export default function A11yMenu({ inline = false }) {
+//
+// Development only for now (client's request, 2026-11-30): `npm run dev` shows it, production
+// builds (`vite build`, so every deployment) render nothing. Visitors' own browser zoom and
+// prefers-reduced-motion still work. To ship it, drop the DEV check.
+export default function A11yMenu(props) {
+  return import.meta.env.DEV ? <A11yMenuPanel {...props} /> : null
+}
+
+function A11yMenuPanel({ inline = false }) {
   const [open, setOpen] = useState(false)
   const [step, setStep] = useState(() => Math.round((Number.parseFloat(root().style.getPropertyValue('--text-scale')) - 1) * 10) || 0)
   const [contrast, setContrast] = useState(() => root().classList.contains('high-contrast'))

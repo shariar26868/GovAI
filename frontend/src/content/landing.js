@@ -41,7 +41,8 @@ export const hotlines = [
 
 // Honest claims only: chat is held in the browser tab (React state in App.jsx) and neither backend
 // stores conversations (questions do go to the AI provider, so say "our server", not "anywhere");
-// source chips appear only when a source is found; text size and contrast are the A11yMenu's.
+// source chips appear only when a source is found. Don't promise text size or contrast
+// controls: the A11yMenu is development-only for now.
 // `demo` picks the small product preview drawn above each card (TrustDemo in LandingPage.jsx).
 export const trustPoints = [
   {
@@ -66,7 +67,7 @@ export const trustPoints = [
     label: 'সবার নাগালে',
     title: 'অ্যাপ ছাড়াই, যেকোনো ডিভাইসে',
     text: 'মোবাইল, ট্যাবলেট বা কম্পিউটারের ব্রাউজারে খুললেই চলে। নিজের মতো করে বাংলায় প্রশ্ন করুন, উত্তর পান সহজ বাংলায়।',
-    facts: ['সম্পূর্ণ বিনামূল্যে, বিজ্ঞাপনমুক্ত', 'বড় লেখা ও উচ্চ কনট্রাস্টের সুবিধা'],
+    facts: ['সম্পূর্ণ বিনামূল্যে, বিজ্ঞাপনমুক্ত', 'ছোট পর্দাতেও সহজে পড়া যায়'],
   },
 ]
 
