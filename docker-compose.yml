@@ -24,8 +24,14 @@ services:
       AI_GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       AI_GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.6-flash}
       AI_GEMINI_EMBEDDING_MODEL: ${GEMINI_EMBEDDING_MODEL:-gemini-embedding-001}
+      AI_GENERATION_PROVIDER_ORDER: ${GENERATION_PROVIDER_ORDER:-gemini,openai}
+      AI_EMBEDDING_PROVIDER: ${EMBEDDING_PROVIDER:-gemini}
+      AI_WEB_SEARCH_PROVIDER_ORDER: ${WEB_SEARCH_PROVIDER_ORDER:-gemini,openai}
       AI_OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       AI_OPENAI_MODEL: ${OPENAI_MODEL:-gpt-6-astra}
+      AI_KNOWLEDGE_FILE: ${AI_KNOWLEDGE_FILE:-}
+    volumes:
+      - ./ai-backend/knowledge:/app/knowledge:ro
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health/live', timeout=2)"]
       interval: 15s
