@@ -57,14 +57,47 @@
 
 /* ---------- Hero ---------- */
 
+/* The official strip, header and hero fill the first screen exactly, at any window height,
+   so the whole scene is in view without scrolling. The scene takes whatever height the copy
+   leaves (it is anchored to its bottom edge, so a shorter scene loses sky first), and the
+   copy's type and spacing scale with the window height (the vh terms below). On very short
+   windows the scene keeps its min-height and the hero runs past the fold instead. */
+.lp-first {
+  display: flex;
+  min-height: 100vh;
+  min-height: 100svh;
+  flex-direction: column;
+}
+
 .lp-hero {
   position: relative;
   isolation: isolate;
-  margin: 16px 16px 0;
-  padding-top: 22px;
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  /* Capped at 1600px: the scene scales with its width, so on a wide monitor an uncapped card
+     would need more height than the window has to keep the flag clear of the ask box. */
+  width: min(1600px, calc(100% - 32px));
+  margin: min(16px, 1.6vh) auto;
+  padding-top: min(22px, 2vh);
   overflow: hidden;
   border-radius: 40px;
   background: var(--color-surface-muted);
+}
+
+/* Any height left once the scene reaches its cap (.lp-hero-main) goes above the copy. */
+.lp-hero > .lp-wrap {
+  margin-top: auto;
+}
+
+.lp-hero-main {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  /* The cap sits here, not on the scene, so spare height goes to the auto margin above the
+     copy instead of under the scene. +40px is the part of the ask box above the scene.
+     62vw stops tall portrait screens from zooming in on the art. */
+  max-height: calc(min(620px, 62vw) + 40px);
 }
 
 .lp-kantha {
@@ -118,7 +151,7 @@
 }
 .lp-hero-copy {
   position: relative;
-  padding: clamp(36px, 7vw, 76px) 0 44px; /* the site header now sits above the card, not inside it */
+  padding: min(clamp(36px, 7vw, 76px), 3vh) 0 min(44px, 3vh); /* the site header sits above the card */
   text-align: center;
 }
 
@@ -134,7 +167,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  margin: 0 0 18px;
+  margin: 0 0 min(18px, 1.6vh);
   padding: 4px 14px;
   border-radius: var(--radius-pill);
   background: var(--color-surface);
@@ -154,7 +187,7 @@
 
 .lp-hero h1 {
   font-family: var(--font-display);
-  font-size: clamp(3rem, 8.4vw, 6rem);
+  font-size: clamp(2.75rem, min(8.4vw, 9vh), 6rem);
   line-height: 1.25;
 }
 
@@ -181,10 +214,10 @@
 }
 
 .lp-hero-sub {
-  max-width: 34ch;
-  margin: 18px auto 0;
+  max-width: 52ch; /* one line on laptops; it wraps on its own on phones */
+  margin: min(18px, 1.6vh) auto 0;
   color: var(--color-ink-muted);
-  font-size: clamp(1.1875rem, 2.3vw, 1.5rem);
+  font-size: clamp(1.0625rem, min(2.3vw, 2.6vh), 1.5rem);
   line-height: 1.5;
   animation: lp-rise .9s .35s cubic-bezier(.2, .7, .2, 1) both;
 }
@@ -288,11 +321,31 @@
   cursor: not-allowed;
 }
 
+/* Laptop-height windows (≤ 860px tall, e.g. a 13" MacBook): drop the eyebrow and slim the
+   ask box, so the scene keeps the flag and the sun in view (their tops are at y ≈ 146–150 of
+   the 470-unit art). */
+@media (max-height: 860px) and (min-width: 641px) {
+  .lp-eyebrow {
+    display: none;
+  }
+
+  .lp-ask {
+    margin-bottom: -32px;
+    padding: 8px 8px 8px 24px;
+  }
+
+  .lp-send {
+    width: 46px;
+    height: 46px;
+  }
+}
+
 /* ---------- Scene ---------- */
 
 .lp-scene {
   position: relative;
-  height: clamp(300px, 38vw, 470px);
+  flex: 1 1 0;
+  min-height: 260px;
   margin: 0 16px;
   overflow: hidden;
   border-radius: 28px 28px 0 0;
@@ -1745,6 +1798,7 @@ html.no-motion .landing .lp-map .map-link {
   }
 
   .lp-hero {
+    width: 100%;
     margin: 0;
     border-radius: 0;
   }
@@ -1776,6 +1830,12 @@ html.no-motion .landing .lp-map .map-link {
   .lp-send {
     width: 46px;
     height: 46px;
+  }
+
+  /* On phones the scene is cropped at the sides, and a taller scene zooms in further; at
+     about 80vw it still shows x ≈ 306–894 of the 1200-wide art, where the main figures are. */
+  .lp-hero-main {
+    max-height: calc(80vw + 32px);
   }
 
   .lp-scene {

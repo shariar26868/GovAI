@@ -218,73 +218,76 @@ export default function LandingPage() {
     <div className="landing">
       <a className="lp-skip-link" href="#lp-main">মূল বিষয়ে যান</a>
       <ShaplaDefs />
-      <OfficialStrip />
-      <SiteHeader />
+      {/* The strip, header and hero fill the first screen exactly (LandingPage.css, .lp-first). */}
+      <div className="lp-first">
+        <OfficialStrip />
+        <SiteHeader />
 
-      <section aria-labelledby="lp-hero-title" className="lp-hero">
-        <div aria-hidden="true" className="lp-kantha" />
-        <Alpona className="lp-alpona" />
-        <BangladeshMap className="lp-hero-map" decorative />
+        <section aria-labelledby="lp-hero-title" className="lp-hero">
+          <div aria-hidden="true" className="lp-kantha" />
+          <Alpona className="lp-alpona" />
+          <BangladeshMap className="lp-hero-map" decorative />
 
-        <div className="lp-wrap">
-          <div className="lp-hero-copy">
-            <p className="lp-eyebrow"><span className="lp-eyebrow-dot" />{identity.heroEyebrow}</p>
-            <h1 id="lp-hero-title"><span className="lp-word">হ্যালো,</span> <span className="lp-word">বাংলাদেশ</span></h1>
-            <svg aria-hidden="true" className="lp-stitch" preserveAspectRatio="none" viewBox="0 0 460 14">
-              <path d="M4 8 Q 115 2 230 8 T 456 8" fill="none" pathLength="1" stroke="currentColor" strokeLinecap="round" strokeWidth="3" />
-            </svg>
-            <p className="lp-hero-sub">সরকারি সেবার যেকোনো প্রয়োজনে — এখান থেকেই শুরু করুন।</p>
-          </div>
-        </div>
-
-        <div id="lp-main">
-          <form aria-label={`${identity.name}-কে প্রশ্ন করুন`} className="lp-ask" onSubmit={submitQuestion} ref={askFormRef}>
-            <div className="lp-ask-field">
-              <label className="visually-hidden" htmlFor="lp-question">আপনার কী দরকার, লিখুন</label>
-              <textarea
-                id="lp-question"
-                maxLength={4000}
-                onBlur={() => setInputFocused(false)}
-                onChange={(event) => setQuestion(event.target.value)}
-                onFocus={() => setInputFocused(true)}
-                onKeyDown={(event) => {
-                  if (event.key === 'Enter' && !event.shiftKey) {
-                    event.preventDefault()
-                    event.currentTarget.form?.requestSubmit()
-                  }
-                }}
-                ref={inputRef}
-                rows={1}
-                value={question}
-              />
-              {!question && (
-                <span aria-hidden="true" className="lp-ask-placeholder" key={exampleIndex}>যেমন ‘{example.question}’</span>
-              )}
+          <div className="lp-wrap">
+            <div className="lp-hero-copy">
+              <p className="lp-eyebrow"><span className="lp-eyebrow-dot" />{identity.heroEyebrow}</p>
+              <h1 id="lp-hero-title"><span className="lp-word">হ্যালো,</span> <span className="lp-word">বাংলাদেশ</span></h1>
+              <svg aria-hidden="true" className="lp-stitch" preserveAspectRatio="none" viewBox="0 0 460 14">
+                <path d="M4 8 Q 115 2 230 8 T 456 8" fill="none" pathLength="1" stroke="currentColor" strokeLinecap="round" strokeWidth="3" />
+              </svg>
+              <p className="lp-hero-sub">সরকারি সেবার যেকোনো প্রয়োজনে — এখান থেকেই শুরু করুন।</p>
             </div>
-            <button aria-label="কথা বলে প্রশ্ন (শিগগিরই)" className="lp-icon-button" disabled title="শিগগিরই" type="button">
-              <Icon name="mic" size={20} />
-            </button>
-            <button aria-label="প্রশ্ন পাঠান" className="lp-send" disabled={!question.trim()} type="submit">
-              <Icon name="arrow" size={20} />
-            </button>
-          </form>
+          </div>
 
-          <div className="lp-scene" role="img" aria-label="উদীয়মান সূর্য, আল-বাঁধা ধানক্ষেতে কৃষকেরা চারা রোপণ ও হালচাষ করছেন, মাঠে সাদা বক, পথে রিকশা, নদীতে নৌকা ও শাপলা, আর জাতীয় পতাকার চিত্র">
-            <HeroScene paused={motionOff} />
-            <div className="lp-scene-caption">
-              <button className="lp-scene-chip" onClick={() => fillQuestion(example.question)} type="button">
-                <b>উদাহরণ {bnDigits(exampleIndex + 1)}/{bnDigits(exampleQuestions.length)}</b> · {example.topic}
+          <div className="lp-hero-main" id="lp-main">
+            <form aria-label={`${identity.name}-কে প্রশ্ন করুন`} className="lp-ask" onSubmit={submitQuestion} ref={askFormRef}>
+              <div className="lp-ask-field">
+                <label className="visually-hidden" htmlFor="lp-question">আপনার কী দরকার, লিখুন</label>
+                <textarea
+                  id="lp-question"
+                  maxLength={4000}
+                  onBlur={() => setInputFocused(false)}
+                  onChange={(event) => setQuestion(event.target.value)}
+                  onFocus={() => setInputFocused(true)}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter' && !event.shiftKey) {
+                      event.preventDefault()
+                      event.currentTarget.form?.requestSubmit()
+                    }
+                  }}
+                  ref={inputRef}
+                  rows={1}
+                  value={question}
+                />
+                {!question && (
+                  <span aria-hidden="true" className="lp-ask-placeholder" key={exampleIndex}>যেমন ‘{example.question}’</span>
+                )}
+              </div>
+              <button aria-label="কথা বলে প্রশ্ন (শিগগিরই)" className="lp-icon-button" disabled title="শিগগিরই" type="button">
+                <Icon name="mic" size={20} />
               </button>
-              {!motionOff && (
-                <button aria-pressed={examplesPaused} className="lp-scene-chip" onClick={() => setExamplesPaused((value) => !value)} type="button">
-                  <Icon name={examplesPaused ? 'play' : 'pause'} size={13} />
-                  {examplesPaused ? 'উদাহরণ চালু করুন' : 'উদাহরণ থামান'}
+              <button aria-label="প্রশ্ন পাঠান" className="lp-send" disabled={!question.trim()} type="submit">
+                <Icon name="arrow" size={20} />
+              </button>
+            </form>
+
+            <div className="lp-scene" role="img" aria-label="উদীয়মান সূর্য, আল-বাঁধা ধানক্ষেতে কৃষকেরা চারা রোপণ ও হালচাষ করছেন, মাঠে সাদা বক, পথে রিকশা, নদীতে নৌকা ও শাপলা, আর জাতীয় পতাকার চিত্র">
+              <HeroScene paused={motionOff} />
+              <div className="lp-scene-caption">
+                <button className="lp-scene-chip" onClick={() => fillQuestion(example.question)} type="button">
+                  <b>উদাহরণ {bnDigits(exampleIndex + 1)}/{bnDigits(exampleQuestions.length)}</b> · {example.topic}
                 </button>
-              )}
+                {!motionOff && (
+                  <button aria-pressed={examplesPaused} className="lp-scene-chip" onClick={() => setExamplesPaused((value) => !value)} type="button">
+                    <Icon name={examplesPaused ? 'play' : 'pause'} size={13} />
+                    {examplesPaused ? 'উদাহরণ চালু করুন' : 'উদাহরণ থামান'}
+                  </button>
+                )}
+              </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </div>
 
       <div className="lp-wrap lp-quick">
         <p className="lp-quick-label">সবচেয়ে বেশি খোঁজা হয়</p>
