@@ -40,8 +40,11 @@
   --text-scale: 1;
 }
 
-/* Text size from the accessibility menu; affects everything sized in rem. */
+/* Text size from the accessibility menu; affects everything sized in rem.
+ * color-scheme: the site has a single light theme; "only light" opts out of the
+ * browsers' forced dark modes (also set as a <meta> in index.html, which applies first). */
 html {
+  color-scheme: only light;
   font-size: calc(100% * var(--text-scale));
 }
 
