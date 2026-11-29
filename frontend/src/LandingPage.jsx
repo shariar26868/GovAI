@@ -207,7 +207,7 @@ export default function LandingPage() {
               <svg aria-hidden="true" className="lp-stitch" preserveAspectRatio="none" viewBox="0 0 460 14">
                 <path d="M4 8 Q 115 2 230 8 T 456 8" fill="none" pathLength="1" stroke="currentColor" strokeLinecap="round" strokeWidth="3" />
               </svg>
-              <p className="lp-hero-sub">সরকারি সেবার যেকোনো প্রয়োজনে — এখান থেকেই শুরু করুন।</p>
+              <p className="lp-hero-sub"><span className="lp-phrase">সরকারি সেবা কোথায়, কীভাবে পাবেন —</span> <span className="lp-phrase">জেনে নিন সহজে।</span></p>
             </div>
           </div>
 

@@ -213,8 +213,14 @@
   animation: lp-stitch 1.4s .6s ease-out both;
 }
 
+/* One line on laptops. Where it has to wrap (phones), it breaks at the dash, not mid-phrase;
+   each phrase is an inline-block, so it can still wrap inside on the narrowest screens. */
+.lp-phrase {
+  display: inline-block;
+}
+
 .lp-hero-sub {
-  max-width: 52ch; /* one line on laptops; it wraps on its own on phones */
+  max-width: 52ch;
   margin: min(18px, 1.6vh) auto 0;
   color: var(--color-ink-muted);
   font-size: clamp(1.0625rem, min(2.3vw, 2.6vh), 1.5rem);
