@@ -1,50 +1,37 @@
 import { useEffect, useRef } from 'react'
 import { BharCarrier, Egret, EgretStyles, PaddyField, PloughTeam, Transplanter } from './HeroField'
+import { BackTrees, FrontTrees } from './HeroTrees'
 import { LilyPad, Shapla } from './Shapla'
 import './HeroScene.css'
 
 // গ্রামবাংলা — a rural Bangladeshi morning for the hero (docs/WHITE-LABEL-TEMPLATE-PLAN.md §1.5):
 // red sun over the tree line, a homestead with thatched huts, haystack and banana plants,
-// taal palms, paddy plots divided by aal with farmers at work (transplanting, ploughing with
+// village trees (coconut, betel-nut and date palms, mango), paddy plots divided by aal with farmers at work (transplanting, ploughing with
 // bullocks, carrying paddy on a bhar) and egrets walking and pecking among them (HeroField.jsx),
 // a rickshaw on the village road, a country boat with its chhoi and boatman, white shapla on
 // the river, and kash flowers on the bank. On phones only the middle of the scene shows
 // (about x 306–894 of 1200 at 375px), so the main figures sit there.
 
-function TaalPalm({ x, y, height = 150 }) {
-  const fronds = [-150, -125, -100, -80, -55, -30, -10]
-  return (
-    <g transform={`translate(${x} ${y})`}>
-      <g className="scene-sway">
-      <path d={`M0 0 C -3 ${-height * 0.4} 3 ${-height * 0.7} 0 ${-height}`} fill="none" stroke="#5f4b37" strokeWidth="5" />
-      <g transform={`translate(0 ${-height})`}>
-        {fronds.map((angle) => (
-          <path
-            d="M0 0 C 8 -6 22 -8 34 -2 C 22 -2 10 2 0 0Z"
-            fill="#3f6a45"
-            key={angle}
-            transform={`rotate(${angle})`}
-          />
-        ))}
-        <circle cx="0" cy="0" fill="#2f5236" r="5" />
-      </g>
-      </g>
-    </g>
-  )
-}
+// Broad leaves in two tones (back leaves darker) with a midrib each, and a furled new leaf.
+const BANANA_LEAVES = [
+  { d: 'M0 -40 C -18 -52 -40 -46 -46 -26 C -32 -32 -16 -36 0 -40Z', rib: 'M0 -40 Q -26 -42 -46 -26', fill: '#4c8a3b' },
+  { d: 'M0 -40 C 18 -54 42 -48 48 -28 C 34 -34 16 -36 0 -40Z', rib: 'M0 -40 Q 26 -44 48 -28', fill: '#4c8a3b' },
+  { d: 'M0 -44 C -12 -68 -38 -70 -50 -50 C -34 -50 -16 -46 0 -44Z', rib: 'M0 -44 Q -26 -60 -50 -50', fill: '#66a74a' },
+  { d: 'M0 -44 C 12 -70 40 -72 52 -52 C 36 -50 16 -46 0 -44Z', rib: 'M0 -44 Q 28 -62 52 -52', fill: '#66a74a' },
+  { d: 'M0 -46 C -6 -62 -2 -78 6 -90 C 10 -76 8 -60 0 -46Z', rib: 'M0 -46 Q 3 -70 6 -90', fill: '#86bd5e' },
+]
 
 function BananaPlant({ x, y, scale = 1 }) {
   return (
     <g transform={`translate(${x} ${y}) scale(${scale})`}>
       <g className="scene-sway">
-      <path d="M0 0 C -1 -14 1 -30 0 -44" fill="none" stroke="#7a9a4e" strokeWidth="6" strokeLinecap="round" />
-      {[
-        'M0 -44 C -14 -62 -34 -62 -44 -48 C -30 -54 -14 -52 0 -44Z',
-        'M0 -44 C 12 -64 34 -66 46 -50 C 32 -56 14 -54 0 -44Z',
-        'M0 -40 C -18 -46 -36 -38 -40 -24 C -28 -36 -14 -38 0 -40Z',
-        'M0 -40 C 18 -48 36 -40 42 -26 C 30 -36 14 -38 0 -40Z',
-        'M0 -46 C -4 -62 0 -76 8 -84 C 6 -70 4 -58 0 -46Z',
-      ].map((d) => <path d={d} fill="#7fb05a" key={d} stroke="#5f8f43" strokeWidth=".8" />)}
+        <path d="M0 0 C -1 -14 1 -30 0 -44" fill="none" stroke="#6d8f45" strokeLinecap="round" strokeWidth="7" />
+        {BANANA_LEAVES.map((leaf) => (
+          <g key={leaf.d}>
+            <path d={leaf.d} fill={leaf.fill} stroke="#3a6a2c" strokeLinejoin="round" strokeWidth="1" />
+            <path d={leaf.rib} fill="none" opacity=".7" stroke="#3a6a2c" strokeWidth="1.2" />
+          </g>
+        ))}
       </g>
     </g>
   )
@@ -158,13 +145,10 @@ export default function HeroScene({ paused }) {
         <path d="M0 214 C 60 196 110 204 170 192 C 230 182 290 200 350 190 C 430 176 500 200 580 192 C 660 184 720 206 780 200 C 860 190 920 204 1000 192 C 1070 182 1130 198 1200 188 V 250 H 0 Z" fill="#a9c2a4" opacity=".7" />
         <path d="M0 232 C 90 214 160 224 240 214 C 340 202 420 226 520 220 C 640 212 740 228 860 220 C 960 212 1060 226 1200 216 V 262 H 0 Z" fill="#7fa37f" opacity=".75" />
 
-        <TaalPalm height={150} x={120} y={262} />
-        <TaalPalm height={118} x={160} y={264} />
-        <TaalPalm height={160} x={1090} y={262} />
-        <TaalPalm height={84} x={690} y={268} />
-        <g fill="#4f7d55">
-          <ellipse cx="1000" cy="248" rx="58" ry="26" /><ellipse cx="1050" cy="244" rx="36" ry="22" /><ellipse cx="1150" cy="250" rx="50" ry="22" />
-        </g>
+        {/* village trees: coconut and betel-nut palms, mango trees and a date palm with its sap
+            pot (HeroTrees.jsx) */}
+        <BackTrees />
+        <FrontTrees />
 
         {/* homestead */}
         <path d="M150 268 C 250 254 400 254 520 266 Z" fill="#c9b17f" />
