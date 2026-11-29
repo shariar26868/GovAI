@@ -133,7 +133,6 @@ export const seasonNotes = [
 // whose page is mostly a portrait. Each site appears several times on the globe
 // (COPIES in PortalWall.jsx).
 export const portalWall = {
-  capturedOn: '2026-11-29',
   sites: [
     { id: 'national-portal', name: 'বাংলাদেশ জাতীয় তথ্য বাতায়ন', domain: 'bangladesh.gov.bd' },
     { id: 'epassport', name: 'ই-পাসপোর্ট', domain: 'epassport.gov.bd' },

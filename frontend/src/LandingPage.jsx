@@ -14,9 +14,9 @@ import SiteFooter from './components/SiteFooter'
 import { ShaplaDefs } from './components/Shapla'
 import { identity } from './config/site'
 import {
-  adminStats, exampleQuestions, featuredPlaces, guideCoverage, heritage, portalWall, quickTopics, roadmap, seasonNotes, trustPoints,
+  adminStats, exampleQuestions, featuredPlaces, guideCoverage, heritage, quickTopics, seasonNotes, trustPoints,
 } from './content/landing'
-import { BANGLA_MONTHS, banglaDate, bnDigits, dhakaDateParts, formatBnDate, SEASONS } from './lib/bnDate'
+import { BANGLA_MONTHS, banglaDate, bnDigits, dhakaDateParts, SEASONS } from './lib/bnDate'
 import { useReducedMotion } from './lib/motion'
 import Icon from './Icon'
 import './LandingPage.css'
@@ -277,27 +277,19 @@ export default function LandingPage() {
         <p>{identity.name} সহজ বাংলায় সরকারি সেবার তথ্য খুঁজে দেয়, <mark>সঙ্গে দাপ্তরিক সূত্রের লিংক</mark>। এটি বিনামূল্যে, এতে কোনো বিজ্ঞাপন নেই।</p>
       </Reveal>
 
-      <section aria-labelledby="lp-wall-title" className="lp-band lp-wall-band">
-        <div className="lp-wrap lp-wall">
-          <Reveal motionOff={motionOff}>
-            <PortalWall motionOff={motionOff} />
+      <section aria-labelledby="lp-wall-title" className="lp-wall-band">
+        <PortalWall motionOff={motionOff} />
+        <div className="lp-wrap lp-wall-copy">
+          <Reveal motionOff={motionOff}><p className="lp-eyebrow"><span className="lp-eyebrow-dot" />সরকারি পোর্টাল</p></Reveal>
+          <Reveal as="h2" delay={0.05} id="lp-wall-title" motionOff={motionOff}><span>অসংখ্য সরকারি ওয়েবসাইট,</span> <span>এক ঠিকানায়।</span></Reveal>
+          <Reveal as="p" className="lp-wall-lead" delay={0.12} motionOff={motionOff}>
+            কোন সেবা কোন পোর্টালে, কী কাগজ লাগে, কত ফি — সাইট থেকে সাইটে আর ঘুরে বেড়াতে হবে না। প্রশ্ন করুন, {identity.name} সহজ বাংলায় উত্তর দেবে, সঙ্গে সংশ্লিষ্ট দাপ্তরিক পোর্টালের লিংক।
           </Reveal>
-          <div className="lp-wall-copy">
-            <Reveal as="h2" delay={0.1} id="lp-wall-title" motionOff={motionOff}><span>অসংখ্য সরকারি ওয়েবসাইট,</span> <span>এক ঠিকানায়।</span></Reveal>
-            <Reveal as="p" className="lp-wall-lead" delay={0.2} motionOff={motionOff}>
-              কোন সেবা কোন পোর্টালে, কী কাগজ লাগে, কত ফি — সাইট থেকে সাইটে আর ঘুরে বেড়াতে হবে না। প্রশ্ন করুন, {identity.name} সহজ বাংলায় উত্তর দেবে, সঙ্গে সংশ্লিষ্ট দাপ্তরিক পোর্টালের লিংক।
-            </Reveal>
-            <Reveal delay={0.3} motionOff={motionOff}>
-              <Link className="lp-wall-link" to="/explore">সব সেবা এক তালিকায় দেখুন <Icon name="chevron" size={18} /></Link>
-            </Reveal>
-            <p className="lp-wall-note">
-              ছবিতে {bnDigits(portalWall.sites.length)}টি সরকারি ওয়েবসাইটের হোমপেজ, {formatBnDate(new Date(`${portalWall.capturedOn}T12:00:00+06:00`), { weekday: false })} তারিখে নেওয়া।
-            </p>
-          </div>
+          <Reveal delay={0.2} motionOff={motionOff}>
+            <Link className="lp-wall-link" to="/explore">সব সেবা এক তালিকায় দেখুন <Icon name="chevron" size={18} /></Link>
+          </Reveal>
         </div>
       </section>
-
-      <div aria-hidden="true" className="lp-wrap lp-kantha-rule" />
 
       <section aria-labelledby="lp-country-title" className="lp-band">
         <div className="lp-wrap lp-map-grid">
@@ -379,27 +371,6 @@ export default function LandingPage() {
                 </Reveal>
               )
             })}
-          </div>
-        </div>
-      </section>
-
-      <section aria-labelledby="lp-soon-title" className="lp-band lp-band-muted">
-        <div className="lp-wrap">
-          <Reveal className="lp-section-head" motionOff={motionOff}>
-            <h2 id="lp-soon-title">শিগগিরই আসছে</h2>
-            <p>শুধু তথ্য নয় — ধাপে ধাপে আবেদন, অগ্রগতি দেখা আর প্রয়োজনীয় নথি গুছিয়ে রাখার সুবিধা।</p>
-          </Reveal>
-          <div className="lp-roadmap">
-            {roadmap.map((item, index) => (
-              <Reveal as="article" className="lp-road" delay={index * 0.08} key={item.title} motionOff={motionOff}>
-                <div aria-hidden="true" className="lp-mock">
-                  <i className="lp-mock-line lp-mock-accent" /><i className="lp-mock-line" /><i className="lp-mock-line lp-mock-short" />
-                </div>
-                <span className="lp-soon">শিগগিরই</span>
-                <h3>{item.title}</h3>
-                <p>{item.text}</p>
-              </Reveal>
-            ))}
           </div>
         </div>
       </section>

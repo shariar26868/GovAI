@@ -457,47 +457,38 @@
   color: var(--color-accent);
 }
 
-/* Nakshi-kantha running stitch with small diamond knots. */
-.lp-kantha-rule {
-  display: block;
-  height: 14px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='14'%3E%3Cpath d='M2 7h12M34 7h12' stroke='%23006a4e' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M24 2l5 5-5 5-5-5z' fill='none' stroke='%23006a4e' stroke-width='1.5'/%3E%3Ccircle cx='24' cy='7' r='1.6' fill='%23f42a41'/%3E%3C/svg%3E") repeat-x center / 48px 14px;
-  opacity: .55;
-}
-
 /* ---------- Portal wall: many sites, one address (components/PortalWall.jsx) ---------- */
 
-/* The promise line above already leaves room, so the band's own top padding is small. */
-.lp-band.lp-wall-band {
-  padding-top: clamp(16px, 3vw, 40px);
-}
-
-.lp-wall {
-  display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-  align-items: center;
-  gap: clamp(40px, 7vw, 112px);
+/* Two parts: the globe on its own wide dark panel, then the copy centred under it on the
+   page's light background. The panel is wider than the content column but keeps a gutter
+   to the screen edge (the content column's 16px on phones), so it reads as a showcase. */
+.lp-wall-band {
+  --lp-wall-bg: #061a14;
+  --lp-wall-gutter: clamp(16px, 3vw, 48px);
 }
 
 .lp-wall-stage {
   position: relative;
   isolation: isolate;
-  width: 100%;
-  max-width: 600px;
-  aspect-ratio: 1;
+  width: min(1520px, calc(100% - 2 * var(--lp-wall-gutter)));
+  height: clamp(440px, min(70vh, 50vw), 740px);
+  margin-inline: auto;
   overflow: hidden;
-  border-radius: 40px;
-  background: radial-gradient(circle at 50% 50%, #0b2b21 0%, #061a14 60%, #04120e 100%);
-  box-shadow: 0 30px 80px -30px rgb(6 29 23 / 55%);
+  border-radius: clamp(20px, 2.4vw, 36px);
+  background: radial-gradient(ellipse 62% 62% at 50% 50%, #0e3528 0%, #08241b 55%, var(--lp-wall-bg) 100%) var(--lp-wall-bg);
+  box-shadow: 0 40px 80px -40px rgb(6 29 23 / 55%);
 }
 
-/* A hairline edge above the cards. */
+/* Soft edges: the cards fade into the band near its edges instead of being cut off. */
 .lp-wall-stage::after {
   position: absolute;
   inset: 0;
   z-index: 2000;
+  background:
+    linear-gradient(to bottom, var(--lp-wall-bg) 0%, transparent 10%, transparent 88%, var(--lp-wall-bg) 100%),
+    linear-gradient(to right, rgb(6 26 20 / 70%) 0%, transparent 7%, transparent 93%, rgb(6 26 20 / 70%) 100%);
   border-radius: inherit;
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 6%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 7%);
   content: "";
   pointer-events: none;
 }
@@ -514,9 +505,9 @@
   width: var(--lp-wall-card, 190px);
   aspect-ratio: 16 / 10;
   overflow: hidden;
-  border-radius: 5px;
+  border-radius: 6px;
   background: #1b3a30;
-  box-shadow: 0 8px 24px rgb(0 0 0 / 40%);
+  box-shadow: 0 10px 28px rgb(0 0 0 / 45%);
   transform-origin: center;
   will-change: transform, opacity;
 }
@@ -532,8 +523,8 @@
 
 .lp-wall-pause {
   position: absolute;
-  right: 18px;
-  bottom: 18px;
+  right: clamp(14px, 2vw, 24px);
+  bottom: clamp(14px, 2vw, 24px);
   z-index: 2100;
   display: grid;
   width: 48px;
@@ -554,11 +545,16 @@
 
 .landing .lp-wall-pause:focus-visible {
   outline: 3px solid #fff;
-  outline-offset: 2px;
+  outline-offset: 3px;
+}
+
+.lp-wall-copy {
+  padding: clamp(48px, 6vw, 88px) 0 clamp(8px, 2vw, 24px);
+  text-align: center;
 }
 
 .lp-wall-copy h2 {
-  font-size: clamp(2rem, 3.1vw, 3rem);
+  font-size: clamp(2rem, 3.6vw, 3.25rem);
   line-height: 1.3;
 }
 
@@ -568,35 +564,31 @@
 }
 
 .lp-wall-lead {
-  max-width: 40ch;
-  margin: 22px 0 0;
+  max-width: 52ch;
+  margin: 20px auto 0;
   color: var(--color-ink-muted);
-  font-size: clamp(1.0625rem, 1.6vw, 1.3125rem);
+  font-size: clamp(1.0625rem, 1.5vw, 1.25rem);
   line-height: 1.75;
 }
 
 .lp-wall-link {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
+  min-height: 48px;
   margin-top: 28px;
-  color: var(--color-ink);
-  font-size: 1.125rem;
+  padding: 0 24px;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  color: var(--color-ink-inverse);
+  font-size: 1.0625rem;
   font-weight: var(--weight-ui);
   text-decoration: none;
-  border-bottom: 2px solid var(--color-flag-red);
-  padding-bottom: 2px;
+  transition: background .2s;
 }
 
 .lp-wall-link:hover {
-  color: var(--color-accent);
-}
-
-.lp-wall-note {
-  max-width: 44ch;
-  margin: 28px 0 0;
-  color: var(--color-ink-muted);
-  font-size: 0.8125rem;
+  background: var(--color-accent-strong);
 }
 
 .lp-wall-link svg {
@@ -1332,72 +1324,6 @@
   outline-color: #f3e7c9;
 }
 
-/* ---------- Roadmap ---------- */
-
-.lp-roadmap {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 16px;
-}
-
-.lp-road {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding: 22px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
-}
-
-.lp-road h3 {
-  font-size: 1.125rem;
-  line-height: 1.4;
-}
-
-.lp-road p {
-  margin: 0;
-  color: var(--color-ink-muted);
-  font-size: 0.9375rem;
-}
-
-.lp-mock {
-  display: grid;
-  align-content: start;
-  gap: 8px;
-  height: 110px;
-  padding: 14px;
-  border-radius: var(--radius-md);
-  background: var(--color-surface-muted);
-}
-
-.lp-mock-line {
-  height: 9px;
-  border-radius: 5px;
-  background: #dfe3df;
-}
-
-.lp-mock-short {
-  width: 55%;
-}
-
-.lp-mock-accent {
-  width: 70%;
-  background: linear-gradient(90deg, var(--color-accent-soft) 0%, #cfe3d9 50%, var(--color-accent-soft) 100%);
-  background-size: 200% 100%;
-  animation: lp-shimmer 2.4s linear infinite;
-}
-
-.lp-soon {
-  align-self: flex-start;
-  padding: 2px 10px;
-  border-radius: var(--radius-pill);
-  background: #fdf1e3;
-  color: #8a4b0f;
-  font-size: 0.75rem;
-  font-weight: 600;
-}
-
 /* ---------- Culture ("ষড়ঋতুর দেশকে নতুন করে দেখুন") ----------
  * Left: the heading, a season picker (six buttons with SeasonIcon, the current season marked
  * "এখন", one note for the chosen season) and the guide button. Right: four featured places
@@ -1773,7 +1699,6 @@ html.no-motion .lp-place:hover .lp-place-art {
 @keyframes lp-spin { to { transform: rotate(360deg); } }
 @keyframes lp-pulse { 0% { opacity: .6; transform: scale(.4); } 100% { opacity: 0; transform: scale(2.6); } }
 @keyframes lp-draw { to { stroke-dashoffset: 0; } }
-@keyframes lp-shimmer { to { background-position: -200% 0; } }
 @keyframes lp-sunrise { from { transform: translateY(90px); } }
 @keyframes lp-fly { from { transform: translate(-160px, 0); } to { transform: translate(1360px, -40px); } }
 @keyframes lp-ride { from { transform: translateX(-220px); } to { transform: translateX(1400px); } }
@@ -1810,21 +1735,8 @@ html.no-motion .landing .lp-map .map-link {
 /* ---------- Responsive ---------- */
 
 @media (max-width: 1000px) {
-  .lp-wall {
-    grid-template-columns: 1fr;
-  }
-
   .lp-wall-stage {
-    justify-self: center;
-  }
-
-  .lp-wall-copy {
-    max-width: 600px;
-    justify-self: center;
-  }
-
-  .lp-roadmap {
-    grid-template-columns: repeat(2, 1fr);
+    height: clamp(440px, 68vw, 600px);
   }
 
   .lp-map-grid,
@@ -1859,14 +1771,20 @@ html.no-motion .landing .lp-map .map-link {
 
 @media (max-width: 640px) {
   .lp-wall-stage {
-    border-radius: 28px;
+    height: clamp(380px, 104vw, 480px);
   }
 
   .lp-wall-pause {
-    right: 12px;
-    bottom: 12px;
     width: 44px;
     height: 44px;
+  }
+
+  .lp-wall-copy h2 {
+    text-wrap: balance;
+  }
+
+  .lp-wall-copy h2 span {
+    display: inline;
   }
 
   .landing {
@@ -1930,7 +1848,6 @@ html.no-motion .landing .lp-map .map-link {
   }
 
   .lp-trust-grid,
-  .lp-roadmap,
   .lp-heritage-grid {
     grid-template-columns: 1fr;
   }
@@ -2021,14 +1938,5 @@ html.no-motion .landing .lp-map .map-link {
 
   .lp-trust-body {
     padding: 20px 20px 22px;
-  }
-
-  .lp-road {
-    gap: 10px;
-    padding: 18px;
-  }
-
-  .lp-road .lp-mock {
-    display: none;
   }
 }
