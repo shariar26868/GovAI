@@ -16,23 +16,12 @@ import { identity } from './config/site'
 import {
   adminStats, exampleQuestions, featuredPlaces, guideCoverage, heritage, portalWall, quickTopics, roadmap, seasonNotes, trustPoints,
 } from './content/landing'
-import { categoryIcon } from './content/services'
 import { BANGLA_MONTHS, banglaDate, bnDigits, dhakaDateParts, formatBnDate, SEASONS } from './lib/bnDate'
 import { useReducedMotion } from './lib/motion'
-import { getServices } from './services/api'
 import Icon from './Icon'
 import './LandingPage.css'
 
 const HERITAGE_ART = { minar: ShaheedMinarArt, soudho: SmritiSoudhoArt, shapla: ShaplaPondArt }
-
-function officialHost(value) {
-  try {
-    const url = new URL(value)
-    return url.protocol === 'https:' ? { href: url.href, host: url.hostname.replace(/^www\./, '') } : null
-  } catch {
-    return null
-  }
-}
 
 // Reveals children once they scroll into view; counts up any [data-count] inside.
 function useReveal(motionOff) {
@@ -159,8 +148,6 @@ export default function LandingPage() {
   // While someone is typing in the bar it stays put, even if scrolling (or a phone keyboard
   // resizing the page) brings the hero's ask box back into view.
   const [dockFocused, setDockFocused] = useState(false)
-  const [services, setServices] = useState([])
-  const [servicesState, setServicesState] = useState('loading')
   const askFormRef = useRef(null)
   const inputRef = useRef(null)
   const [statsRef, statsShown] = useReveal(motionOff)
@@ -175,19 +162,6 @@ export default function LandingPage() {
     const timer = setInterval(() => setExampleIndex((index) => (index + 1) % exampleQuestions.length), 3800)
     return () => clearInterval(timer)
   }, [rotating])
-
-  useEffect(() => {
-    const controller = new AbortController()
-    getServices({}, controller.signal)
-      .then(({ items }) => {
-        setServices(items.slice(0, 6))
-        setServicesState('ready')
-      })
-      .catch((error) => {
-        if (error.name !== 'AbortError') setServicesState('unavailable')
-      })
-    return () => controller.abort()
-  }, [])
 
   useEffect(() => {
     const form = askFormRef.current
@@ -378,44 +352,6 @@ export default function LandingPage() {
               </Reveal>
             ))}
           </div>
-        </div>
-      </section>
-
-      <section aria-labelledby="lp-services-title" className="lp-band">
-        <div className="lp-wrap">
-          <Reveal className="lp-section-head" motionOff={motionOff}>
-            <h2 id="lp-services-title">সরকারি সেবা</h2>
-            <p>দাপ্তরিক পোর্টালে সরাসরি যান, অথবা {identity.name}-কে জিজ্ঞেস করে আবেদনের ধাপগুলো বুঝে নিন।</p>
-          </Reveal>
-          {servicesState === 'ready' && services.length > 0 ? (
-            <div className="lp-service-grid">
-              {services.map((service, index) => {
-                const official = officialHost(service.source_url)
-                return (
-                  <Reveal as="article" className="lp-service" delay={(index % 3) * 0.1} key={service.id} motionOff={motionOff}>
-                    <button className="lp-service-main" onClick={() => openChat(`${service.name} সম্পর্কে কীভাবে আবেদন করব?`)} type="button">
-                      <span className="lp-service-top">
-                        <span className="lp-service-icon"><Icon name={categoryIcon(service.category)} size={22} /></span>
-                        <span className="lp-service-cat">{service.category}</span>
-                      </span>
-                      <strong>{service.name}</strong>
-                      <span className="lp-service-desc">{service.summary}</span>
-                    </button>
-                    {official && (
-                      <a aria-label={`${service.name}: দাপ্তরিক ওয়েবসাইট (নতুন ট্যাবে)`} className="lp-service-link" href={official.href} rel="noreferrer" target="_blank">
-                        {official.host} <Icon name="external" size={13} />
-                      </a>
-                    )}
-                  </Reveal>
-                )
-              })}
-            </div>
-          ) : (
-            <p className="lp-note">
-              {servicesState === 'loading' ? 'সেবার তালিকা আনা হচ্ছে…' : 'এই মুহূর্তে সেবার তালিকা আনা যাচ্ছে না।'}
-            </p>
-          )}
-          <Link className="lp-outline-button lp-more" to="/explore">সব সেবা দেখুন <Icon name="chevron" size={15} /></Link>
         </div>
       </section>
 
