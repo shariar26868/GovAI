@@ -6,8 +6,9 @@ import Alpona from './components/Alpona'
 import AuthDialog from './components/AuthDialog'
 import GovSeal from './components/GovSeal'
 import OfficialStrip from './components/OfficialStrip'
+import SideNav from './components/SideNav'
 import { identity } from './config/site'
-import { exampleQuestions, hotlines, roadmap } from './content/landing'
+import { exampleQuestions, hotlines } from './content/landing'
 import { bnDigits } from './lib/bnDate'
 import { createConversationId } from './lib/conversations'
 import { useReducedMotion } from './lib/motion'
@@ -422,92 +423,16 @@ export default function ChatPage({
           id="cp-sidebar"
           inert={isDrawer && !sidebarOpen}
         >
-          <div className="cp-sidebar-head">
-            <Link aria-label={`${identity.name} — হোম`} className="cp-brand" onClick={() => closeSidebar()} to="/">
-              <GovSeal className="cp-brand-seal" size={34} />
-              <span className="cp-brand-text"><strong>{identity.name}</strong></span>
-            </Link>
-            <button aria-label="মেনু বন্ধ করুন" className="cp-icon-button cp-drawer-close" onClick={() => closeSidebar('toggle')} ref={drawerCloseRef} type="button">
-              <Icon name="close" size={20} />
-            </button>
-          </div>
-
-          {/* ChatGPT-style list (client request, 2026-11-29): every entry is one plain row. */}
-          <nav aria-label="চ্যাট ও অন্যান্য পাতা" className="cp-nav">
-            <button className="cp-row cp-new-chat" onClick={startNewChat} type="button">
-              <Icon name="plus" size={18} /><span>নতুন চ্যাট</span>
-            </button>
-            <Link className="cp-row" onClick={() => closeSidebar()} to="/explore">
-              <Icon name="search" size={18} /><span>সেবা খুঁজুন</span>
-            </Link>
-            <Link className="cp-row" onClick={() => closeSidebar()} to="/explore/bangladesh">
-              <Icon name="globe" size={18} /><span>বাংলাদেশ পরিচিতি</span>
-            </Link>
-          </nav>
-
-          <section aria-labelledby="cp-recent-title" className="cp-recent">
-            <h2 className="cp-sidebar-label" id="cp-recent-title">
-              সাম্প্রতিক কথোপকথন
-              {conversations.length > 0 && <span> · {bnDigits(conversations.length)}</span>}
-            </h2>
-            {conversations.length > 0 ? (
-              <ul>
-                {conversations.slice(0, 12).map((conversation) => {
-                  const active = conversation.id === activeConversationId
-                  return (
-                    <li key={conversation.id}>
-                      <button
-                        aria-current={active ? 'true' : undefined}
-                        className={`cp-row cp-recent-item ${active ? 'is-active' : ''}`}
-                        onClick={() => selectConversation(conversation.id)}
-                        title={conversation.title}
-                        type="button"
-                      >
-                        <span>{conversation.title}</span>
-                      </button>
-                    </li>
-                  )
-                })}
-              </ul>
-            ) : (
-              <p className="cp-recent-empty">আপনার কথোপকথন এখানে দেখা যাবে।</p>
-            )}
-            <p className="cp-recent-note"><Icon name="lock" size={13} />তালিকাটি শুধু এই ট্যাবে থাকে — পাতা রিলোড বা বন্ধ করলে মুছে যায়।</p>
-          </section>
-
-          <section aria-labelledby="cp-soon-title" className="cp-soon">
-            <h2 className="cp-sidebar-label" id="cp-soon-title">শিগগিরই আসছে</h2>
-            <ul>
-              {roadmap.map((item) => (
-                <li className="cp-row cp-row-static" key={item.title} title={item.text}>
-                  <Icon name={item.icon} size={18} />
-                  <span>{item.short}</span>
-                </li>
-              ))}
-            </ul>
-          </section>
-
-          <div className="cp-sidebar-foot">
-            {infoHotline && (
-              <a className="cp-row cp-hotline" href={`tel:${infoHotline.number}`}>
-                <Icon name="phone" size={18} />
-                <span><strong>{bnDigits(infoHotline.number)}</strong> · {infoHotline.label}</span>
-              </a>
-            )}
-            <button
-              aria-haspopup="dialog"
-              className="cp-row cp-account"
-              onClick={(event) => openAuth('signin', event)}
-              type="button"
-            >
-              <span aria-hidden="true" className="cp-guest-avatar">অ</span>
-              <span className="cp-account-text">
-                <span>অতিথি ব্যবহারকারী</span>
-                <small>সাইন ইন বা অ্যাকাউন্ট খুলুন</small>
-              </span>
-              <Icon name="logIn" size={18} />
-            </button>
-          </div>
+          {/* The same rows as the ☰ menu on the other pages (SideNav). */}
+          <SideNav
+            activeConversationId={activeConversationId}
+            closeClassName="cp-drawer-close"
+            closeRef={drawerCloseRef}
+            onClose={closeSidebar}
+            onNewChat={startNewChat}
+            onSelectConversation={selectConversation}
+            onSignIn={(event) => openAuth('signin', event)}
+          />
         </aside>
 
         {drawerOpen && (

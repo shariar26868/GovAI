@@ -420,10 +420,10 @@ html.no-motion .official-strip-caret {
   outline-offset: 3px;
 }
 
-/* ---------- Site menu (SiteMenu.jsx): ☰ button + ChatGPT-style panel ---------- */
+/* ---------- Site menu (SiteMenu.jsx): the ☰ button and the dialog that holds SideNav ---------- */
 
 .site-menu-button,
-.site-menu-close {
+.side-nav-close {
   display: grid;
   flex: none;
   width: 40px;
@@ -437,7 +437,7 @@ html.no-motion .official-strip-caret {
 }
 
 .site-menu-button:hover,
-.site-menu-close:hover {
+.side-nav-close:hover {
   border-color: var(--color-accent);
   color: var(--color-accent);
 }
@@ -479,16 +479,25 @@ html:has(.site-menu[open]) {
   overflow: hidden;
 }
 
-/* Fills the dialog, so a click that reaches the dialog itself came from the backdrop. */
-.site-menu-panel {
+/* ---------- Side menu rows (SideNav.jsx) ----------
+ * Shared by the ☰ dialog and the chat page's sidebar, so both look the same. One row: an 18px
+ * icon and a single line that ends in an ellipsis; groups are set apart by small muted labels.
+ * It fills its container, so a click that reaches the ☰ dialog itself came from the backdrop,
+ * and the hotlines and guest row sit at the foot. */
+
+.side-nav {
   display: flex;
   min-height: 100%;
+  flex: 1 0 auto;
   flex-direction: column;
   gap: 18px;
   padding: 12px 10px;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  line-height: 1.65;
 }
 
-.site-menu-head {
+.side-nav-head {
   display: flex;
   min-height: 44px;
   align-items: center;
@@ -496,7 +505,7 @@ html:has(.site-menu[open]) {
   gap: 8px;
 }
 
-.site-menu-brand {
+.side-nav-brand {
   display: flex;
   min-width: 0;
   align-items: center;
@@ -507,7 +516,7 @@ html:has(.site-menu[open]) {
   text-decoration: none;
 }
 
-.site-menu-brand strong {
+.side-nav-brand strong {
   font-family: var(--font-display);
   font-size: 1.25rem;
   font-weight: var(--weight-heading);
@@ -515,7 +524,7 @@ html:has(.site-menu[open]) {
   line-height: 1.15;
 }
 
-.site-menu-list {
+.side-nav-list {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 1px;
@@ -524,8 +533,7 @@ html:has(.site-menu[open]) {
   list-style: none;
 }
 
-/* One row: an 18px icon and a single line that ends in an ellipsis (as the chat sidebar). */
-.site-menu-row {
+.side-nav-row {
   display: flex;
   width: 100%;
   min-height: 40px;
@@ -544,72 +552,141 @@ html:has(.site-menu[open]) {
   cursor: pointer;
 }
 
-.site-menu-row > svg {
+.side-nav-row > svg {
   flex: none;
   color: var(--color-ink-muted);
 }
 
-.site-menu-row > span {
+.side-nav-row > span {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-a.site-menu-row:hover,
-button.site-menu-row:hover,
-.site-menu-brand:hover {
+a.side-nav-row:hover,
+button.side-nav-row:hover,
+.side-nav-brand:hover {
   background: rgb(16 26 21 / 6%);
 }
 
-.site-menu-row[aria-current="page"] {
+/* The page you're on, and the open conversation on the chat page. */
+.side-nav-row[aria-current] {
   background: rgb(16 26 21 / 9%);
   font-weight: var(--weight-ui);
 }
 
-.site-menu-row[aria-current="page"] > svg,
-.site-menu-new > svg {
+.side-nav-row[aria-current="page"] > svg,
+.side-nav-new > svg,
+.side-nav-hotline > svg {
   color: var(--color-accent);
 }
 
-.site-menu-new {
+.side-nav-new {
   font-weight: var(--weight-ui);
 }
 
-.site-menu-text {
+.side-nav-text {
   padding-left: 12px;
 }
 
-.site-menu-static {
+/* Planned features: a labelled, non-interactive group, not disabled buttons. */
+.side-nav-static {
   color: var(--color-ink-muted);
   cursor: default;
 }
 
-.site-menu-row strong {
+.side-nav-row strong {
   color: var(--color-accent);
   font-weight: var(--weight-ui);
 }
 
-/* .site-menu h2: the menu sits inside each page's root, and page h2 rules (the landing's
+/* .side-nav h2: the menu sits inside each page's root, and page h2 rules (the landing's
    large serif headings) would otherwise win. */
-.site-menu h2.site-menu-label {
+.side-nav h2.side-nav-label {
   margin: 0 0 4px;
-  letter-spacing: normal;
   padding: 0 10px;
   color: var(--color-ink-muted);
   font-family: var(--font-sans);
   font-size: 0.8125rem;
   font-weight: var(--weight-ui);
+  letter-spacing: normal;
   line-height: 1.5;
 }
 
-.site-menu-foot {
+.side-nav-label span {
+  font-weight: var(--weight-body);
+}
+
+.side-nav-note {
+  margin: 0;
+  padding: 0 10px;
+  color: var(--color-ink-muted);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.side-nav-privacy {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.side-nav-privacy svg {
+  flex: none;
+  margin-top: 3px;
+}
+
+.side-nav-foot {
   margin-top: auto;
   padding-top: 8px;
   border-top: 1px solid var(--color-border);
 }
 
-.site-menu :focus-visible {
+.side-nav-avatar {
+  display: grid;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin-inline: -3px; /* takes an icon's 18px, so its text lines up with the other rows */
+  place-items: center;
+  border-radius: 50%;
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+  font-size: 0.8125rem;
+  font-weight: var(--weight-ui);
+}
+
+.side-nav-account {
+  min-height: 52px;
+}
+
+.side-nav-account-text {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  line-height: 1.35;
+}
+
+.side-nav-account-text > span,
+.side-nav-account-text small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.side-nav-account-text small {
+  color: var(--color-accent);
+  font-size: 0.8125rem;
+  font-weight: var(--weight-ui);
+}
+
+.side-nav-account:hover > svg {
+  color: var(--color-accent);
+}
+
+.side-nav :focus-visible {
   outline: 3px solid var(--color-focus);
   outline-offset: -3px;
 }
