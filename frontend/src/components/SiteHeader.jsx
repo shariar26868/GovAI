@@ -6,7 +6,7 @@ import GovSeal from './GovSeal'
 import SiteMenu from './SiteMenu'
 import './shared.css'
 
-// The site's top bar, shared by the landing, Explore and the travel guide: the ☰ menu
+// The site's top bar, shared by the landing, Explore, the travel guide and the FAQ: the ☰ menu
 // (SiteMenu), seal lockup from site config, the "প্রশ্ন করুন" pill and the accessibility
 // menu. Styled in shared.css (.site-header*, .site-menu*). By the client's request
 // (2026-11-29) the bar itself has no page links: they live in the ☰ menu, ChatGPT-style.
@@ -21,7 +21,13 @@ export default function SiteHeader() {
           <span className="site-brand-text"><strong>{identity.name}</strong><small>{identity.tagline}</small></span>
         </Link>
         <div className="site-header-actions">
-          <Link className="site-pill" to="/chat"><Icon name="chat" size={16} />প্রশ্ন করুন</Link>
+          {/* Opens a fresh question with the typing box focused (ChatPage reads `newChat`);
+              earlier conversations stay one tap away in the ☰ menu. */}
+          <Link className="site-pill" state={{ newChat: true }} to="/chat">
+            <span aria-hidden="true" className="site-pill-icon"><Icon name="chatSpark" size={17} /></span>
+            <span className="site-pill-label">প্রশ্ন করুন</span>
+            <span aria-hidden="true" className="site-pill-arrow"><Icon name="chevron" size={16} /></span>
+          </Link>
           <A11yMenu inline />
         </div>
       </div>

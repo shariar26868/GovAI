@@ -215,9 +215,11 @@ export default function ChatPage({
   const pendingFocusRef = useRef(null)
   const handledLocationRef = useRef(null)
   const sendPromptRef = useRef(null)
+  const startNewChatRef = useRef(null)
   const activeConversation = conversations.find((conversation) => conversation.id === activeConversationId)
   const messages = activeConversation?.messages ?? EMPTY_MESSAGES
   const initialPrompt = location.state?.initialPrompt
+  const newChatRequested = location.state?.newChat === true
   const drawerOpen = isDrawer && sidebarOpen
   const visibleFailure = failure && failure.conversationId === activeConversationId ? failure : null
   const lastMessage = messages.at(-1)
@@ -403,6 +405,21 @@ export default function ChatPage({
     closeSidebar()
     focusAfterRender(coarsePointer ? 'messages' : 'composer')
   }
+
+  // Declared after startNewChat, and before the effect below, which runs in the same commit.
+  useEffect(() => {
+    startNewChatRef.current = startNewChat
+  })
+
+  // The header's "প্রশ্ন করুন" asks for a fresh question: open a blank conversation and put
+  // the cursor in the composer (on touch screens the list, so no keyboard pops up unasked).
+  useEffect(() => {
+    if (newChatRequested && handledLocationRef.current !== location.key) {
+      handledLocationRef.current = location.key
+      navigate('/chat', { replace: true, state: null })
+      startNewChatRef.current()
+    }
+  }, [newChatRequested, location.key, navigate])
 
   const title = activeConversation?.title ?? 'নতুন কথোপকথন'
   const nearLimit = draft.length >= COUNTER_FROM

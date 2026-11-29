@@ -396,23 +396,95 @@ html.no-motion .official-strip-caret {
   margin-left: auto;
 }
 
+/* The header's one call to action. Brand green with a soft top light and a green glow, the
+ * icon in a small frosted disc, and a chevron that steps forward on hover. Text and icon are
+ * white on #006a4e and darker (≥ 6.6:1). */
 .site-pill {
   display: inline-flex;
-  min-height: 42px;
+  min-height: 44px;
   align-items: center;
   gap: 8px;
-  padding: 0 20px;
+  padding: 0 14px 0 6px;
+  border: 1px solid var(--color-accent-strong);
   border-radius: var(--radius-pill);
-  background: var(--color-accent);
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 12%), rgb(255 255 255 / 0%) 55%),
+    var(--color-accent);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 22%),
+    0 1px 2px rgb(0 61 44 / 22%),
+    0 6px 16px -8px rgb(0 106 78 / 70%);
   color: var(--color-ink-inverse);
+  font-size: 0.975rem;
   font-weight: var(--weight-ui);
+  line-height: 1;
   text-decoration: none;
   white-space: nowrap;
-  transition: background .2s;
+  transition: background-color .2s, box-shadow .2s, transform .15s;
+}
+
+.site-pill-icon {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 16%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 18%);
+}
+
+.site-pill-label {
+  /* Bengali sits low in its line box; nudge it to the optical centre. */
+  padding-top: 1px;
+}
+
+.site-pill-arrow {
+  display: grid;
+  margin-left: -2px;
+  opacity: .8;
+  transition: transform .2s, opacity .2s;
 }
 
 .site-pill:hover {
-  background: var(--color-accent-strong);
+  background-color: var(--color-accent-strong);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 18%),
+    0 1px 2px rgb(0 61 44 / 26%),
+    0 10px 22px -10px rgb(0 106 78 / 85%);
+  transform: translateY(-1px);
+}
+
+.site-pill:hover .site-pill-arrow {
+  opacity: 1;
+  transform: translateX(3px);
+}
+
+.site-pill:active {
+  box-shadow: inset 0 1px 3px rgb(0 0 0 / 22%);
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-pill,
+  .site-pill-arrow {
+    transition: none;
+  }
+
+  .site-pill:hover,
+  .site-pill:hover .site-pill-arrow {
+    transform: none;
+  }
+}
+
+html.no-motion .site-pill,
+html.no-motion .site-pill-arrow {
+  transition: none;
+}
+
+html.no-motion .site-pill:hover,
+html.no-motion .site-pill:hover .site-pill-arrow {
+  transform: none;
 }
 
 .site-header :focus-visible {
@@ -970,12 +1042,21 @@ html.no-motion .site-menu[open]::backdrop {
   }
 
   .site-pill {
-    min-height: 40px;
-    padding: 0 16px;
+    min-height: 42px;
+    padding-right: 14px;
+  }
+
+  .site-pill-icon {
+    width: 30px;
+    height: 30px;
+  }
+
+  .site-pill-arrow {
+    display: none;
   }
 }
 
-/* Narrow phones (320–400px): tighter gaps and no pill icon, so the row fits at 320px. */
+/* Narrow phones (320–400px): tighter gaps, so the row fits at 320px. */
 @media (max-width: 400px) {
   .site-header-row {
     column-gap: 8px;
@@ -1002,10 +1083,18 @@ html.no-motion .site-menu[open]::backdrop {
   }
 
   .site-pill {
-    padding: 0 12px;
+    gap: 6px;
+    padding-left: 4px;
+  }
+}
+
+/* 360px and below: the pill drops its icon disc, so the name stays clear of it. */
+@media (max-width: 360px) {
+  .site-pill {
+    padding: 0 14px;
   }
 
-  .site-pill svg {
+  .site-pill-icon {
     display: none;
   }
 }
