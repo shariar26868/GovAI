@@ -271,6 +271,38 @@ button.cp-row:hover {
   font-weight: var(--weight-ui);
 }
 
+.cp-account {
+  min-height: 52px;
+}
+
+.cp-account-text {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  line-height: 1.35;
+}
+
+.cp-account-text > span,
+.cp-account-text small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cp-account-text small {
+  color: var(--color-accent);
+  font-size: 0.8125rem;
+  font-weight: var(--weight-ui);
+}
+
+.cp-account > svg {
+  color: var(--color-ink-muted);
+}
+
+.cp-account:hover > svg {
+  color: var(--color-accent);
+}
+
 .cp-backdrop {
   position: fixed;
   z-index: 40;
@@ -364,6 +396,29 @@ button.cp-row:hover {
 
 .cp-home-link:hover {
   text-decoration: underline;
+}
+
+.cp-signin {
+  display: inline-flex;
+  min-height: 40px;
+  flex: none;
+  align-items: center;
+  gap: 7px;
+  padding: 0 16px 0 13px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  color: var(--color-ink-inverse);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: var(--weight-ui);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background .15s;
+}
+
+.cp-signin:hover {
+  background: var(--color-accent-strong);
 }
 
 .cp-scroll {
@@ -1166,5 +1221,23 @@ html.no-motion .chat-page *::after {
 
   .cp-composer-foot {
     padding: 0 8px;
+  }
+}
+
+/* The smallest phones: the sign-in button keeps its icon only. */
+@media (max-width: 359px) {
+  .cp-signin {
+    width: 40px;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .cp-signin span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
   }
 }

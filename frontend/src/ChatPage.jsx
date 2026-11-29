@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import ReactMarkdown from 'react-markdown'
 import A11yMenu from './components/A11yMenu'
 import Alpona from './components/Alpona'
+import AuthDialog from './components/AuthDialog'
 import GovSeal from './components/GovSeal'
 import OfficialStrip from './components/OfficialStrip'
 import { identity } from './config/site'
@@ -202,6 +203,9 @@ export default function ChatPage({
   const [failure, setFailure] = useState(null)
   const [announcement, setAnnouncement] = useState('')
   const [sidebarOpen, setSidebarOpen] = useState(false)
+  // Sign-in dialog: null (closed), 'signin' or 'signup'. It always opens on নাগরিক.
+  const [authMode, setAuthMode] = useState(null)
+  const authReturnRef = useRef(null)
   const textareaRef = useRef(null)
   const scrollRef = useRef(null)
   const lastAnswerRef = useRef(null)
@@ -287,6 +291,19 @@ export default function ChatPage({
   function closeSidebar(focusTarget) {
     setSidebarOpen(false)
     if (focusTarget && isDrawer) focusAfterRender(focusTarget)
+  }
+
+  function openAuth(mode, event) {
+    // From the drawer, focus comes back to the menu button, since the drawer closes.
+    authReturnRef.current = drawerOpen ? toggleRef.current : event.currentTarget
+    if (drawerOpen) setSidebarOpen(false)
+    setAuthMode(mode)
+  }
+
+  function closeAuth() {
+    setAuthMode(null)
+    const target = authReturnRef.current
+    requestAnimationFrame(() => target?.focus({ preventScroll: true }))
   }
 
   async function requestAnswer(conversationId, question, history) {
@@ -477,10 +494,19 @@ export default function ChatPage({
                 <span><strong>{bnDigits(infoHotline.number)}</strong> · {infoHotline.label}</span>
               </a>
             )}
-            <div className="cp-row cp-row-static cp-guest" title="সাধারণ প্রশ্নের জন্য লগইন লাগে না">
+            <button
+              aria-haspopup="dialog"
+              className="cp-row cp-account"
+              onClick={(event) => openAuth('signin', event)}
+              type="button"
+            >
               <span aria-hidden="true" className="cp-guest-avatar">অ</span>
-              <span>অতিথি ব্যবহারকারী</span>
-            </div>
+              <span className="cp-account-text">
+                <span>অতিথি ব্যবহারকারী</span>
+                <small>সাইন ইন বা অ্যাকাউন্ট খুলুন</small>
+              </span>
+              <Icon name="logIn" size={18} />
+            </button>
           </div>
         </aside>
 
@@ -512,6 +538,15 @@ export default function ChatPage({
             <span className="cp-guest-pill">অতিথি মোড</span>
             <Link className="cp-home-link" to="/">হোম</Link>
             <A11yMenu inline />
+            <button
+              aria-haspopup="dialog"
+              className="cp-signin"
+              onClick={(event) => openAuth('signin', event)}
+              type="button"
+            >
+              <Icon name="user" size={18} />
+              <span>সাইন ইন</span>
+            </button>
           </header>
 
           <div aria-label="কথোপকথন" className="cp-scroll" ref={scrollRef} role="region" tabIndex={-1}>
@@ -633,6 +668,10 @@ export default function ChatPage({
       </div>
 
       <p aria-live="polite" className="visually-hidden" role="status">{announcement}</p>
+
+      {authMode && (
+        <AuthDialog initialMode={authMode} onClose={closeAuth} />
+      )}
     </div>
   )
 }
