@@ -1,8 +1,8 @@
 /*
  * Travel guide (/explore/bangladesh) — built on the tokens in src/theme/tokens.css, like the
  * landing, chat and Explore. Design brief: docs/WHITE-LABEL-TEMPLATE-PLAN.md §1.5. Root:
- * .guide, every other class prefixed `gd-`. The hero and footer follow
- * ExplorePage.css. The site header, official strip, seal and accessibility menu are styled
+ * .guide, every other class prefixed `gd-`. The hero follows
+ * ExplorePage.css. The site header and footer, official strip, seal and accessibility menu are styled
  * in src/components/shared.css. Leaflet's own classes are restyled at the end; the pin classes
  * (gd-pin*) and popup classes (gd-popup*) are injected by Leaflet as HTML strings, so they
  * never appear in JSX — they are not dead CSS.
@@ -984,60 +984,6 @@
   background: var(--color-accent);
   color: var(--color-ink-inverse);
   font-weight: var(--weight-ui);
-}
-
-/* ---------- Footer (as on Explore) ---------- */
-
-.gd-footer {
-  margin-top: 48px;
-  padding: 28px 0 40px;
-  border-top: 1px solid var(--color-border);
-  background: var(--color-surface-muted);
-}
-
-.gd-footer-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px 32px;
-}
-
-.gd-operator {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.gd-operator p {
-  margin: 0;
-  font-size: 0.9375rem;
-}
-
-.gd-operator small {
-  display: block;
-  color: var(--color-ink-muted);
-  font-size: 0.8125rem;
-}
-
-.gd-footer-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 20px;
-}
-
-.gd-footer-links a {
-  color: var(--color-accent);
-  font-weight: 500;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.gd-updated {
-  margin-top: 16px;
-  margin-bottom: 0;
-  color: var(--color-ink-muted);
-  font-size: 0.875rem;
 }
 
 /* ---------- Leaflet on the tokens ---------- */

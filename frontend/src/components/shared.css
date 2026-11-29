@@ -1,7 +1,7 @@
 /*
  * Shared components used by more than one page: the official strip (OfficialStrip.jsx),
  * the government seal (GovSeal.jsx), the accessibility menu (A11yMenu.jsx) and the site
- * header (SiteHeader.jsx).
+ * header (SiteHeader.jsx) and the site footer (SiteFooter.jsx).
  * Built on src/theme/tokens.css. Each component imports this file, so a page gets these
  * styles by rendering the component; page stylesheets may override them.
  */
@@ -323,14 +323,14 @@
   .official-strip::after,
   .official-strip-caret {
     animation: none;
-    transition: none;
+    transition: none !important;
   }
 }
 
 html.no-motion .official-strip::after,
 html.no-motion .official-strip-caret {
   animation: none;
-  transition: none;
+  transition: none !important;
 }
 
 /* ---------- Site header (shared component) ---------- */
@@ -699,4 +699,332 @@ html.no-motion .site-menu[open]::backdrop {
   .site-pill svg {
     display: none;
   }
+}
+
+/* ---------- Site footer (SiteFooter.jsx) ----------
+ * Landing, Explore and the travel guide. A deep green band whose red top rule mirrors the
+ * official strip's, so the page opens and closes on the flag's colours. Text on it is white
+ * or white at 78%/66% (≥ 5.5:1 on the band). Rows match the chat sidebar's and the menu's
+ * one-line style; change them together if that style changes.
+ */
+
+.site-footer {
+  --sf-bg: color-mix(in srgb, var(--color-accent-strong) 80%, #000);
+  --sf-ink: #fff;
+  --sf-muted: rgb(255 255 255 / 78%);
+  --sf-quiet: rgb(255 255 255 / 66%);
+  --sf-line: rgb(255 255 255 / 14%);
+  --sf-check: #9fd8bf;
+  margin-top: 0;
+  border-top: 3px solid var(--color-flag-red);
+  background: var(--sf-bg);
+  color: var(--sf-ink);
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
+.site-footer :is(a, button):focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+/* :where keeps these at one class, so the block rules below set their own margins. */
+.site-footer :where(ul) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-footer :where(p) {
+  margin: 0;
+}
+
+.site-footer-wrap {
+  width: min(1200px, calc(100% - 32px));
+  margin-inline: auto;
+}
+
+.site-footer-grid {
+  display: grid;
+  grid-template-areas: "brand pages services portals";
+  grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr));
+  gap: 40px 48px;
+  padding: 60px 0 48px;
+}
+
+.site-footer-brand { grid-area: brand; }
+.site-footer-pages { grid-area: pages; }
+.site-footer-services { grid-area: services; }
+.site-footer-portals { grid-area: portals; }
+
+/* Brand block */
+
+.site-footer-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--sf-ink);
+  text-decoration: none;
+}
+
+.site-footer-seal {
+  flex: none;
+  padding: 3px;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.site-footer-lockup strong {
+  display: block;
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.site-footer-lockup small {
+  display: block;
+  margin-top: 2px;
+  color: var(--sf-muted);
+  font-size: 0.8125rem;
+}
+
+.site-footer-about {
+  max-width: 36ch;
+  text-wrap: pretty;
+  margin-top: 18px;
+  color: var(--sf-muted);
+}
+
+.site-footer-promises {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin-top: 16px;
+  color: var(--sf-muted);
+  font-size: 0.8125rem;
+}
+
+.site-footer-promises li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.site-footer-promises svg {
+  color: var(--sf-check);
+}
+
+.site-footer-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  margin-top: 24px;
+  padding: 0 20px;
+  border-radius: var(--radius-pill);
+  background: #fff;
+  color: var(--color-accent-strong);
+  font-weight: var(--weight-ui);
+  text-decoration: none;
+  transition: background .15s ease, transform .15s ease;
+}
+
+.site-footer-cta:hover {
+  background: var(--color-accent-soft);
+}
+
+/* Link columns */
+
+.site-footer h2.site-footer-heading {
+  margin: 0 0 12px;
+  color: var(--sf-quiet);
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: var(--weight-ui);
+  letter-spacing: normal;
+  line-height: 1.5;
+}
+
+/* Inline-block, not flex, so the external-link icon stays after the last word when a
+   name wraps. */
+.site-footer-col li a {
+  display: inline-block;
+  padding: 5px 0;
+  color: var(--sf-muted);
+  text-decoration: none;
+  text-underline-offset: 4px;
+  transition: color .15s ease;
+}
+
+.site-footer-col li a:hover {
+  color: var(--sf-ink);
+  text-decoration: underline;
+}
+
+.site-footer-col li a svg {
+  margin-left: 6px;
+  vertical-align: -1px;
+  opacity: .75;
+}
+
+/* Bottom bar */
+
+.site-footer-bar {
+  border-top: 1px solid var(--sf-line);
+  color: var(--sf-quiet);
+  font-size: 0.8125rem;
+}
+
+.site-footer-bar-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 28px;
+  padding: 18px 0 22px;
+}
+
+.site-footer-credit strong {
+  color: var(--sf-muted);
+  font-weight: var(--weight-ui);
+}
+
+.site-footer-gov::before {
+  margin: 0 8px;
+  content: "·";
+}
+
+.site-footer-updated {
+  margin-left: auto;
+}
+
+.site-footer-top {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid rgb(255 255 255 / 26%);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--sf-ink);
+  font: inherit;
+  font-weight: var(--weight-ui);
+  cursor: pointer;
+  transition: background .15s ease, border-color .15s ease;
+}
+
+.site-footer-top:hover {
+  border-color: rgb(255 255 255 / 50%);
+  background: rgb(255 255 255 / 8%);
+}
+
+/* The landing's ask bar docks at the bottom of the viewport: keep the credit clear of it. */
+.site-footer-dock .site-footer-bar-row {
+  padding-bottom: 104px;
+}
+
+/* Tablets: brand on its own row, the three link lists side by side. */
+@media (max-width: 1099px) {
+  .site-footer-grid {
+    grid-template-areas:
+      "brand brand brand"
+      "pages services portals";
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 36px 28px;
+    padding: 48px 0 40px;
+  }
+
+  .site-footer-brand {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    column-gap: 32px;
+    padding-bottom: 32px;
+    border-bottom: 1px solid var(--sf-line);
+  }
+
+  .site-footer-brand > :not(.site-footer-cta) {
+    grid-column: 1;
+  }
+
+  .site-footer-cta {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    align-self: center;
+    margin-top: 0;
+  }
+
+  .site-footer-about {
+    max-width: 60ch;
+  }
+
+  /* Credit on its own line, then the date with "ওপরে যান" at the right edge. */
+  .site-footer-credit {
+    flex-basis: 100%;
+  }
+
+  .site-footer-updated {
+    margin-left: 0;
+  }
+
+  .site-footer-top {
+    margin-left: auto;
+  }
+}
+
+/* Phones: pages and services side by side, portals in one column below. */
+@media (max-width: 699px) {
+  .site-footer-grid {
+    grid-template-areas:
+      "brand brand"
+      "pages services"
+      "portals portals";
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px 20px;
+    padding: 40px 0 32px;
+  }
+
+  .site-footer-brand {
+    display: block;
+    padding-bottom: 28px;
+  }
+
+  .site-footer-cta {
+    display: flex;
+    justify-content: center;
+    margin-top: 22px;
+  }
+
+  .site-footer-col li a {
+    padding: 8px 0;
+  }
+
+  .site-footer-bar-row {
+    gap: 8px 16px;
+  }
+
+  .site-footer-gov {
+    display: block;
+  }
+
+  .site-footer-gov::before {
+    content: none;
+  }
+
+  .site-footer-top {
+    min-height: 40px;
+    margin-left: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-footer *,
+  .site-footer-cta {
+    transition: none !important;
+  }
+}
+
+html.no-motion .site-footer * {
+  transition: none !important;
 }

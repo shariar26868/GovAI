@@ -3,13 +3,12 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import BangladeshMap from './components/BangladeshMap'
-import GovSeal from './components/GovSeal'
 import OfficialStrip from './components/OfficialStrip'
 import SiteHeader from './components/SiteHeader'
-import { identity } from './config/site'
+import SiteFooter from './components/SiteFooter'
 import { MAP_CENTER, MAP_ZOOM, placeDivisions, placeFamilies, placeFamily, sourceInfo } from './content/places'
 import { BANGLADESH_PLACES, TOURISM_SOURCE } from './data/bangladeshPlaces'
-import { BANGLA_MONTHS, SEASONS, banglaDate, bnDigits, dhakaDateParts, formatBnDate } from './lib/bnDate'
+import { BANGLA_MONTHS, SEASONS, banglaDate, bnDigits, dhakaDateParts } from './lib/bnDate'
 import { normalizeBengali } from './lib/bnText'
 import { useReducedMotion } from './lib/motion'
 import Icon from './Icon'
@@ -646,20 +645,7 @@ export default function BangladeshGuide() {
         </section>
       </main>
 
-      <footer className="gd-footer">
-        <div className="gd-wrap gd-footer-row">
-          <div className="gd-operator">
-            <GovSeal size={44} />
-            <p>পরিকল্পনা ও বাস্তবায়ন: <strong>{identity.operator}</strong><small>গণপ্রজাতন্ত্রী বাংলাদেশ সরকার</small></p>
-          </div>
-          <nav aria-label="ফুটার লিংক" className="gd-footer-links">
-            <Link to="/">হোম</Link>
-            <Link to="/explore">সেবা খুঁজুন</Link>
-            <Link to="/chat">প্রশ্ন করুন</Link>
-          </nav>
-        </div>
-        <p className="gd-wrap gd-updated">সাইটটি সর্বশেষ হালনাগাদ করা হয়েছে: {formatBnDate(new Date(`${identity.lastUpdated}T12:00:00+06:00`))}</p>
-      </footer>
+      <SiteFooter />
     </div>
   )
 }

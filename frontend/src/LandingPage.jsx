@@ -9,13 +9,14 @@ import { ShaheedMinarArt, ShaplaPondArt, SmritiSoudhoArt } from './components/He
 import HeroScene from './components/HeroScene'
 import OfficialStrip from './components/OfficialStrip'
 import SiteHeader from './components/SiteHeader'
+import SiteFooter from './components/SiteFooter'
 import { ShaplaDefs } from './components/Shapla'
 import { identity } from './config/site'
 import {
-  adminStats, exampleQuestions, featuredPlaces, guideCoverage, heritage, hotlines, quickTopics, roadmap, seasonNotes, trustPoints,
+  adminStats, exampleQuestions, featuredPlaces, guideCoverage, heritage, quickTopics, roadmap, seasonNotes, trustPoints,
 } from './content/landing'
 import { categoryIcon } from './content/services'
-import { BANGLA_MONTHS, banglaDate, bnDigits, dhakaDateParts, formatBnDate, SEASONS } from './lib/bnDate'
+import { BANGLA_MONTHS, banglaDate, bnDigits, dhakaDateParts, SEASONS } from './lib/bnDate'
 import { useReducedMotion } from './lib/motion'
 import { getServices } from './services/api'
 import Icon from './Icon'
@@ -394,30 +395,6 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <section aria-labelledby="lp-hotlines-title" className="lp-band lp-band-muted">
-        <div className="lp-wrap">
-          <Reveal className="lp-section-head" motionOff={motionOff}>
-            <h2 id="lp-hotlines-title">জরুরি প্রয়োজনে ফোন করুন</h2>
-            <p>সরকারি হেল্পলাইন নম্বর — মোবাইল থেকে চাপ দিলেই কল হবে।</p>
-          </Reveal>
-          <div className="lp-hotlines">
-            {hotlines.map((line, index) => (
-              <Reveal
-                as="a"
-                className={`lp-hotline ${line.urgent ? 'lp-hotline-urgent' : ''}`}
-                delay={index * 0.08}
-                href={`tel:${line.number}`}
-                key={line.number}
-                motionOff={motionOff}
-              >
-                <span className="lp-hotline-icon"><Icon name={line.icon} size={22} /></span>
-                <span><b>{bnDigits(line.number)}</b><span>{line.label}</span></span>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
       <section aria-labelledby="lp-heritage-title" className="lp-band lp-heritage">
         <div className="lp-wrap">
           <Reveal className="lp-section-head" motionOff={motionOff}>
@@ -526,23 +503,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <footer className="lp-footer">
-        <div aria-hidden="true" className="lp-wrap lp-kantha-rule" />
-        <div className="lp-wrap">
-          <div aria-hidden="true" className="lp-footer-word">{identity.name}<span>.</span></div>
-          <div className="lp-operator">
-            <GovSeal className="lp-footer-seal" size={84} />
-            <p>পরিকল্পনা ও বাস্তবায়ন: <strong>{identity.operator}</strong></p>
-            <small>গণপ্রজাতন্ত্রী বাংলাদেশ সরকার</small>
-          </div>
-          <nav aria-label="ফুটার লিংক" className="lp-footer-links">
-            <Link to="/explore">সেবা খুঁজুন</Link>
-            <Link to="/chat">প্রশ্ন করুন</Link>
-            <Link to="/explore/bangladesh">বাংলাদেশ পরিচিতি</Link>
-          </nav>
-          <p className="lp-updated">সাইটটি সর্বশেষ হালনাগাদ করা হয়েছে: {formatBnDate(new Date(`${identity.lastUpdated}T12:00:00+06:00`))}</p>
-        </div>
-      </footer>
+      <SiteFooter dockSpace />
 
       <div aria-hidden={!dockShown} className={`lp-dock ${dockShown ? 'is-shown' : ''}`} inert={!dockShown}>
         <form

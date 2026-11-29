@@ -2,13 +2,13 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import Alpona from './components/Alpona'
 import BangladeshMap from './components/BangladeshMap'
-import GovSeal from './components/GovSeal'
 import OfficialStrip from './components/OfficialStrip'
 import SiteHeader from './components/SiteHeader'
+import SiteFooter from './components/SiteFooter'
 import { identity } from './config/site'
 import { hotlines } from './content/landing'
 import { categoryIcon, exampleSearches, serviceCategories, serviceTopics } from './content/services'
-import { bnDigits, formatBnDate } from './lib/bnDate'
+import { bnDigits } from './lib/bnDate'
 import { normalizeBengali } from './lib/bnText'
 import { useReducedMotion } from './lib/motion'
 import { getServices } from './services/api'
@@ -478,36 +478,9 @@ export default function ExplorePage() {
           </div>
         </section>
 
-        <section aria-labelledby="ep-hotlines-title" className="ep-wrap ep-hotlines">
-          <h2 id="ep-hotlines-title">জরুরি প্রয়োজনে ফোন করুন</h2>
-          <ul>
-            {hotlines.map((line) => (
-              <li key={line.number}>
-                <a className={line.urgent ? 'is-urgent' : ''} href={`tel:${line.number}`}>
-                  <Icon name={line.icon} size={18} />
-                  <b>{bnDigits(line.number)}</b>
-                  <span>{line.label}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
       </main>
 
-      <footer className="ep-footer">
-        <div className="ep-wrap ep-footer-row">
-          <div className="ep-operator">
-            <GovSeal size={44} />
-            <p>পরিকল্পনা ও বাস্তবায়ন: <strong>{identity.operator}</strong><small>গণপ্রজাতন্ত্রী বাংলাদেশ সরকার</small></p>
-          </div>
-          <nav aria-label="ফুটার লিংক" className="ep-footer-links">
-            <Link to="/">হোম</Link>
-            <Link to="/chat">প্রশ্ন করুন</Link>
-            <Link to="/explore/bangladesh">বাংলাদেশ পরিচিতি</Link>
-          </nav>
-        </div>
-        <p className="ep-wrap ep-updated">সাইটটি সর্বশেষ হালনাগাদ করা হয়েছে: {formatBnDate(new Date(`${identity.lastUpdated}T12:00:00+06:00`))}</p>
-      </footer>
+      <SiteFooter />
     </div>
   )
 }
