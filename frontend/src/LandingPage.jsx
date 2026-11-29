@@ -238,7 +238,7 @@ export default function LandingPage() {
             </button>
           </form>
 
-          <div className="lp-scene" role="img" aria-label="উদীয়মান সূর্য, ধানক্ষেত, পথে রিকশা, নদীতে পালতোলা নৌকা ও শাপলা, আর জাতীয় পতাকার চিত্র">
+          <div className="lp-scene" role="img" aria-label="উদীয়মান সূর্য, আল-বাঁধা ধানক্ষেতে কৃষকেরা চারা রোপণ ও হালচাষ করছেন, মাঠে সাদা বক, পথে রিকশা, নদীতে নৌকা ও শাপলা, আর জাতীয় পতাকার চিত্র">
             <HeroScene paused={motionOff} />
             <div className="lp-scene-caption">
               <button className="lp-scene-chip" onClick={() => fillQuestion(example.question)} type="button">

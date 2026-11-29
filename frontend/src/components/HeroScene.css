@@ -1,0 +1,53 @@
+/*
+ * The hero scene's field life (HeroField.jsx): wind over the paddy, transplanting farmers,
+ * the ploughing team, the bhar carrier. The egrets' keyframes are generated in HeroField.jsx
+ * (EGRET_CSS) and rendered in the SVG. The older scene pieces (sun, rickshaw, boat, …) are in
+ * LandingPage.css. All of it stops under prefers-reduced-motion or html.no-motion through the
+ * landing's `.landing *` rules; the splash rings are hidden then (opacity 0).
+ */
+
+.scene-wind { animation: lp-wind 12s linear infinite; }
+.scene-paddy { transform-box: fill-box; transform-origin: bottom center; animation: lp-paddy 5s ease-in-out infinite; }
+
+.scene-plant { animation: lp-plant 3.2s ease-in-out infinite; }
+.scene-splash { opacity: 0; transform-box: fill-box; transform-origin: center; animation: lp-splash 3.2s ease-out infinite; }
+
+/* Legs rotate about their top (the hip), alternating. */
+.scene-step { transform-box: fill-box; transform-origin: top center; animation: lp-step .5s ease-in-out infinite alternate; }
+.scene-step-b { animation-delay: -.5s; }
+.scene-plough .scene-step { animation-duration: .8s; }
+.scene-plough .scene-step-b { animation-delay: -.8s; }
+
+.scene-plough { animation: lp-plough 48s linear infinite; }
+.scene-stick { animation: lp-stick 2.4s ease-in-out infinite; }
+.scene-walker { animation: lp-walker 80s linear infinite; }
+.scene-bhar { animation: lp-bhar .5s ease-in-out infinite alternate; }
+
+@keyframes lp-wind { to { transform: translateX(1800px); } }
+@keyframes lp-paddy { 50% { transform: skewX(-5deg); } }
+@keyframes lp-plant { 0%, 100% { transform: rotate(-4deg); } 40%, 58% { transform: rotate(8deg); } }
+@keyframes lp-splash {
+  0%, 42% { opacity: 0; transform: scale(.4); }
+  50% { opacity: .9; transform: scale(1); }
+  85%, 100% { opacity: 0; transform: scale(2.4); }
+}
+@keyframes lp-step { from { transform: rotate(16deg); } to { transform: rotate(-16deg); } }
+@keyframes lp-stick { 50% { transform: rotate(-18deg); } }
+@keyframes lp-bhar { to { transform: translateY(1.4px); } }
+
+/* Walk one way, turn round (the flip passes through zero width, which reads as turning),
+   walk back, turn again. */
+@keyframes lp-plough {
+  0% { transform: translateX(0) scaleX(1); }
+  47% { transform: translateX(130px) scaleX(1); }
+  50% { transform: translateX(130px) scaleX(-1); }
+  97% { transform: translateX(0) scaleX(-1); }
+  100% { transform: translateX(0) scaleX(1); }
+}
+@keyframes lp-walker {
+  0% { transform: translateX(0) scaleX(1); }
+  48% { transform: translateX(var(--walk-d)) scaleX(1); }
+  50% { transform: translateX(var(--walk-d)) scaleX(-1); }
+  98% { transform: translateX(0) scaleX(-1); }
+  100% { transform: translateX(0) scaleX(1); }
+}

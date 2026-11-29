@@ -1207,7 +1207,7 @@
 @keyframes lp-fly { from { transform: translate(-160px, 0); } to { transform: translate(1360px, -40px); } }
 @keyframes lp-ride { from { transform: translateX(-220px); } to { transform: translateX(1400px); } }
 @keyframes lp-roll { to { transform: rotate(360deg); } }
-@keyframes lp-drift { from { transform: translate(380px, 368px); } to { transform: translate(760px, 372px); } }
+@keyframes lp-drift { from { transform: translate(380px, 402px); } to { transform: translate(760px, 406px); } }
 @keyframes lp-cloud { from { transform: translateX(-40px); } to { transform: translateX(60px); } }
 @keyframes lp-bob { 50% { transform: translateY(4px) rotate(-1.5deg); } }
 @keyframes lp-float { 50% { transform: translateY(3px); } }
