@@ -12,9 +12,10 @@ const siteLinks = [
   { to: '/explore', label: 'সেবা খুঁজুন', icon: 'search' },
   { to: '/chat', label: 'প্রশ্ন করুন', icon: 'chat' },
   { to: '/explore/bangladesh', label: 'বাংলাদেশ পরিচিতি', icon: 'map' },
+  { to: '/faq', label: 'সচরাচর জিজ্ঞাসা', icon: 'info' },
 ]
 
-// Honest claims only, the same ones the landing's "কেন GovAI" cards make (content/landing.js).
+// Honest claims only, the same ones the landing's "why us" cards make (content/landing.js).
 const promises = ['বিনামূল্যে', 'লগইন লাগে না', 'কোনো বিজ্ঞাপন নেই']
 
 // The site footer, shared by the landing, Explore and the travel guide (the chat page is a

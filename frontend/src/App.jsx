@@ -4,6 +4,7 @@ import ChatPage from './ChatPage'
 import OfficialStrip from './components/OfficialStrip'
 import SiteHeader from './components/SiteHeader'
 import ExplorePage from './ExplorePage'
+import FaqPage from './FaqPage'
 import { ConversationsContext, createConversationId } from './lib/conversations'
 import LandingPage from './LandingPage'
 
@@ -76,6 +77,7 @@ function AppRoutes() {
       <Routes>
         <Route element={<LandingPage />} path="/" />
         <Route element={<ExplorePage />} path="/explore" />
+        <Route element={<FaqPage />} path="/faq" />
         <Route
           element={(
             <Suspense fallback={<GuideLoading />}>

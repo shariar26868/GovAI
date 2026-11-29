@@ -12,6 +12,7 @@ const PAGES = [
   { to: '/', icon: 'home', label: 'হোম' },
   { to: '/explore', icon: 'search', label: 'সেবা খুঁজুন' },
   { to: '/explore/bangladesh', icon: 'globe', label: 'বাংলাদেশ পরিচিতি' },
+  { to: '/faq', icon: 'info', label: 'সচরাচর জিজ্ঞাসা' },
 ]
 
 const MENU_HOTLINES = hotlines.filter((line) => line.number === '999' || line.number === '333')
