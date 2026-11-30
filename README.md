@@ -4,10 +4,10 @@ GovAI is a Bengali-first government-service directory starter with a separate Re
 
 ## Project layout
 
-- `frontend/` — React and Vite user interface.
-- `core-backend/` — public catalogue API, MongoDB access, and the private AI-service client.
-- `ai-backend/` — internal, token-protected Gemini/OpenAI adapter and service-source retriever. It is not published to the host network.
-- `docker-compose.yml` — local MongoDB and application services.
+- `frontend/` - React and Vite user interface.
+- `core-backend/` - public catalogue API, MongoDB access, and the private AI-service client.
+- `ai-backend/` - internal, token-protected Gemini/OpenAI adapter and service-source retriever. It is not published to the host network.
+- `docker-compose.yml` - local MongoDB and application services.
 
 ## Run locally with Docker
 
