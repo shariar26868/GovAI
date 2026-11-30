@@ -4,15 +4,15 @@ GovAI is a Bengali-first government-service directory starter with a separate Re
 
 ## Project layout
 
-- `frontend/` — React and Vite user interface.
-- `core-backend/` — public catalogue API, MongoDB access, and the private AI-service client.
-- `ai-backend/` — internal, token-protected Gemini/OpenAI adapter and service-source retriever. It is not published to the host network.
-- `docker-compose.yml` — local MongoDB and application services.
+- `frontend/` - React and Vite user interface.
+- `core-backend/` - public catalogue API, MongoDB access, and the private AI-service client.
+- `ai-backend/` - internal, token-protected Gemini/OpenAI adapter and service-source retriever. It is not published to the host network.
+- `docker-compose.yml` - local MongoDB and application services.
 
 ## Run locally with Docker
 
 1. Copy `.env.example` to `.env` and replace the local-only MongoDB password and AI service token. Keep `REGISTRATION_ENABLED=false`; no registration encryption key is needed for the current release.
-2. Configure one or both AI providers in `.env`: `GEMINI_API_KEY` (generation model `GEMINI_MODEL`, embedding model `GEMINI_EMBEDDING_MODEL`) and/or `OPENAI_API_KEY` (model `OPENAI_MODEL`). Chat tries Gemini first and falls back to OpenAI when Gemini is unavailable or rejects the request; if Gemini is not configured, OpenAI is used directly. Keep keys in this ignored file—never put them in React/Vite variables, commit them, or send them in chat. Provider API billing and quotas apply independently.
+2. Configure one or both AI providers in `.env`: `GEMINI_API_KEY` (generation model `GEMINI_MODEL`, embedding model `GEMINI_EMBEDDING_MODEL`) and/or `OPENAI_API_KEY` (model `OPENAI_MODEL`). `GENERATION_PROVIDER_ORDER` selects generation fallback order (default `gemini,openai`); `EMBEDDING_PROVIDER` is currently `gemini` or `none` (none uses lexical retrieval); `WEB_SEARCH_PROVIDER_ORDER` independently selects providers for current-information searches (it may be empty to disable web search). Only configured providers are used. Keep keys in this ignored file-never put them in React/Vite variables, commit them, or send them in chat. Provider API billing and quotas apply independently.
 3. Do not use example/local credentials outside local development.
 4. From the project root, run:
 
@@ -110,6 +110,8 @@ python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements-dev.txt
 $env:CORE_MONGO_URI = "mongodb://localhost:27017"
+$env:CORE_AI_BACKEND_URL = "http://localhost:8001"
+$env:CORE_AI_SERVICE_TOKEN = "set-a-local-random-token"
 uvicorn app.main:app --reload --port 8000
 ```
 
@@ -124,17 +126,21 @@ $env:AI_OPENAI_API_KEY = "set-a-local-openai-api-key"
 uvicorn app.main:app --reload --port 8001
 ```
 
-For the Core API to call the AI API, set the same `AI_SERVICE_TOKEN` in both terminals and set `CORE_AI_BACKEND_URL=http://localhost:8001` for the Core API.
+Use the same local random token in both terminals: set it as `AI_SERVICE_TOKEN` for the AI backend and `CORE_AI_SERVICE_TOKEN` for the Core API. The Core API setting uses the `CORE_` prefix.
 
 ## API and data notes
 
 - `GET /health/live` checks that an API process is running.
-- `GET /health/ready` checks service readiness; the Core API also pings MongoDB.
+- `GET /health/ready` checks service readiness and reports which configured generation, embedding, and web-search capabilities are available; the Core API also pings MongoDB.
 - `GET /api/v1/services?q=...&category=...&limit=...&offset=...` returns published catalogue entries.
 - `POST /api/v1/chat` forwards a question to the private AI API. The AI backend uses configured providers in order (Gemini, then OpenAI), falling back when a provider fails; it returns an explicit `503` if neither provider is configured or available.
 - `POST /internal/v1/chat` is an internal endpoint. It requires the shared bearer token and accepts only public-source excerpts supplied by the Core API.
-- The Core API retrieves up to 40 matching published service records. The AI backend ranks excerpts with Gemini embeddings when available and falls back to lexical retrieval if embeddings are unavailable. It sends up to five ranked excerpts to the selected provider. Gemini Google Search grounding or OpenAI web search can find current pages and return cited HTTPS links, which the UI displays as web sources/service portals; users should verify that a result is the official portal before applying. When no matching verified record exists, chat can offer a clearly labeled general roadmap for Bangladeshi services and public-sector recruitment, but exact current requirements, fees, eligibility, deadlines, vacancies, and application status must be checked against official notices and cited sources. This is not a curated search index of every government website; comprehensive coverage requires verified source content and ingestion workflows. Do not include NID numbers, passwords, or private documents in prompts. Review each provider's current API data-use and retention terms before using real user data.
-- The assistant can also answer general non-political questions. Current news and updates are limited to Bangladesh, and political discussion about other countries is out of scope. When asked for latest Bangladesh news, configured providers use live web search at answer time and include publication dates and citations when available. The AI backend refuses clearly recognized foreign-politics and foreign-current-update requests before calling a provider; the model instructions apply the same scope to other phrasings. For Bangladesh political history, it is instructed to distinguish documented facts, legal findings, allegations, and interpretations, and to cite reliable sources. Chat renders Markdown formatting as styled headings, emphasis, links, and lists.
+- The Core API retrieves up to 40 matching published service records. The AI backend ranks excerpts with Gemini embeddings when configured and selected, and falls back to Bengali/Roman Bangla-normalized lexical retrieval otherwise. It sends up to five ranked excerpts to the selected generation provider. Gemini Google Search grounding or OpenAI web search can find current pages when included in `WEB_SEARCH_PROVIDER_ORDER`; if no configured search provider is available, current-information requests return an explicit `503`. Citations are accepted only from official `.gov.bd` domains and the maintained publisher allowlist in `ai-backend/app/source_registry.json`. When no matching verified record exists, chat can offer a clearly labeled general roadmap for Bangladeshi services and public-sector recruitment, but exact current requirements, fees, eligibility, deadlines, vacancies, and application status must be checked against official notices and cited sources. This is not a curated search index of every government website; comprehensive coverage requires verified source content and ingestion workflows. Do not include NID numbers, passwords, or private documents in prompts. Review each provider's current API data-use and retention terms before using real user data.
+- Optional curated AI sources can be loaded from a reviewed JSONL manifest. Prepare it from `ai-backend` with `python -m app.knowledge_ingestion --input knowledge\reviewed-sources.jsonl --output knowledge\sources.jsonl`. Each input line is a JSON object with `title`, canonical HTTPS `url`, `excerpt`, `source_kind` (`official` or `news`), `freshness_class` (`current`, `service`, or `reference`), and timezone-aware `verified_at`. News records also require `published_at`; `expires_at` is optional. Only `.gov.bd` sources and publishers in the trusted registry are accepted. Freshness limits are 7, 90, and 365 days respectively. Review and update source excerpts yourself; this workflow validates supplied records and does not crawl websites. For Docker Compose, set `AI_KNOWLEDGE_FILE=/app/knowledge/sources.jsonl` in the root `.env` and rebuild/restart `ai-backend`. For a locally run AI backend, set `$env:AI_KNOWLEDGE_FILE = "knowledge\sources.jsonl"` before starting Uvicorn from `ai-backend`. Invalid configured manifests fail closed with HTTP 503; stale records are skipped.
+- The AI assistant is an independent information service, not a government office or official portal. It is focused on Bangladesh government services, application and recruitment guidance, public administration, and Bangladesh-related public information; unrelated general-purpose questions are redirected. Greetings and GovAI questions remain supported. Foreign politics and foreign current updates are out of scope. Bangladesh political answers must distinguish documented facts, legal findings, allegations, and interpretations.
+- Current office holders, government actions, current affairs, changing service details, Bangladesh political history, and explicit source requests trigger live web search. Bengali and Romanized Bangla variants of current-office questions are included.
+- Search-based answers are returned only when the provider supplies citations from a trusted .gov.bd source or an allowlisted reputable news publisher. If no trusted citation is available, the AI declines to present an unverified answer. Chat renders Markdown formatting as styled headings, emphasis, links, and lists.
+- AI backend logs emit content-free `ai_chat_request` and `ai_provider_attempt` events with outcomes, provider latency, citation/source counts, timeout and quota status. They intentionally omit prompts, answers, and source URLs; collect these logs in the deployment’s normal log-monitoring system and alert on rising refusals, citation misses, `429` quotas, and timeouts.
 
 GovAI's product goal is to help people discover Bangladeshi government and private services, understand application steps, and apply through the portal when a supported application flow has been integrated. The landing page keeps chat and service discovery available without an account. Visitors can explore service categories, ask questions, read how the platform works, and follow published source links. The chat can explain GovAI's purpose without service records, but current service requirements and procedures must be grounded in verified service records. Registration is not a primary entry point: currently listed services continue through their external official sites, and direct in-portal application is not yet implemented.
 
@@ -142,7 +148,7 @@ GovAI's product goal is to help people discover Bangladeshi government and priva
 
 The old `/verification` URL redirects to the homepage; NID upload, selfie/camera verification, payment, and SMS/OTP are not connected. Before enabling registration as part of a real application flow, implement rate limiting, production secrets, least-privilege MongoDB credentials, TLS, a reviewed privacy/retention policy, and backup/deletion controls.
 
-The initial release intentionally has no NID/biometric collection or application submission. Configure Gemini only after reviewing its privacy and data-retention terms. AI answers must be grounded in verified official-source material; service records and ingestion workflows still need to be added before enabling public answers.
+The initial release intentionally has no NID/biometric collection or application submission. Configure Gemini only after reviewing its privacy and data-retention terms. AI answers must be grounded in verified official-source material; curate and review source records before enabling public answers.
 
 ## Checks
 

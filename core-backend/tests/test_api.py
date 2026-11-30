@@ -12,6 +12,14 @@ from app.config import Settings
 from app.main import app
 
 
+def test_core_settings_reads_shared_ai_service_token(monkeypatch):
+    monkeypatch.setenv("AI_SERVICE_TOKEN", "shared-local-token")
+
+    settings = Settings(_env_file=None)
+
+    assert settings.ai_service_token == "shared-local-token"
+
+
 class FakeCursor:
     def __init__(self, source_url="https://example.gov.bd"):
         self.source_url = source_url

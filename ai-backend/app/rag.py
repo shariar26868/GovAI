@@ -2,6 +2,7 @@ import hashlib
 import math
 import re
 import threading
+import unicodedata
 from collections import OrderedDict
 from typing import Any, Sequence, TypedDict
 from urllib.parse import quote
@@ -21,6 +22,56 @@ _MIN_RELEVANCE_SCORE = 0.15
 _EMBEDDING_CACHE_SIZE = 2048
 _embedding_cache: OrderedDict[tuple[str, str], list[float]] = OrderedDict()
 _cache_lock = threading.Lock()
+_QUERY_ALIASES = (
+    ("national id", "জাতীয় পরিচয়পত্র"),
+    ("nid card", "জাতীয় পরিচয়পত্র"),
+    ("jatio porichoypotro", "জাতীয় পরিচয়পত্র"),
+    ("nid", "জাতীয় পরিচয়পত্র"),
+    ("jonmo nibondhon", "জন্ম নিবন্ধন"),
+    ("jonom nibondhon", "জন্ম নিবন্ধন"),
+    ("pradhan montri", "প্রধানমন্ত্রী"),
+    ("prodhan montri", "প্রধানমন্ত্রী"),
+    ("bortomane", "বর্তমান"),
+    ("bortomaaner", "বর্তমান"),
+    ("prodhanmontri", "প্রধানমন্ত্রী"),
+    ("pradhanmontri", "প্রধানমন্ত্রী"),
+    ("bortoman", "বর্তমান"),
+    ("sorkar", "সরকার"),
+    ("shorkar", "সরকার"),
+    ("sheba", "সেবা"),
+    ("seba", "সেবা"),
+    ("passport", "পাসপোর্ট"),
+    ("namjari", "নামজারি"),
+    ("bhumi", "ভূমি"),
+    ("chakri", "চাকরি"),
+    ("niyog", "নিয়োগ"),
+    ("britti", "বৃত্তি"),
+    ("abedon", "আবেদন"),
+    ("bcs", "বিসিএস"),
+    ("fee", "ফি"),
+    ("fees", "ফি"),
+    ("deadline", "শেষ তারিখ"),
+)
+_SORTED_QUERY_ALIASES = tuple(
+    sorted(_QUERY_ALIASES, key=lambda item: len(item[0]), reverse=True)
+)
+
+
+def normalize_retrieval_text(text: str) -> str:
+    normalized = unicodedata.normalize("NFKC", text).casefold()
+    for alias, canonical in _SORTED_QUERY_ALIASES:
+        normalized = re.sub(
+            rf"(?<!\w){re.escape(alias)}(?!\w)",
+            canonical,
+            normalized,
+        )
+    normalized = "".join(
+        character
+        if character.isspace() or unicodedata.category(character)[0] in ("L", "M", "N")
+        else " "
+        for character in normalized
+    )
+    return " ".join(normalized.split())
 
 
 def _chunks(source: RetrievalSource) -> list[tuple[RetrievalSource, str]]:
@@ -127,11 +178,11 @@ def _cosine_similarity(left: list[float], right: list[float]) -> float:
 
 
 def _lexical_score(query: str, source: RetrievalSource, excerpt: str) -> float:
-    query_tokens = set(re.findall(r"\w+", query.casefold()))
+    query_tokens = set(re.findall(r"\w+", normalize_retrieval_text(query)))
     if not query_tokens:
         return 0.0
-    title_tokens = set(re.findall(r"\w+", source["title"].casefold()))
-    body_tokens = set(re.findall(r"\w+", excerpt.casefold()))
+    title_tokens = set(re.findall(r"\w+", normalize_retrieval_text(source["title"])))
+    body_tokens = set(re.findall(r"\w+", normalize_retrieval_text(excerpt)))
     title_matches = len(query_tokens & title_tokens)
     body_matches = len(query_tokens & body_tokens)
     return min(1.0, (title_matches * 2 + body_matches) / (len(query_tokens) * 2))
@@ -181,11 +232,11 @@ async def retrieve_sources(
         return []
 
     texts = [
-        f"title: {source['title']} | text: {excerpt}"
+        normalize_retrieval_text(f"title: {source['title']} | text: {excerpt}")
         for source, excerpt in chunks
     ]
     tasks = ["RETRIEVAL_DOCUMENT"] * len(texts)
-    texts.insert(0, message)
+    texts.insert(0, normalize_retrieval_text(message))
     tasks.insert(0, "RETRIEVAL_QUERY")
 
     embeddings = await _embed_texts(
