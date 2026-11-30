@@ -279,9 +279,16 @@
   color: var(--color-ink-muted);
   font-size: clamp(1.0625rem, 2vw, 1.3125rem);
   white-space: nowrap;
-  text-overflow: ellipsis;
   pointer-events: none;
   animation: lp-swap .45s ease-out both;
+}
+
+/* The ellipsis needs a block box: on the flex container itself it never shows, and a long
+   example was cut mid-letter on phones. */
+.lp-ask-placeholder > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .lp-icon-button {

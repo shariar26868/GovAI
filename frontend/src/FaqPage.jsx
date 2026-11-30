@@ -297,7 +297,7 @@ export default function FaqPage() {
                 <button aria-pressed={!activeTopic} className="fq-topic" onClick={() => updateParams({ topic: '' })} type="button">
                   <Icon name="list" size={17} />
                   <span>সব প্রশ্ন</span>
-                  <small>{bnDigits(searched.length)}</small>
+                  <small><span className="visually-hidden">, </span>{bnDigits(searched.length)}<span className="visually-hidden">টি প্রশ্ন</span></small>
                 </button>
               </li>
               {faqTopics.map((topic) => {
@@ -312,7 +312,7 @@ export default function FaqPage() {
                     >
                       <Icon name={topic.icon} size={17} />
                       <span>{topic.title}</span>
-                      <small>{bnDigits(count)}</small>
+                      <small><span className="visually-hidden">, </span>{bnDigits(count)}<span className="visually-hidden">টি প্রশ্ন</span></small>
                     </button>
                   </li>
                 )
@@ -364,6 +364,8 @@ export default function FaqPage() {
                 <h3 id={`fq-group-${topic.id}`}>
                   <span className="fq-group-icon"><Icon name={topic.icon} size={18} /></span>
                   {topic.title}
+                  {/* keeps screen readers from running the title into the count */}
+                  <span className="visually-hidden">, </span>
                   <small>{bnDigits(items.length)}টি প্রশ্ন</small>
                 </h3>
                 <div className="fq-list">

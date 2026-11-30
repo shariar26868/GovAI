@@ -33,6 +33,14 @@ function officialSite(value) {
   }
 }
 
+// "secure.incometax.gov.bd" → secure.<wbr>incometax.<wbr>gov.<wbr>bd, so a long domain wraps
+// between its labels rather than mid-word.
+function breakAtDots(host) {
+  return host.split('.').flatMap((part, index, parts) => (
+    index < parts.length - 1 ? [part, '.', <wbr key={index} />] : [part]
+  ))
+}
+
 function ServiceCard({ service, onAsk }) {
   const site = officialSite(service.source_url)
   return (
@@ -47,7 +55,7 @@ function ServiceCard({ service, onAsk }) {
       <div className="ep-service-actions">
         {site && (
           <a className="ep-service-link" href={site.href} rel="noreferrer" target="_blank" title={service.source_name ?? undefined}>
-            <span className="ep-service-host" dir="ltr">{site.host}</span>
+            <span className="ep-service-host" dir="ltr">{breakAtDots(site.host)}</span>
             <Icon name="external" size={14} />
             <span className="visually-hidden"> — {service.name}, দাপ্তরিক ওয়েবসাইট (নতুন ট্যাবে খোলে)</span>
           </a>
@@ -331,9 +339,11 @@ export default function ExplorePage() {
                   <span className="ep-topic-icon"><Icon name={topic.icon} size={22} /></span>
                   <span className="ep-topic-body">
                     <strong>{topic.title}</strong>
+                    <span className="visually-hidden">: </span>
                     <small>{topic.text}</small>
                   </span>
                   <span className="ep-topic-meta">
+                    <span className="visually-hidden"> — </span>
                     {topic.to ? 'ভ্রমণ গাইড' : `${bnDigits(topic.categories.length)}টি বিভাগ`}
                     <Icon name="chevron" size={16} />
                   </span>

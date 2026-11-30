@@ -1,7 +1,12 @@
 import { identity } from '../config/site'
 import { normalizeBengali } from '../lib/bnText'
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000'
+// Under `npm run dev` with no VITE_API_BASE_URL, requests go to the dev server itself and
+// vite.config.js proxies /api to the Core API, so the dev server can run on any port
+// without that port being in the backend's CORS list. Builds always get the variable
+// (Dockerfile build arg).
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL
+  || (import.meta.env.DEV ? '' : 'http://localhost:8000')
 
 // The Core API returns at most `limit` (1-50, default 12) items. With no `q` and no
 // `category` it only ever returns its first 12 services, whatever `limit` says.

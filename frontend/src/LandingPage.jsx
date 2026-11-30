@@ -232,7 +232,7 @@ export default function LandingPage() {
                   value={question}
                 />
                 {!question && (
-                  <span aria-hidden="true" className="lp-ask-placeholder" key={exampleIndex}>যেমন ‘{example.question}’</span>
+                  <span aria-hidden="true" className="lp-ask-placeholder" key={exampleIndex}><span>যেমন ‘{example.question}’</span></span>
                 )}
               </div>
               <button aria-label="কথা বলে প্রশ্ন (শিগগিরই)" className="lp-icon-button" disabled title="শিগগিরই" type="button">

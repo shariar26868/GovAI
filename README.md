@@ -98,7 +98,7 @@ npm install
 npm run dev
 ```
 
-Set `VITE_API_BASE_URL` in `frontend/.env.local` if the Core API is not at `http://localhost:8000`.
+In development the app calls `/api` on the dev server itself, and Vite proxies it to the Core API at `http://localhost:8000`, so the dev server can run on any port without that port being in `CORE_ALLOWED_ORIGINS`. If the Core API runs elsewhere, start the dev server with `API_PROXY_TARGET=http://host:port npm run dev`, or set `VITE_API_BASE_URL` in `frontend/.env.local` to call it directly (that origin must then be in `CORE_ALLOWED_ORIGINS`). Production builds always get `VITE_API_BASE_URL` from the Docker build arg.
 
 ## Local backend development
 

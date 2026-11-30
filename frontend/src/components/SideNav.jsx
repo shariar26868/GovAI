@@ -93,7 +93,7 @@ export default function SideNav({
         <section aria-labelledby={`${ids}-recent`} className="side-nav-section">
           <h2 className="side-nav-label" id={`${ids}-recent`}>
             <span>সাম্প্রতিক কথোপকথন</span>
-            {recent.length > 0 && <span className="side-nav-count">{bnDigits(recent.length)}</span>}
+            {recent.length > 0 && <span className="side-nav-count"><span className="visually-hidden">, </span>{bnDigits(recent.length)}<span className="visually-hidden">টি</span></span>}
           </h2>
           {recent.length > 0 ? (
             <ul className="side-nav-list">
@@ -126,7 +126,7 @@ export default function SideNav({
         <details className="side-nav-section side-nav-soon">
           <summary className="side-nav-label">
             <span>শিগগিরই আসছে</span>
-            <span className="side-nav-count">{bnDigits(roadmap.length)}</span>
+            <span className="side-nav-count"><span className="visually-hidden">, </span>{bnDigits(roadmap.length)}<span className="visually-hidden">টি সুবিধা</span></span>
             <Icon name="chevron" size={14} />
           </summary>
           <ul className="side-nav-list">
