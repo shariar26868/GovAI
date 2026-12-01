@@ -61,11 +61,11 @@ def test_chat_is_unavailable_without_service_credentials(monkeypatch):
         ("latest USA election update", True),
         ("latest world news", True),
         ("আমেরিকার রাজনীতি নিয়ে বলো", True),
-        ("বর্তমানে বাংলাদেশের প্রধানমন্ত্রী কে?", False),
-        ("বাংলাদেশের বর্তমান সরকার কে চালাচ্ছে?", False),
-        ("প্রধান মন্ত্রীর বিশেষ সহকারী কে?", False),
-        ("বাংলাদেশের রাজনীতি ও শেখ মুজিব সম্পর্কে বলো", False),
-        ("Khaleda Zia, Ziaur Rahman, Sheikh Mujib সম্পর্কে বলো", False),
+        ("বর্তমানে বাংলাদেশের প্রধানমন্ত্রী কে?", True),
+        ("বাংলাদেশের বর্তমান সরকার কে চালাচ্ছে?", True),
+        ("প্রধান মন্ত্রীর বিশেষ সহকারী কে?", True),
+        ("বাংলাদেশের রাজনীতি ও শেখ মুজিব সম্পর্কে বলো", True),
+        ("Khaleda Zia, Ziaur Rahman, Sheikh Mujib সম্পর্কে বলো", True),
         ("Explain Python decorators", True),
         ("bruh whatsapp", True),
         ("ami ranna korte pari na", True),
@@ -73,9 +73,19 @@ def test_chat_is_unavailable_without_service_credentials(monkeypatch):
         ("Sigreat ki ki ache", True),
         ("হাই", False),
         ("What is this website for?", False),
+        ("GovAI ki?", False),
         ("এই সাইট কী?", False),
-        ("বাংলাদেশের সর্বশেষ খবর কী?", False),
+        ("বাংলাদেশের সর্বশেষ খবর কী?", True),
         ("বাংলাদেশের সর্বশেষ পাসপোর্ট আপডেট কী?", False),
+        ("ই-পাসপোর্টের জন্য কী কী কাগজ লাগে?", False),
+        ("সরকারি সেবার আবেদন লিংক কোথায়?", False),
+        ("সরকারি চাকরির আবেদনের শেষ তারিখ কী?", False),
+        ("hey, DM watch ki", True),
+        ("Dhaka, Nilkhet e book best shop konta?", True),
+        ("BNP'r Sylhet division er president ke?", True),
+        ("Amake currently desh er news gula dite parba?", True),
+        ("DM Watch er R&D director ke?", True),
+        ("Amader website build e help korte parba?", True),
     ],
 )
 def test_chat_scope_classifier(message, out_of_scope):
@@ -89,17 +99,18 @@ def test_chat_scope_classifier(message, out_of_scope):
     [
         ("হাই", False),
         ("Explain Python decorators", False),
-        ("বাংলাদেশের সর্বশেষ খবর কী?", True),
-        ("বাংলাদেশে চাকরির আবেদনের শেষ তারিখ কী?", True),
-        ("বাংলাদেশের রাজনীতি নিয়ে বিস্তারিত বলো", True),
-        ("শেখ মুজিবের রাজনৈতিক ভূমিকা কী?", True),
-        ("বর্তমানে বাংলাদেশের প্রধানমন্ত্রী কে?", True),
-        ("প্রধান মন্ত্রীর বিশেষ সহকারী কে?", True),
-        ("বাংলাদেশের বর্তমান সরকার কে চালাচ্ছে?", True),
-        ("Bangladesher bortoman prodhanmontri ke?", True),
-        ("bortomane sorkar ke chalacche?", True),
+        ("বাংলাদেশের সর্বশেষ খবর কী?", False),
+        ("বাংলাদেশে সরকারি চাকরির আবেদনের শেষ তারিখ কী?", True),
+        ("বাংলাদেশের সর্বশেষ পাসপোর্ট আপডেট কী?", True),
+        ("বাংলাদেশের রাজনীতি নিয়ে বিস্তারিত বলো", False),
+        ("শেখ মুজিবের রাজনৈতিক ভূমিকা কী?", False),
+        ("বর্তমানে বাংলাদেশের প্রধানমন্ত্রী কে?", False),
+        ("প্রধান মন্ত্রীর বিশেষ সহকারী কে?", False),
+        ("বাংলাদেশের বর্তমান সরকার কে চালাচ্ছে?", False),
+        ("Bangladesher bortoman prodhanmontri ke?", False),
+        ("bortomane sorkar ke chalacche?", False),
         ("What is the passport fee?", True),
-        ("Please cite sources for that", True),
+        ("Please cite sources for that", False),
     ],
 )
 def test_web_search_intent_router(message, needs_search):
@@ -120,6 +131,19 @@ def test_chat_scope_classifier_keeps_service_follow_up_in_context():
     assert _is_out_of_scope("bruh whatsapp", history) is True
 
 
+def test_web_search_router_only_searches_in_scope_service_topics():
+    from app.api.routes import ChatTurn, _needs_web_search
+
+    service_history = [
+        ChatTurn(role="user", content="ই-পাসপোর্টের জন্য কী লাগবে?"),
+        ChatTurn(role="assistant", content="সরকারি পোর্টালে আবেদন করুন।"),
+    ]
+
+    assert _needs_web_search("এর লিংক দিন", service_history) is True
+    assert _needs_web_search("বর্তমানে বাংলাদেশের প্রধানমন্ত্রী কে?") is False
+    assert _needs_web_search("বাংলাদেশের সর্বশেষ খবর কী?") is False
+
+
 def test_chat_returns_scope_refusal_without_provider(monkeypatch):
     from app.config import Settings
 
@@ -131,17 +155,28 @@ def test_chat_returns_scope_refusal_without_provider(monkeypatch):
     response = TestClient(app).post(
         "/internal/v1/chat",
         headers={"Authorization": "Bearer core-service-token"},
-        json={"message": "USA politics niye bolo"},
+        json={"message": "বর্তমানে বাংলাদেশের প্রধানমন্ত্রী কে?"},
     )
 
     assert response.status_code == 200
-    assert "বাংলাদেশের বাইরের রাজনীতি" in response.json()["answer"]
+    assert "সরকারি সেবা" in response.json()["answer"]
+    assert "অন্য বিষয়" in response.json()["answer"]
     assert response.json()["sources"] == []
 
 
 @pytest.mark.parametrize(
     "message",
-    ["bruh whatsapp", "ami ranna korte pari na", "Why did Nokia lose its dominance?"],
+    [
+        "bruh whatsapp",
+        "ami ranna korte pari na",
+        "Why did Nokia lose its dominance?",
+        "hey, DM watch ki",
+        "Dhaka, Nilkhet e book best shop konta?",
+        "BNP'r Sylhet division er president ke?",
+        "Amake currently desh er news gula dite parba?",
+        "DM Watch er R&D director ke?",
+        "Amader website build e help korte parba?",
+    ],
 )
 def test_unrelated_chat_is_redirected_without_provider(monkeypatch, message):
     from app.config import Settings
@@ -291,7 +326,7 @@ def test_chat_uses_fresh_manifest_sources_and_omits_stale_content(monkeypatch, t
     ]
 
 
-def test_current_news_without_citation_is_not_returned(monkeypatch, caplog):
+def test_current_service_answer_without_citation_is_not_returned(monkeypatch, caplog):
     import logging
 
     from app.config import Settings
@@ -341,7 +376,7 @@ def test_current_news_without_citation_is_not_returned(monkeypatch, caplog):
     response = TestClient(app).post(
         "/internal/v1/chat",
         headers={"Authorization": "Bearer core-service-token"},
-        json={"message": "বাংলাদেশের সর্বশেষ খবর কী?"},
+        json={"message": "বাংলাদেশের সর্বশেষ পাসপোর্ট ফি কত?"},
     )
 
     assert response.status_code == 200
@@ -379,7 +414,7 @@ def test_chat_logs_metrics_without_logging_prompt_or_answer(monkeypatch, caplog)
         response = TestClient(app).post(
             "/internal/v1/chat",
             headers={"Authorization": "Bearer core-service-token"},
-            json={"message": f"হাই {prompt_secret}"},
+            json={"message": f"পাসপোর্টের জন্য কী লাগবে? {prompt_secret}"},
         )
 
     assert response.status_code == 200
@@ -391,7 +426,7 @@ def test_chat_logs_metrics_without_logging_prompt_or_answer(monkeypatch, caplog)
     assert answer_secret not in caplog.text
 
 
-def test_current_pm_answer_is_rejected_without_trusted_citation(monkeypatch):
+def test_current_political_question_is_redirected_without_search(monkeypatch):
     from app.config import Settings
 
     captured_payloads = []
@@ -448,10 +483,9 @@ def test_current_pm_answer_is_rejected_without_trusted_citation(monkeypatch):
     )
 
     assert response.status_code == 200
-    assert "যাচাইযোগ্য সূত্র পাওয়া যায়নি" in response.json()["answer"]
-    assert "old office holder" not in response.json()["answer"]
+    assert "সরকারি সেবা" in response.json()["answer"]
     assert response.json()["sources"] == []
-    assert captured_payloads[0]["tools"] == [{"google_search": {}}]
+    assert captured_payloads == []
 
 
 def test_chat_uses_gemini_and_returns_hybrid_ranked_sources(monkeypatch):
@@ -566,34 +600,21 @@ def test_chat_uses_gemini_and_returns_hybrid_ranked_sources(monkeypatch):
     ]
     system_instruction = search_request["payload"]["systemInstruction"]["parts"][0]["text"]
     assert "You are not a general-purpose chatbot" in system_instruction
-    assert "independent information assistant" in system_instruction
-    assert "not a government office or official government portal" in system_instruction
-    assert "Do not answer unrelated requests" in system_instruction
-    assert "Current news and updates must be limited to Bangladesh" in system_instruction
-    assert (
-        "Do not provide political discussion, news, analysis, or historical explanations "
-        "about countries other than Bangladesh"
-    ) in system_instruction
-    assert (
-        "Apply this boundary to follow-up questions and requests to search the web"
-        in system_instruction
-    )
-    assert "Search only for Bangladesh-related information" in system_instruction
-    assert "Use live web search at answer time for current" in system_instruction
-    assert "current Bangladesh office holders" in system_instruction
+    assert "an independent assistant for Bangladesh government services" in system_instruction
+    assert "not a government office or official portal" in system_instruction
+    assert "Answer only questions that help a citizen find or use a Bangladesh government service" in system_instruction
+    assert "Questions about general news, politics or political figures" in system_instruction
+    assert "building websites" in system_instruction
+    assert "Enforce this boundary for follow-ups and web searches too" in system_instruction
+    assert "current Bangladesh office holders" not in system_instruction
     assert "trusted-domain check" in system_instruction
-    assert "Include publication dates when available" in system_instruction
-    assert "even-handed, evidence-led approach" in system_instruction
-    assert "Khaleda Zia, Ziaur Rahman, and Sheikh Mujibur Rahman" in system_instruction
-    assert "Do not present labels such as 'enemy of the country' or 'traitor'" in system_instruction
-    assert "questions about GovAI's purpose" in system_instruction
-    assert "Do not claim that a service or direct-application flow is currently available" in system_instruction
-    assert "any Bangladeshi government or private service, public-sector recruitment" in system_instruction
-    assert "clearly labeled general roadmap" in system_instruction
+    assert "Khaleda Zia" not in system_instruction
+    assert "Government recruitment and government scholarship application guidance" in system_instruction
+    assert "clearly labeled general checklist" in system_instruction
     assert "latest official notice" in system_instruction
     assert "Resolve short follow-ups" in system_instruction
     assert "Format answers as clean Markdown" in system_instruction
-    assert "never expose raw formatting markers as visible text" in system_instruction
+    assert "never expose raw Markdown markers as visible text" in system_instruction
     assert "Official passport portal" in system_instruction
     assert response.json()["sources"] == [
         {
@@ -861,7 +882,7 @@ def test_current_information_request_fails_when_search_is_disabled(monkeypatch):
     response = TestClient(app).post(
         "/internal/v1/chat",
         headers={"Authorization": "Bearer core-service-token"},
-        json={"message": "বর্তমানে বাংলাদেশের প্রধানমন্ত্রী কে?"},
+        json={"message": "বাংলাদেশে সর্বশেষ পাসপোর্ট ফি কত?"},
     )
 
     assert response.status_code == 503
