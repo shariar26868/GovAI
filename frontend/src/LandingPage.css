@@ -483,36 +483,37 @@
 
 /* ---------- Portal wall: many sites, one address (components/PortalWall.jsx) ---------- */
 
-/* Two parts: the globe on its own wide dark panel, then the copy centred under it on the
-   page's light background. The panel is wider than the content column but keeps a gutter
-   to the screen edge (the content column's 16px on phones), so it reads as a showcase. */
-.lp-wall-band {
-  --lp-wall-bg: #061a14;
-  --lp-wall-gutter: clamp(16px, 3vw, 48px);
+/* The promise line above already leaves room, so the band's own top padding is small. */
+.lp-band.lp-wall-band {
+  padding-top: clamp(16px, 3vw, 40px);
+}
+
+.lp-wall {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(40px, 7vw, 112px);
 }
 
 .lp-wall-stage {
   position: relative;
   isolation: isolate;
-  width: min(1520px, calc(100% - 2 * var(--lp-wall-gutter)));
-  height: clamp(440px, min(70vh, 50vw), 740px);
-  margin-inline: auto;
+  width: 100%;
+  max-width: 600px;
+  aspect-ratio: 1;
   overflow: hidden;
-  border-radius: clamp(20px, 2.4vw, 36px);
-  background: radial-gradient(ellipse 62% 62% at 50% 50%, #0e3528 0%, #08241b 55%, var(--lp-wall-bg) 100%) var(--lp-wall-bg);
-  box-shadow: 0 40px 80px -40px rgb(6 29 23 / 55%);
+  border-radius: 40px;
+  background: radial-gradient(circle at 50% 50%, #0b2b21 0%, #061a14 60%, #04120e 100%);
+  box-shadow: 0 30px 80px -30px rgb(6 29 23 / 55%);
 }
 
-/* Soft edges: the cards fade into the band near its edges instead of being cut off. */
+/* A hairline edge above the cards. */
 .lp-wall-stage::after {
   position: absolute;
   inset: 0;
   z-index: 2000;
-  background:
-    linear-gradient(to bottom, var(--lp-wall-bg) 0%, transparent 10%, transparent 88%, var(--lp-wall-bg) 100%),
-    linear-gradient(to right, rgb(6 26 20 / 70%) 0%, transparent 7%, transparent 93%, rgb(6 26 20 / 70%) 100%);
   border-radius: inherit;
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 7%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 6%);
   content: "";
   pointer-events: none;
 }
@@ -529,9 +530,9 @@
   width: var(--lp-wall-card, 190px);
   aspect-ratio: 16 / 10;
   overflow: hidden;
-  border-radius: 6px;
+  border-radius: 5px;
   background: #1b3a30;
-  box-shadow: 0 10px 28px rgb(0 0 0 / 45%);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 40%);
   transform-origin: center;
   will-change: transform, opacity;
 }
@@ -547,8 +548,8 @@
 
 .lp-wall-pause {
   position: absolute;
-  right: clamp(14px, 2vw, 24px);
-  bottom: clamp(14px, 2vw, 24px);
+  right: 18px;
+  bottom: 18px;
   z-index: 2100;
   display: grid;
   width: 48px;
@@ -569,16 +570,11 @@
 
 .landing .lp-wall-pause:focus-visible {
   outline: 3px solid #fff;
-  outline-offset: 3px;
-}
-
-.lp-wall-copy {
-  padding: clamp(48px, 6vw, 88px) 0 clamp(8px, 2vw, 24px);
-  text-align: center;
+  outline-offset: 2px;
 }
 
 .lp-wall-copy h2 {
-  font-size: clamp(2rem, 3.6vw, 3.25rem);
+  font-size: clamp(2rem, 3.1vw, 3rem);
   line-height: 1.3;
 }
 
@@ -588,31 +584,28 @@
 }
 
 .lp-wall-lead {
-  max-width: 52ch;
-  margin: 20px auto 0;
+  max-width: 40ch;
+  margin: 22px 0 0;
   color: var(--color-ink-muted);
-  font-size: clamp(1.0625rem, 1.5vw, 1.25rem);
+  font-size: clamp(1.0625rem, 1.6vw, 1.3125rem);
   line-height: 1.75;
 }
 
 .lp-wall-link {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  min-height: 48px;
+  gap: 6px;
   margin-top: 28px;
-  padding: 0 24px;
-  border-radius: var(--radius-pill);
-  background: var(--color-accent);
-  color: var(--color-ink-inverse);
-  font-size: 1.0625rem;
+  color: var(--color-ink);
+  font-size: 1.125rem;
   font-weight: var(--weight-ui);
   text-decoration: none;
-  transition: background .2s;
+  border-bottom: 2px solid var(--color-flag-red);
+  padding-bottom: 2px;
 }
 
 .lp-wall-link:hover {
-  background: var(--color-accent-strong);
+  color: var(--color-accent);
 }
 
 .lp-wall-link svg {
@@ -627,6 +620,11 @@
 
 .lp-band {
   padding: clamp(64px, 9vw, 112px) 0;
+}
+
+/* Light grey band (the "why us" section). */
+.lp-band-muted {
+  background: var(--color-surface-muted);
 }
 
 .lp-section-head {
@@ -1248,50 +1246,6 @@
   height: 12px;
 }
 
-/* ---------- "Why us" band ("নাগরিকের প্রতি অঙ্গীকার") ----------
- * Brand green with white cards. (It was made one step brighter than the deep heritage band
- * that used to follow it; that band is hidden since 2026-11-30.) */
-
-.lp-why {
-  background:
-    radial-gradient(120% 80% at 85% 0%, rgb(255 255 255 / 8%), transparent 60%),
-    linear-gradient(180deg, #00684c, #005a42);
-  color: #ffffff;
-}
-
-.lp-why .lp-eyebrow {
-  background: rgb(255 255 255 / 12%);
-  box-shadow: none;
-  color: #f3e7c9;
-}
-
-.lp-why .lp-section-head h2 {
-  color: #ffffff;
-}
-
-.lp-why .lp-why-name {
-  color: #f3e7c9;
-}
-
-.lp-why .lp-section-head p:not(.lp-eyebrow) {
-  color: #d8ebe3;
-}
-
-.lp-why .lp-trust {
-  border-color: transparent;
-  color: var(--color-ink);
-  box-shadow: 0 10px 30px rgb(0 30 20 / 22%);
-}
-
-.lp-why .lp-trust:hover {
-  border-color: transparent;
-  box-shadow: 0 16px 40px rgb(0 30 20 / 32%);
-}
-
-.lp-why :focus-visible {
-  outline-color: #f3e7c9;
-}
-
 /* ---------- Heritage (hidden since 2026-11-30: not rendered; kept to put the band back) ---------- */
 
 .lp-heritage {
@@ -1805,8 +1759,17 @@ html.no-motion .landing .lp-map .map-link {
 /* ---------- Responsive ---------- */
 
 @media (max-width: 1000px) {
+  .lp-wall {
+    grid-template-columns: 1fr;
+  }
+
   .lp-wall-stage {
-    height: clamp(440px, 68vw, 600px);
+    justify-self: center;
+  }
+
+  .lp-wall-copy {
+    max-width: 600px;
+    justify-self: center;
   }
 
   .lp-map-grid,
@@ -1841,20 +1804,14 @@ html.no-motion .landing .lp-map .map-link {
 
 @media (max-width: 640px) {
   .lp-wall-stage {
-    height: clamp(380px, 104vw, 480px);
+    border-radius: 28px;
   }
 
   .lp-wall-pause {
+    right: 12px;
+    bottom: 12px;
     width: 44px;
     height: 44px;
-  }
-
-  .lp-wall-copy h2 {
-    text-wrap: balance;
-  }
-
-  .lp-wall-copy h2 span {
-    display: inline;
   }
 
   .landing {
