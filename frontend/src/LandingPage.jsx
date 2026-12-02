@@ -207,7 +207,7 @@ export default function LandingPage() {
               <svg aria-hidden="true" className="lp-stitch" preserveAspectRatio="none" viewBox="0 0 460 14">
                 <path d="M4 8 Q 115 2 230 8 T 456 8" fill="none" pathLength="1" stroke="currentColor" strokeLinecap="round" strokeWidth="3" />
               </svg>
-              <p className="lp-hero-sub"><span className="lp-phrase">সরকারি সেবা কোথায়, কীভাবে পাবেন —</span> <span className="lp-phrase">জেনে নিন সহজে।</span></p>
+              <p className="lp-hero-sub"><span className="lp-phrase">সরকারি সেবা কোথায়, কীভাবে পাবেন,</span> <span className="lp-phrase">জেনে নিন সহজে।</span></p>
             </div>
           </div>
 
@@ -280,7 +280,7 @@ export default function LandingPage() {
           <Reveal motionOff={motionOff}><p className="lp-eyebrow"><span className="lp-eyebrow-dot" />সরকারি পোর্টাল</p></Reveal>
           <Reveal as="h2" delay={0.05} id="lp-wall-title" motionOff={motionOff}><span>অসংখ্য সরকারি ওয়েবসাইট,</span> <span>এক ঠিকানায়।</span></Reveal>
           <Reveal as="p" className="lp-wall-lead" delay={0.12} motionOff={motionOff}>
-            কোন সেবা কোন পোর্টালে, কী কাগজ লাগে, কত ফি — সাইট থেকে সাইটে আর ঘুরে বেড়াতে হবে না। প্রশ্ন করুন, {identity.name} সহজ বাংলায় উত্তর দেবে, সঙ্গে সংশ্লিষ্ট দাপ্তরিক পোর্টালের লিংক।
+            কোন সেবা কোন পোর্টালে, কী কাগজ লাগে, কত ফি, এসব জানতে সাইট থেকে সাইটে আর ঘুরে বেড়াতে হবে না। প্রশ্ন করুন, {identity.name} সহজ বাংলায় উত্তর দেবে, সঙ্গে সংশ্লিষ্ট দাপ্তরিক পোর্টালের লিংক।
           </Reveal>
           <Reveal delay={0.2} motionOff={motionOff}>
             <Link className="lp-wall-link" to="/explore">সব সেবা এক তালিকায় দেখুন <Icon name="chevron" size={18} /></Link>
@@ -298,7 +298,7 @@ export default function LandingPage() {
           </Reveal>
           <div>
             <Reveal motionOff={motionOff}><p className="lp-eyebrow"><span className="lp-eyebrow-dot" />৮ বিভাগ · ৬৪ জেলা</p></Reveal>
-            <Reveal as="h2" delay={0.1} id="lp-country-title" motionOff={motionOff}>টেকনাফ থেকে তেঁতুলিয়া — সবার জন্য এক সেবা-ঠিকানা</Reveal>
+            <Reveal as="h2" delay={0.1} id="lp-country-title" motionOff={motionOff}>টেকনাফ থেকে তেঁতুলিয়া, সবার জন্য এক সেবা-ঠিকানা</Reveal>
             <Reveal as="p" className="lp-lead" delay={0.2} motionOff={motionOff}>
               মন্ত্রণালয় থেকে ইউনিয়ন পরিষদ পর্যন্ত সরকারি দপ্তরের সেবা সম্পর্কে জানুন। মানচিত্রে আপনার বিভাগে চাপ দিলে সেখানকার সেবা নিয়ে প্রশ্ন শুরু হবে।
             </Reveal>
@@ -322,7 +322,7 @@ export default function LandingPage() {
               <p className="lp-eyebrow"><span className="lp-eyebrow-dot" />নাগরিকের প্রতি অঙ্গীকার</p>
               <h2 id="lp-why-title">নিশ্চিন্তে প্রশ্ন করুন <span className="lp-nowrap"><mark className="lp-why-name">{identity.name}</mark>-কে</span></h2>
             </div>
-            <p>ভরসার সরকারি তথ্য, সবার হাতের নাগালে। সেবার খোঁজে আর দপ্তরে দপ্তরে ঘুরতে হবে না — জেনে নিন কী লাগবে, কোথায় যেতে হবে, পরের ধাপ কী।</p>
+            <p>ভরসার সরকারি তথ্য, সবার হাতের নাগালে। সেবার খোঁজে আর দপ্তরে দপ্তরে ঘুরতে হবে না। জেনে নিন কী লাগবে, কোথায় যেতে হবে, পরের ধাপ কী।</p>
           </Reveal>
           <div className="lp-trust-grid">
             {trustPoints.map((point, index) => (
@@ -352,7 +352,7 @@ export default function LandingPage() {
           <Reveal motionOff={motionOff}>
             <p className="lp-eyebrow"><span className="lp-eyebrow-dot" />বাংলাদেশ পরিচিতি</p>
             <h2 id="lp-culture-title">ষড়ঋতুর দেশকে নতুন করে দেখুন</h2>
-            <p className="lp-lead">সৈকত, পাহাড়, বন, হাওর আর ঐতিহাসিক স্থানের বাছাই করা গাইড — মানচিত্রে জায়গা খুঁজুন, যাতায়াতের ধারণা নিন।</p>
+            <p className="lp-lead">সৈকত, পাহাড়, বন, হাওর আর ঐতিহাসিক স্থানের বাছাই করা গাইড। মানচিত্রে জায়গা খুঁজুন, যাতায়াতের ধারণা নিন।</p>
             <div className="lp-seasons">
               <p className="lp-seasons-label" id="lp-seasons-label">ষড়ঋতু <span>· যেকোনো ঋতু বেছে দেখুন</span></p>
               <ul aria-labelledby="lp-seasons-label" className="lp-season-grid">
@@ -375,7 +375,7 @@ export default function LandingPage() {
               <p aria-live="polite" className={`lp-season-note lp-season-${shownSeason}`}>
                 <SeasonIcon index={shownSeason} size={20} />
                 <span>
-                  <strong>{SEASONS[shownSeason]}{shownSeason === currentSeason ? ' — এখন চলছে' : ''}</strong>
+                  <strong>{SEASONS[shownSeason]}{shownSeason === currentSeason ? ' (এখন চলছে)' : ''}</strong>
                   {seasonNotes[shownSeason]}
                 </span>
               </p>
@@ -398,7 +398,7 @@ export default function LandingPage() {
                     <small><Icon name="pin" size={13} />{place.district}</small>
                   </span>
                   <span aria-hidden="true" className="lp-place-go"><Icon name="chevron" size={16} /></span>
-                  <span className="visually-hidden"> — ভ্রমণ গাইডে মানচিত্রে দেখুন</span>
+                  <span className="visually-hidden">, ভ্রমণ গাইডে মানচিত্রে দেখুন</span>
                 </Link>
               </Reveal>
             ))}

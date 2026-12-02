@@ -77,7 +77,7 @@ function useRouteTitle() {
   const { pathname } = useLocation()
   useEffect(() => {
     const page = pageTitles[pathname.replace(/\/+$/, '')]
-    document.title = page ? `${page} — ${identity.name}` : identity.meta.title
+    document.title = page ? `${page} | ${identity.name}` : identity.meta.title
   }, [pathname])
 }
 

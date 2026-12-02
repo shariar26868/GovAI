@@ -16,7 +16,7 @@ export default function SiteHeader() {
     <header className="site-header">
       <div className="site-header-row">
         <SiteMenu />
-        <Link aria-label={`${identity.name} — হোম`} className="site-brand" to="/">
+        <Link aria-label={`${identity.name} হোম`} className="site-brand" to="/">
           <GovSeal className="site-brand-seal" size={46} />
           <span className="site-brand-text"><strong>{identity.name}</strong><small>{identity.tagline}</small></span>
         </Link>

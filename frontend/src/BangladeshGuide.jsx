@@ -129,11 +129,11 @@ function PlaceDetail({ place, onAsk, standalone = false }) {
       <div className="gd-actions">
         <a className="gd-button gd-button-primary" href={directionsUrl} rel="noreferrer" target="_blank">
           <Icon name="route" size={16} />গুগল ম্যাপসে পথ দেখুন
-          <span className="visually-hidden"> — {place.name} (নতুন ট্যাবে খোলে)</span>
+          <span className="visually-hidden">, {place.name} (নতুন ট্যাবে খোলে)</span>
         </a>
         <a className="gd-button" href={osmUrl} rel="noreferrer" target="_blank">
           <Icon name="map" size={16} />ওপেনস্ট্রিটম্যাপে দেখুন
-          <span className="visually-hidden"> — {place.name} (নতুন ট্যাবে খোলে)</span>
+          <span className="visually-hidden">, {place.name} (নতুন ট্যাবে খোলে)</span>
         </a>
         <button className="gd-button" onClick={() => onAsk(place)} type="button">
           <Icon name="chat" size={16} />প্রশ্ন করুন
@@ -392,7 +392,7 @@ export default function BangladeshGuide() {
     : []
   const count = filteredPlaces.length
   const heading = `${bnDigits(count)}টি দর্শনীয় স্থান`
-  const summary = hasFilters ? filterParts.join(' · ') : 'আট বিভাগের বাছাই করা কিছু স্থান — পূর্ণাঙ্গ তালিকা নয়'
+  const summary = hasFilters ? filterParts.join(' · ') : 'আট বিভাগের বাছাই করা কিছু স্থান, পূর্ণাঙ্গ তালিকা নয়'
   const liveText = hasFilters ? `${heading} পাওয়া গেছে: ${filterParts.join(', ')}` : heading
   const currentSeason = SEASONS[season.seasonIndex]
 
@@ -483,7 +483,7 @@ export default function BangladeshGuide() {
                   </li>
                 ))}
               </ol>
-              <p className="gd-season-note">ঋতুভেদে পথ, নদী ও পাহাড়ের অবস্থা বদলায় — যাত্রার আগে আবহাওয়ার পূর্বাভাস দেখে নিন।</p>
+              <p className="gd-season-note">ঋতুভেদে পথ, নদী ও পাহাড়ের অবস্থা বদলায়। যাত্রার আগে আবহাওয়ার পূর্বাভাস দেখে নিন।</p>
             </aside>
           </div>
         </section>
@@ -593,7 +593,7 @@ export default function BangladeshGuide() {
                       {query && (
                         <button
                           className="gd-button"
-                          onClick={() => navigate('/chat', { state: { initialPrompt: `${query} — বাংলাদেশের এই দর্শনীয় স্থান সম্পর্কে জানতে চাই` } })}
+                          onClick={() => navigate('/chat', { state: { initialPrompt: `বাংলাদেশের দর্শনীয় স্থান “${query}” সম্পর্কে জানতে চাই` } })}
                           type="button"
                         >
                           <Icon name="chat" size={16} />“{query}” নিয়ে প্রশ্ন করুন
@@ -635,7 +635,7 @@ export default function BangladeshGuide() {
             <Icon name="info" size={18} />
             <p>
               এই তালিকা বাংলাদেশের সব দর্শনীয় স্থানের পূর্ণ তালিকা নয়, আর এখানকার তথ্য সর্বশেষ নাও হতে পারে। প্রবেশ-অনুমতি, নিরাপত্তা,
-              আবহাওয়া, পরিবহন, সময়সূচি ও ভাড়া বদলাতে পারে — যাত্রার আগে সংশ্লিষ্ট কর্তৃপক্ষ ও পরিবহন সেবার সর্বশেষ তথ্য যাচাই করুন।
+              আবহাওয়া, পরিবহন, সময়সূচি ও ভাড়া বদলাতে পারে। যাত্রার আগে সংশ্লিষ্ট কর্তৃপক্ষ ও পরিবহন সেবার সর্বশেষ তথ্য যাচাই করুন।
               {' '}
               <a href={TOURISM_SOURCE} rel="noreferrer" target="_blank">
                 বাংলাদেশ ট্যুরিজম বোর্ড<Icon name="external" size={12} /><span className="visually-hidden"> (নতুন ট্যাবে খোলে)</span>

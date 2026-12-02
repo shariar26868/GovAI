@@ -48,7 +48,7 @@ export default function SideNav({
     <div className="side-nav">
       <div className="side-nav-top">
         <div className="side-nav-head">
-          <Link aria-label={`${identity.name} — হোম`} className="side-nav-brand" onClick={() => onClose()} to="/">
+          <Link aria-label={`${identity.name} হোম`} className="side-nav-brand" onClick={() => onClose()} to="/">
             <GovSeal decorative size={36} />
             <span className="side-nav-brand-text">
               <strong>{identity.name}</strong>

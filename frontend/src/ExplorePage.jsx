@@ -57,7 +57,7 @@ function ServiceCard({ service, onAsk }) {
           <a className="ep-service-link" href={site.href} rel="noreferrer" target="_blank" title={service.source_name ?? undefined}>
             <span className="ep-service-host" dir="ltr">{breakAtDots(site.host)}</span>
             <Icon name="external" size={14} />
-            <span className="visually-hidden"> — {service.name}, দাপ্তরিক ওয়েবসাইট (নতুন ট্যাবে খোলে)</span>
+            <span className="visually-hidden">, {service.name}, দাপ্তরিক ওয়েবসাইট (নতুন ট্যাবে খোলে)</span>
           </a>
         )}
         <button className="ep-ask-button" onClick={() => onAsk(`${service.name} সম্পর্কে কীভাবে আবেদন করব?`)} type="button">
@@ -212,13 +212,13 @@ export default function ExplorePage() {
   let heading
   let summary
   if (query && activeTopic) {
-    heading = `“${query}” — ${activeTopic.title}`
+    heading = `“${query}” খোঁজার ফলাফল (${activeTopic.title})`
     summary = `${bnDigits(items.length)}টি সেবা পাওয়া গেছে`
   } else if (activeTopic) {
     heading = activeTopic.title
     summary = `${bnDigits(activeTopic.categories.length)}টি বিভাগের ${bnDigits(items.length)}টি সেবা`
   } else if (query && category) {
-    heading = `“${query}” — ${category}`
+    heading = `“${query}” খোঁজার ফলাফল (${category})`
     summary = `${bnDigits(items.length)}টি সেবা পাওয়া গেছে`
   } else if (query) {
     heading = `“${query}” খোঁজার ফলাফল`
@@ -228,7 +228,7 @@ export default function ExplorePage() {
     summary = `এই বিভাগে ${bnDigits(items.length)}টি সেবা`
   } else {
     heading = 'বাছাই করা সেবা'
-    summary = 'বিভাগ বেছে নিন বা খুঁজুন — সব সেবা দেখতে পাবেন'
+    summary = 'বিভাগ বেছে নিন বা খুঁজুন, সব সেবা দেখতে পাবেন'
   }
   const liveText = status === 'loading' ? 'সেবা খোঁজা হচ্ছে…' : status === 'error' ? 'সেবার তালিকা আনা যায়নি' : `${heading}: ${summary}`
 
@@ -250,7 +250,7 @@ export default function ExplorePage() {
               </nav>
               <p className="ep-eyebrow"><span aria-hidden="true" className="ep-eyebrow-dot" />সরকারি সেবা-ডিরেক্টরি</p>
               <h1 id="ep-title">সরকারি সেবা খুঁজুন</h1>
-              <p className="ep-lead">সেবার নাম বা কাজ লিখুন — দাপ্তরিক পোর্টালের লিংক আর আবেদনের পথ এক জায়গায়।</p>
+              <p className="ep-lead">সেবার নাম বা কাজ লিখুন। দাপ্তরিক পোর্টালের লিংক আর আবেদনের পথ পাবেন এক জায়গায়।</p>
 
               <form className="ep-search" onSubmit={submitSearch} role="search">
                 <Icon name="search" size={22} />
@@ -330,7 +330,7 @@ export default function ExplorePage() {
         <section aria-labelledby="ep-topics-title" className="ep-wrap ep-topics">
           <div className="ep-topics-head">
             <h2 id="ep-topics-title">বিষয় অনুযায়ী দেখুন</h2>
-            <p>প্রয়োজন অনুযায়ী সাজানো সেবার গুচ্ছ — একটি বেছে নিলে নিচে সংশ্লিষ্ট সব সেবা দেখাবে।</p>
+            <p>প্রয়োজন অনুযায়ী সাজানো সেবার গুচ্ছ। একটি বেছে নিলে নিচে সংশ্লিষ্ট সব সেবা দেখাবে।</p>
           </div>
           <ul>
             {serviceTopics.map((topic) => {
@@ -343,7 +343,7 @@ export default function ExplorePage() {
                     <small>{topic.text}</small>
                   </span>
                   <span className="ep-topic-meta">
-                    <span className="visually-hidden"> — </span>
+                    <span className="visually-hidden">, </span>
                     {topic.to ? 'ভ্রমণ গাইড' : `${bnDigits(topic.categories.length)}টি বিভাগ`}
                     <Icon name="chevron" size={16} />
                   </span>
@@ -475,13 +475,13 @@ export default function ExplorePage() {
             <BangladeshMap className="ep-promo-map" decorative />
             <span className="ep-promo-eyebrow">বাংলাদেশ পরিচিতি</span>
             <strong>দর্শনীয় স্থান ও ভ্রমণ মানচিত্র</strong>
-            <span>আট বিভাগের সৈকত, পাহাড়, বন আর ঐতিহাসিক স্থান — মানচিত্রে খুঁজুন, যাতায়াতের ধারণা নিন।</span>
+            <span>আট বিভাগের সৈকত, পাহাড়, বন আর ঐতিহাসিক স্থান মানচিত্রে খুঁজুন, যাতায়াতের ধারণা নিন।</span>
             <span className="ep-promo-cta">ভ্রমণ গাইড দেখুন <Icon name="chevron" size={15} /></span>
           </Link>
           <div className="ep-promo ep-promo-ask">
             <span className="ep-promo-eyebrow">সেবা খুঁজে পাচ্ছেন না?</span>
             <strong>সহজ বাংলায় প্রশ্ন করুন</strong>
-            <span>কোন কাগজ লাগবে, কোথায় আবেদন করবেন, ফি কত — সহজ বাংলায় উত্তর পান, যেখানে পাওয়া যায় সেখানে সূত্রের লিংকসহ। গুরুত্বপূর্ণ তথ্য সূত্রে মিলিয়ে নিন।</span>
+            <span>কোন কাগজ লাগবে, কোথায় আবেদন করবেন, ফি কত, এসবের উত্তর পান সহজ বাংলায়, যেখানে পাওয়া যায় সেখানে সূত্রের লিংকসহ। গুরুত্বপূর্ণ তথ্য সূত্রে মিলিয়ে নিন।</span>
             <button className="ep-promo-cta" onClick={() => openChat(query ? `${query} সম্পর্কে জানতে চাই` : '')} type="button">
               প্রশ্ন করুন <Icon name="chevron" size={15} />
             </button>

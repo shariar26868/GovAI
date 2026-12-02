@@ -217,7 +217,7 @@ export default function FaqPage() {
               <p className="fq-eyebrow"><span aria-hidden="true" className="fq-eyebrow-dot" />সহায়তা কেন্দ্র</p>
               <h1 id="fq-title">সচরাচর জিজ্ঞাসা</h1>
               <p className="fq-lead">
-                {identity.name} ব্যবহার, উত্তরের নির্ভরযোগ্যতা, গোপনীয়তা আর সহায়তা নিয়ে যেসব প্রশ্ন প্রায়ই আসে — উত্তর এক জায়গায়।
+                {identity.name} ব্যবহার, উত্তরের নির্ভরযোগ্যতা, গোপনীয়তা আর সহায়তা নিয়ে যেসব প্রশ্ন প্রায়ই আসে, সেগুলোর উত্তর এক জায়গায়।
               </p>
 
               <form className="fq-search" onSubmit={submitSearch} role="search">
@@ -271,7 +271,7 @@ export default function FaqPage() {
             <aside aria-labelledby="fq-help-title" className="fq-help">
               <Alpona className="fq-help-alpona" />
               <h2 id="fq-help-title">উত্তর খুঁজে পাননি?</h2>
-              <p>নিজের প্রশ্নটি সরাসরি {identity.name}-কে করুন — সহজ বাংলায় উত্তর পাবেন।</p>
+              <p>নিজের প্রশ্নটি সরাসরি {identity.name}-কে করুন, সহজ বাংলায় উত্তর পাবেন।</p>
               <button className="fq-primary-button" onClick={() => ask('')} type="button">
                 <Icon name="chat" size={17} /> {identity.name}-কে প্রশ্ন করুন
               </button>

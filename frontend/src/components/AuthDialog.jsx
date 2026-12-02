@@ -77,7 +77,7 @@ function validate(field, rawValue, mode) {
       return value ? '' : 'মন্ত্রণালয় বা দপ্তরের নাম লিখুন।'
     case 'phone':
       if (!value) return 'মোবাইল নম্বর লিখুন।'
-      return /^01[3-9]\d{8}$/.test(normalizePhone(value)) ? '' : 'সঠিক মোবাইল নম্বর দিন — ০১ দিয়ে শুরু, ১১ অঙ্কের।'
+      return /^01[3-9]\d{8}$/.test(normalizePhone(value)) ? '' : 'সঠিক মোবাইল নম্বর দিন (০১ দিয়ে শুরু, ১১ অঙ্কের)।'
     case 'email':
       if (!value) return 'দাপ্তরিক ইমেইল লিখুন।'
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return 'সঠিক ইমেইল ঠিকানা দিন।'
@@ -161,7 +161,7 @@ function Field({ field, value, error, mode, role, onChange, onBlur, onForgot, in
               <li className={met ? 'is-met' : ''} key={rule.id}>
                 <Icon name={met ? 'check' : 'info'} size={14} />
                 {rule.label}
-                <span className="visually-hidden">{met ? ' — পূরণ হয়েছে' : ' — এখনো হয়নি'}</span>
+                <span className="visually-hidden">{met ? ', পূরণ হয়েছে' : ', এখনো হয়নি'}</span>
               </li>
             )
           })}
@@ -314,7 +314,7 @@ export default function AuthDialog({ initialMode = 'signin', onClose }) {
             <p className="auth-done-lead">{NOTICE[notice]} আমরা শিগগিরই এটি চালু করব।</p>
             <ul className="auth-done-facts">
               <li><Icon name="shieldLock" size={18} />আপনার দেওয়া তথ্য কোথাও পাঠানো বা সংরক্ষণ করা হয়নি।</li>
-              <li><Icon name="chat" size={18} />এখনই অতিথি হিসেবে সব প্রশ্ন করা যায় — লগইন লাগে না।</li>
+              <li><Icon name="chat" size={18} />এখনই অতিথি হিসেবে সব প্রশ্ন করা যায়, লগইন লাগে না।</li>
             </ul>
             <div className="auth-done-actions">
               <button className="auth-submit" onClick={close} type="button">অতিথি হিসেবে চালিয়ে যান</button>
@@ -350,7 +350,7 @@ export default function AuthDialog({ initialMode = 'signin', onClose }) {
 
             <form className="auth-form" noValidate onSubmit={submit}>
               <fieldset disabled={busy}>
-                <legend className="visually-hidden">{`${roleInfo.label} — ${COPY[mode].title}`}</legend>
+                <legend className="visually-hidden">{`${roleInfo.label}: ${COPY[mode].title}`}</legend>
                 <div className="auth-grid">
                   {fields.map((field) => (
                     <Field
@@ -396,7 +396,7 @@ export default function AuthDialog({ initialMode = 'signin', onClose }) {
               <span aria-hidden="true" className="auth-guest-avatar">অ</span>
               <span>
                 <strong>অতিথি হিসেবে চালিয়ে যান</strong>
-                <small>লগইন ছাড়াই প্রশ্ন করুন — কিছু সংরক্ষণ হয় না</small>
+                <small>লগইন ছাড়াই প্রশ্ন করুন, কিছু সংরক্ষণ হয় না</small>
               </span>
               <Icon name="chevron" size={18} />
             </button>

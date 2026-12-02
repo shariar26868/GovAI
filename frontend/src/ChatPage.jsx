@@ -469,7 +469,7 @@ export default function ChatPage({
             >
               <Icon name="menu" size={20} />
             </button>
-            <Link aria-label={`${identity.name} — হোম`} className="cp-topbar-seal" to="/">
+            <Link aria-label={`${identity.name} হোম`} className="cp-topbar-seal" to="/">
               <GovSeal decorative size={30} />
             </Link>
             <nav aria-label="আপনি এখানে আছেন" className="cp-crumbs">
@@ -541,7 +541,7 @@ export default function ChatPage({
                   <div aria-hidden="true" className="cp-thinking">
                     <GovSeal className="cp-assistant-seal" decorative size={26} />
                     <span className="cp-thinking-dots"><i /><i /><i /></span>
-                    <span>উত্তর তৈরি হচ্ছে — তথ্য ও সূত্র খোঁজা হচ্ছে…</span>
+                    <span>উত্তর তৈরি হচ্ছে, তথ্য ও সূত্র খোঁজা হচ্ছে…</span>
                   </div>
                 )}
 
@@ -601,7 +601,7 @@ export default function ChatPage({
               <p id="cp-question-hint"><Icon name="shield" size={13} />{identity.name} ভুল করতে পারে। গুরুত্বপূর্ণ তথ্য সরকারি সূত্রে যাচাই করুন।</p>
               {nearLimit && (
                 <p className={`cp-count ${atLimit ? 'is-full' : ''}`} id="cp-question-count">
-                  {bnCount(draft.length)}/{bnCount(MAX_QUESTION_LENGTH)} অক্ষর{atLimit ? ' — সর্বোচ্চ সীমা' : ''}
+                  {bnCount(draft.length)}/{bnCount(MAX_QUESTION_LENGTH)} অক্ষর{atLimit ? ' (সর্বোচ্চ সীমা)' : ''}
                 </p>
               )}
             </div>
