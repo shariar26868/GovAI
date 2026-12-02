@@ -325,7 +325,7 @@ export default function LandingPage() {
               <p className="lp-eyebrow"><span className="lp-eyebrow-dot" />নাগরিকের প্রতি অঙ্গীকার</p>
               <h2 id="lp-why-title">নিশ্চিন্তে প্রশ্ন করুন <span className="lp-nowrap"><mark className="lp-why-name">{identity.name}</mark>-কে</span></h2>
             </div>
-            <p>ভরসার সরকারি তথ্য, সবার হাতের নাগালে। সেবার খোঁজে আর দপ্তরে দপ্তরে ঘুরতে হবে না। জেনে নিন কী লাগবে, কোথায় যেতে হবে, পরের ধাপ কী।</p>
+            <p>নির্ভরযোগ্য সরকারি তথ্য ও দিকনির্দেশনা, এখন হাতের নাগালেই। সেবার খোঁজে অযথা ভোগান্তি এড়াতে আগেভাগেই জেনে নিন কী লাগবে, কোথায় যেতে হবে এবং ধাপে ধাপে করণীয় কী।</p>
           </Reveal>
           <div className="lp-trust-grid">
             {trustPoints.map((point, index) => (
