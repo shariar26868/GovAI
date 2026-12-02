@@ -373,8 +373,6 @@
 
 .scene-sun { animation: lp-sunrise 2.4s .3s cubic-bezier(.2, .7, .2, 1) both; }
 .scene-birds { animation: lp-fly 26s linear infinite; }
-.scene-rickshaw { animation: lp-ride 30s linear infinite; }
-.scene-wheel { transform-box: fill-box; transform-origin: center; animation: lp-roll 1.2s linear infinite; }
 .scene-boat { animation: lp-drift 40s ease-in-out infinite alternate; }
 .scene-bob { animation: lp-bob 3.5s ease-in-out infinite; }
 .scene-shapla { animation: lp-float 5s ease-in-out infinite; }
@@ -1725,8 +1723,6 @@ html.no-motion .lp-place:hover .lp-place-art {
 @keyframes lp-draw { to { stroke-dashoffset: 0; } }
 @keyframes lp-sunrise { from { transform: translateY(90px); } }
 @keyframes lp-fly { from { transform: translate(-160px, 0); } to { transform: translate(1360px, -40px); } }
-@keyframes lp-ride { from { transform: translateX(-220px); } to { transform: translateX(1400px); } }
-@keyframes lp-roll { to { transform: rotate(360deg); } }
 @keyframes lp-drift { from { transform: translate(380px, 402px); } to { transform: translate(760px, 406px); } }
 @keyframes lp-cloud { from { transform: translateX(-40px); } to { transform: translateX(60px); } }
 @keyframes lp-bob { 50% { transform: translateY(4px) rotate(-1.5deg); } }

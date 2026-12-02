@@ -1,6 +1,9 @@
 import { useEffect, useRef } from 'react'
 import { BharCarrier, Egret, EgretStyles, PaddyField, PloughTeam, Transplanter } from './HeroField'
+import { FishJumpLayer, FishShadowLayer } from './HeroFish'
+import HeroRickshaw from './HeroRickshaw'
 import { BackTrees, FrontTrees } from './HeroTrees'
+import { useRiverFish } from './riverFish'
 import { LilyPad, Shapla } from './Shapla'
 import './HeroScene.css'
 
@@ -8,8 +11,9 @@ import './HeroScene.css'
 // red sun over the tree line, a homestead with thatched huts, haystack and banana plants,
 // village trees (coconut, betel-nut and date palms, mango), paddy plots divided by aal with farmers at work (transplanting, ploughing with
 // bullocks, carrying paddy on a bhar) and egrets walking and pecking among them (HeroField.jsx),
-// a rickshaw on the village road, a country boat with its chhoi and boatman, white shapla on
-// the river, and kash flowers on the bank. On phones only the middle of the scene shows
+// a cycle-rickshaw on the village road (HeroRickshaw.jsx), a country boat with its chhoi and boatman, white shapla on
+// the river, fish under the water that now and then leap (HeroFish.jsx), and kash flowers on
+// the bank. On phones only the middle of the scene shows
 // (about x 306–894 of 1200 at 375px), so the main figures sit there.
 
 // Broad leaves in two tones (back leaves darker) with a midrib each, and a furled new leaf.
@@ -90,6 +94,7 @@ function KashPhool({ x, y, flip = false, scale = 1 }) {
 
 export default function HeroScene({ paused }) {
   const svgRef = useRef(null)
+  const fish = useRiverFish(paused)
 
   useEffect(() => {
     const svg = svgRef.current
@@ -191,19 +196,7 @@ export default function HeroScene({ paused }) {
         <rect fill="#dfcaa0" height="18" width="1200" y="340" />
         <path d="M0 349 H1200" stroke="#cdb789" strokeDasharray="14 12" strokeWidth="2" />
         <rect fill="#9fbf78" height="6" width="1200" y="356" />
-        <g className="scene-rickshaw">
-          <g transform="translate(0 298) scale(.86)">
-            <g className="scene-wheel"><circle cx="20" cy="50" fill="none" r="15" stroke="#2b2b2b" strokeWidth="3" /><path d="M20 35 V65 M5 50 H35 M9 39 L31 61 M31 39 L9 61" stroke="#2b2b2b" strokeWidth="1.2" /></g>
-            <g className="scene-wheel"><circle cx="86" cy="50" fill="none" r="15" stroke="#2b2b2b" strokeWidth="3" /><path d="M86 35 V65 M71 50 H101 M75 39 L97 61 M97 39 L75 61" stroke="#2b2b2b" strokeWidth="1.2" /></g>
-            <path d="M20 50 L52 30 L86 50" fill="none" stroke="#2b2b2b" strokeWidth="3" />
-            <rect fill="#1f7a5c" height="12" rx="3" width="36" x="40" y="18" />
-            <path d="M38 18 C 40 -8 76 -10 80 18 Z" fill="#f42a41" />
-            <path d="M44 12 C 48 -2 70 -3 74 12" fill="none" stroke="#ffd23f" strokeWidth="3" />
-            <path d="M48 6 C 52 0 66 0 70 6" fill="none" stroke="#2b6cd4" strokeWidth="2.5" />
-            <circle cx="12" cy="0" fill="#4a3424" r="6" />
-            <path d="M12 6 L 16 26 L 20 50 M14 14 L 26 20" fill="none" stroke="#4a3424" strokeLinecap="round" strokeWidth="4" />
-          </g>
-        </g>
+        <HeroRickshaw paused={paused} />
 
         {/* river */}
         <path d="M0 364 C 220 356 420 372 640 362 C 860 356 1020 372 1200 362 V 470 H 0 Z" fill="url(#scene-river)" />
@@ -216,6 +209,16 @@ export default function HeroScene({ paused }) {
           <path className="scene-ripple" d="M880 404 h90" style={{ animationDelay: '-2s' }} />
           <path className="scene-ripple" d="M640 450 h110" style={{ animationDelay: '-3s' }} />
         </g>
+
+        {/* fish seen through the water, under the boat and lily pads (HeroFish.jsx) */}
+        <FishShadowLayer layerRef={fish.shadowLayer} />
+
+        {/* far shapla mid-river (the part phones see), small with distance; drawn before the
+            boat so it passes in front of them */}
+        <Shapla className="scene-shapla" scale={0.6} x={430} y={384} />
+        <LilyPad rx={13} ry={3.4} x={462} y={389} />
+        <Shapla className="scene-shapla" scale={0.5} x={690} y={380} />
+        <LilyPad rx={11} ry={3} x={716} y={385} rotate={-4} />
 
         {/* country boat (nouka) with chhoi and boatman */}
         <g className="scene-boat" transform="translate(560 402)">
@@ -244,6 +247,9 @@ export default function HeroScene({ paused }) {
         <Shapla className="scene-shapla" scale={0.95} x={1000} y={414} />
         <LilyPad rx={22} ry={6} x={1060} y={436} />
         <Shapla className="scene-shapla" scale={0.7} x={930} y={442} />
+
+        {/* leaping fish and their splashes */}
+        <FishJumpLayer layerRef={fish.jumpLayer} />
 
         {/* near bank with kash flowers */}
         <path d="M0 470 V 452 C 120 444 220 462 340 456 C 420 452 470 466 520 470 Z" fill="url(#scene-bank)" />
